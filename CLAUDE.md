@@ -12,7 +12,7 @@ Start every session by reading `wiki/README.md`, then `wiki/status.md` and the p
 - Decompile work: `research/full-decompile-20261204/` (rebuild with `run-ghidra.ps1`; names go in
   `naming/*.tsv`, never in the Ghidra GUI). After any change to Ghidra's JieLi language files, rerun the
   checks listed in `wiki/decompile.md`.
-- This folder is the git repo `Celegans12/gk10-re` with an **allowlist** `.gitignore`: nothing is tracked unless listed
+- This folder is the git repo `Celegans12/lenovo-gk10-unchained` with an **allowlist** `.gitignore`: nothing is tracked unless listed
   there. Never commit firmware, decoded/decompiled vendor code, patched images or plans, the SDK/toolchains, raw device
   journals, photos or this unit's identifiers (they live in `local/device.json`). Check `git status` before committing;
   no AI attribution lines in commits or PRs. Repo homepage: `README.md`; summaries: `FINDINGS.md`, `SAFETY.md`.

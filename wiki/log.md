@@ -251,3 +251,4 @@ Open question 4 narrowed, not closed.
   updated, 77 tests pass). Consequence: the mode-14 writer's pins (old decoder, cipher module) no longer match; it needs
   a new reviewed revision before any install. Made the project a git repo (allowlist `.gitignore`, homepage
   `README.md`, `FINDINGS.md`, `SAFETY.md`, `GLOSSARY.md`, MIT + CC BY-SA, Apache NOTICE for the JieLi module).
+- 2026-12-20: repo published to GitHub as `Celegans12/lenovo-gk10-unchained` (private), branch `main`.
