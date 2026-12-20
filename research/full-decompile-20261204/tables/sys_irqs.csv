@@ -1,0 +1,17 @@
+irq,sdk_name,priority,handler,registered_in
+0,IRQ_EMUEXCPT_IDX,2,DAT_00001c42,main 0x1e10424
+1,IRQ_EXCEPTION_IDX,2,DAT_00001c42,main 0x1e10424
+3,IRQ_TICK_TMR_IDX,1,xPortSysTickHandler,vPortSetupTimerInterrupt 0x1e121dc
+3,IRQ_TICK_TMR_IDX,1,xPortSysTickHandler,os_tick_timer_init_thunk 0x1e1220e
+5,IRQ_TIME1_IDX,1,timer1_isr,timer1_init 0x1e23170
+7,IRQ_TIME3_IDX,3,sys_tick_timer_isr,app_keyboard_init 0x1e18282
+8,IRQ_USB_SOF_IDX,3,usb_sof_isr,usb_sof_irq_init 0x1e146b0
+9,IRQ_USB_CTRL_IDX,3,usb_irq_entry,app_keyboard_init 0x1e18282
+10,IRQ_RTC_WDT_IDX,1,wakeup_irq_handler,sys_app_main 0x1e10752
+23,IRQ_SARADC_IDX,0,adc_isr,sys_app_main 0x1e10752
+38,IRQ_BLE_RX_IDX,2,ble_rx_irq_handler,btctl_bb_init 0x1e02e02
+38,IRQ_BLE_RX_IDX,2,ble_rx_irq_handler_01e245f2,hid_vendor_rx_data 0x1e140ee
+39,IRQ_BLE_EVENT_IDX,2,btctl_bb_event_irq_handler,btctl_bb_init 0x1e02e02
+39,IRQ_BLE_EVENT_IDX,2,DAT_01e245aa,hid_vendor_rx_data 0x1e140ee
+45,IRQ_SBC_IDX,1,sys_hw_sbc_isr,sys_hw_sbc_open 0x1e1232e
+60,IRQ_SOFT0_IDX,0,LAB_00001ee6,os_port_start_scheduler 0x1e12210

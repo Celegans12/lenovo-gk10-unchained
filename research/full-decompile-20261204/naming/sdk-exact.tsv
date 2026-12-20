@@ -1,0 +1,435 @@
+address	kind	name	confidence	evidence
+01e001bc	function	gpio2reg	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was gpio2reg
+01e001d4	function	usb_set_die	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_set_die
+01e00254	function	usb_set_direction	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_set_direction
+01e00272	function	usb_output	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_output
+01e00322	function	usb_set_pull_down	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_set_pull_down
+01e0037a	function	usb_set_pull_up	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_set_pull_up
+01e004ac	function	usb_set_dieh	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was usb_set_dieh
+01e00590	function	__precesion_sort	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __precesion_sort
+01e006c8	function	__usr_timer_del	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __usr_timer_del
+01e00846	function	usr_systimer_callback	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usr_systimer_callback
+01e00856	function	cbuf_init	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was cbuf_init
+01e00870	function	cbuf_write	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was cbuf_write
+01e008d6	function	cbuf_clear	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was cbuf_clear
+01e008f2	function	cbuf_read_alloc_len	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was cbuf_read_alloc_len
+01e00940	function	cbuf_read_alloc_len_updata	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was cbuf_read_alloc_len_updata
+01e0096e	function	cbuf_is_write_able	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was cbuf_is_write_able
+01e00984	function	cbuf_read	high	byte-exact match to JieLi SDK system.a:circular_buf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was cbuf_read
+01e00e02	function	get_bta_pll_bank	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was get_bta_pll_bank
+01e00efa	function	bqb_2m_setting	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bqb_2m_setting
+01e00fc6	function	close_zeroif	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was close_zeroif
+01e00fda	function	bsb_normal_setting	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bsb_normal_setting
+01e00fea	function	get_ldo_trim_res	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was get_ldo_trim_res
+01e00ff8	function	bt_pll_para	high	byte-exact match to JieLi SDK btctrler.a:RF.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_pll_para
+01e0101a	function	bt_max_pwr_set	high	byte-exact match to JieLi SDK btctrler.a:RF.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_max_pwr_set
+01e0102e	function	RF_mdm_init	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was RF_mdm_init
+01e010ec	function	RF_analog_init	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was RF_analog_init
+01e01108	function	bt_analog_part_init	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bt_analog_part_init
+01e01160	function	bt_fre_offset_value_init	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_fre_offset_value_init
+01e011ba	function	reset_trim_info	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was reset_trim_info
+01e015bc	function	BT_CP_EN	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was BT_CP_EN
+01e015d4	function	get_ldo_voltage	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was get_ldo_voltage
+01e02546	function	bt_rf_close	high	byte-exact match to JieLi SDK btctrler.a:RF.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was bt_rf_close
+01e02586	function	get_bt_osc_offset_flag	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was get_bt_osc_offset_flag
+01e0259e	function	bt_osc_offset_set	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_osc_offset_set
+01e025b2	function	bt_osc_offset_save	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_osc_offset_save
+01e025ec	function	bt_fre_offset_get	high	byte-exact match to JieLi SDK btctrler.a:analog.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bt_fre_offset_get
+01e02724	function	btctrler_task_init	high	byte-exact match to JieLi SDK btctrler.a:btctrler_task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was btctrler_task_init
+01e02744	function	btctrler_task_ready	high	byte-exact match to JieLi SDK btctrler.a:btctrler_task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was btctrler_task_ready
+01e027de	function	le_hci_send_acl_packet	high	byte-exact match to JieLi SDK btctrler.a:hci_controller.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_hci_send_acl_packet
+01e02964	function	bt_task_resume	high	byte-exact match to JieLi SDK btctrler.a:btctrler_task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bt_task_resume
+01e02990	function	h4_controller_send_packet	high	byte-exact match to JieLi SDK btctrler.a:h4_controller_interface.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was h4_controller_send_packet
+01e02a20	function	ble_power_put	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ble_power_put
+01e02a34	function	HW_ID	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was HW_ID
+01e02a4a	function	__set_ble_anchor_con	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __set_ble_anchor_con
+01e02a7a	function	__set_hw_irq	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __set_hw_irq
+01e02afa	function	ble_hw_disable	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ble_hw_disable
+01e02b16	function	clear_all_anchor_cnt	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was clear_all_anchor_cnt
+01e02b3c	function	__set_winsize	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_winsize
+01e02b50	function	__set_interval	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_interval
+01e02b80	function	__set_scan_window	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __set_scan_window
+01e02ba0	function	__set_ble_hw_irq_init	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_ble_hw_irq_init
+01e02bac	function	__set_anchor_cnt	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_anchor_cnt
+01e02bec	function	ble_hw_enable	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ble_hw_enable
+01e02bfc	function	le_hw_resume	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was le_hw_resume
+01e02ee8	function	hw_alloc_rx	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was hw_alloc_rx
+01e02f02	function	__set_le_prio	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_le_prio
+01e02fea	function	PHY_TO_BLE	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was PHY_TO_BLE
+01e03336	function	ble_latency_manualhold	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ble_latency_manualhold
+01e033e2	function	__set_local_addr	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_local_addr
+01e03426	function	__set_peer_addr	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_peer_addr
+01e03f14	function	le_hw_handler_register	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was le_hw_handler_register
+01e03f1e	function	__set_adv_device_filter_param	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __set_adv_device_filter_param
+01e042ae	function	ble_hw_decrypt	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ble_hw_decrypt
+01e04370	function	le_hw_upload_data	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_hw_upload_data
+01e043ac	function	ble_pll_comp_reset	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ble_pll_comp_reset
+01e0457c	function	tws_le_data_reset	high	byte-exact match to JieLi SDK btctrler.a:tws_le_link.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was tws_le_data_reset
+01e045e6	function	check_event_pending	high	byte-exact match to JieLi SDK btctrler.a:RF_ble.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was check_event_pending
+01e047aa	function	__get_clkn	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_clkn
+01e0511c	function	__get_conn_event_count	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_conn_event_count
+01e05130	function	__get_instant_count	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_instant_count
+01e0513c	function	__get_latency_cnt	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_latency_cnt
+01e0514a	function	__get_latency_valid	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_latency_valid
+01e05176	function	__get_interval	high	byte-exact match to JieLi SDK btctrler.a:le_low_power.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_interval
+01e05580	function	ll_adv_close	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_adv_close
+01e055bc	function	ll_response_timeout_stop	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was ll_response_timeout_stop
+01e055d0	function	ll_supervision_timeout_stop	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was ll_supervision_timeout_stop
+01e055e4	function	ll_close_conn_link	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_close_conn_link
+01e056fa	function	ll_destroy	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_destroy
+01e0573e	function	irk_enc	high	byte-exact match to JieLi SDK btctrler.a:ll_resolve_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was irk_enc
+01e05772	function	ll_link_for_handle	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was ll_link_for_handle
+01e05896	function	ll_control_procedure_push	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_control_procedure_push
+01e058a6	function	ll_send_control_data	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_send_control_data
+01e058f8	function	ll_send_control_data_callback_extend	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_send_control_data_callback_extend
+01e059ac	function	ll_send_control_data_callback	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_send_control_data_callback
+01e059fa	function	__hci_emit_le_meta_event	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hci_emit_le_meta_event
+01e05a90	function	le_connection_update_complete_event	high	byte-exact match to JieLi SDK btctrler.a:ll_events.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_connection_update_complete_event
+01e05aea	function	__event_oneshot_add	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __event_oneshot_add
+01e05b1e	function	__event_oneshot_post_add	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __event_oneshot_post_add
+01e05b52	function	le_read_remote_used_features_complete_event	high	byte-exact match to JieLi SDK btctrler.a:ll_events.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_read_remote_used_features_complete_event
+01e05c46	function	ll_disconnect_process	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_disconnect_process
+01e05e04	function	ll_control_step_verify	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_control_step_verify
+01e062f8	function	ll_adv_init	high	byte-exact match to JieLi SDK btctrler.a:tws_ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_adv_init
+01e06314	function	ll_adv_set_params	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_adv_set_params
+01e06338	function	ll_adv_set_adv_data	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_adv_set_adv_data
+01e06376	function	ll_adv_set_scan_rsp_data	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_adv_set_scan_rsp_data
+01e063b4	function	__set_ll_adv_peer_addr	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_ll_adv_peer_addr
+01e06414	function	__set_ll_local_addr_common	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_ll_local_addr_common
+01e0643c	function	__set_ll_local_addr	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_ll_local_addr
+01e066a8	function	ll_control_procedure_pop	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_control_procedure_pop
+01e066be	function	__rx_oneshot_add	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __rx_oneshot_add
+01e0675c	function	__set_conn_winsize	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+01e06782	function	__slave_ll_send_start_enc_req_callback	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __slave_ll_send_start_enc_req_callback
+01e06850	function	conn_tx_probe_handler	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was conn_tx_probe_handler
+01e0687e	function	conn_evt_probe_handler	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was conn_evt_probe_handler
+01e06bec	function	__master_ll_send_phy_update_ind_callback	high	byte-exact match to JieLi SDK btctrler.a:ll_multiple_phys.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+01e06d12	function	__set_ll_effective_data_args	high	byte-exact match to JieLi SDK btctrler.a:ll_data_extension.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __set_ll_effective_data_args
+01e0726c	function	__slave_ll_send_enc_rsp_callback	high	byte-exact match to JieLi SDK btctrler.a:ll_slave.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+01e073d8	function	ll_white_list_match	high	byte-exact match to JieLi SDK btctrler.a:ll_white_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_white_list_match
+01e0740a	function	le_ll_adv_addr_process	high	byte-exact match to JieLi SDK btctrler.a:ll_adv.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_ll_adv_addr_process
+01e075e2	function	unregister_ll_update_handle	high	byte-exact match to JieLi SDK btctrler.a:ll_slave.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was unregister_ll_update_handle
+01e0763e	function	ll_hci_disconnect	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_disconnect
+01e0766c	function	le_controller_get_mac	high	byte-exact match to JieLi SDK btctrler.a:hci_ll_cmds.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was le_controller_get_mac
+01e0767a	function	ll_hci_set_event_mask	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_set_event_mask
+01e07692	function	ll_hci_get_acl_data_len	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ll_hci_get_acl_data_len
+01e0769e	function	ll_hci_get_acl_total_num	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ll_hci_get_acl_total_num
+01e076aa	function	hci_ll_get_device_address	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was hci_ll_get_device_address
+01e076ce	function	hci_ll_get_link_local_address	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was hci_ll_get_link_local_address
+01e076f2	function	ll_hci_connection_update	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_connection_update
+01e07728	function	ll_hci_adv_enable	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_adv_enable
+01e0773a	function	ll_hci_adv_set_params	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ll_hci_adv_set_params
+01e07796	function	ll_hci_adv_set_data	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ll_hci_adv_set_data
+01e077e2	function	ll_hci_adv_scan_response_set_data	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ll_hci_adv_scan_response_set_data
+01e07860	function	ll_hci_scan_enable	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_scan_enable
+01e07880	function	ll_hci_create_conn	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_create_conn
+01e0793e	function	ll_hci_create_conn_ext	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_create_conn_ext
+01e0795c	function	ll_hci_create_conn_cancel	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_create_conn_cancel
+01e0796c	function	ll_hci_vendor_send_key_num	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_vendor_send_key_num
+01e0798c	function	ll_vendor_latency_hold_cnt	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_vendor_latency_hold_cnt
+01e079ac	function	ll_hci_encryption	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_encryption
+01e07a1e	function	ll_hci_get_le_rand	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_get_le_rand
+01e07a3c	function	ll_hci_long_term_key_request_nagative_reply	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_long_term_key_request_nagative_reply
+01e07a4e	function	ll_hci_start_encryption	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_start_encryption
+01e07a84	function	ll_hci_long_term_key_request_reply	high	byte-exact match to JieLi SDK btctrler.a:hci_ll.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_hci_long_term_key_request_reply
+01e07cf8	function	ll_push_acl_data	high	byte-exact match to JieLi SDK btctrler.a:hci_ll_cmds.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ll_push_acl_data
+01e07d1c	function	get_random_number	high	byte-exact match to JieLi SDK btctrler.a:lmp.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was get_random_number
+01e07d60	function	__bt_updata_save_connection_info	high	byte-exact match to JieLi SDK btctrler.a:lmp.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __bt_updata_save_connection_info
+01e07d92	function	bt_updata_clr_flag	high	byte-exact match to JieLi SDK btctrler.a:lmp.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_updata_clr_flag
+01e07d9e	function	bt_updata_get_flag	high	byte-exact match to JieLi SDK btctrler.a:lmp.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bt_updata_get_flag
+01e080f4	function	roundkeygenerate	high	byte-exact match to JieLi SDK btctrler.a:authentication.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was roundkeygenerate
+01e081ac	function	pht	high	byte-exact match to JieLi SDK btctrler.a:authentication.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was pht
+01e081cc	function	premute	high	byte-exact match to JieLi SDK btctrler.a:authentication.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was premute
+01e08246	function	function_Ar01	high	byte-exact match to JieLi SDK btctrler.a:authentication.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was function_Ar01
+01e08410	function	function_E13	high	byte-exact match to JieLi SDK btctrler.a:authentication.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was function_E13
+01e08574	function	__bt_updata_save_link_info	high	byte-exact match to JieLi SDK btctrler.a:bredr_link.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __bt_updata_save_link_info
+01e085fa	function	lp_winsize_init	high	byte-exact match to JieLi SDK btctrler.a:bredr_link.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was lp_winsize_init
+01e0860a	function	radio_set_exchg_table	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was radio_set_exchg_table
+01e0864a	function	radio_set_eninv	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was radio_set_eninv
+01e086de	function	bredr_bd_close	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was bredr_bd_close
+01e088a8	function	btstack_linked_list_iterator_has_next	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was btstack_linked_list_iterator_has_next
+01e088c4	function	btstack_linked_list_iterator_next	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was btstack_linked_list_iterator_next
+01e088e4	function	le_hci_connection_for_handle	high	byte-exact match to JieLi SDK btstack.a:hci_vendor.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was le_hci_connection_for_handle
+01e08bbe	function	btstack_linked_list_remove	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was btstack_linked_list_remove
+01e08bd0	function	stack_run_loop_remove	high	byte-exact match to JieLi SDK btstack.a:run_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was stack_run_loop_remove
+01e08ebc	function	little_endian_store_32	high	byte-exact match to JieLi SDK btstack.a:utils.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was little_endian_store_32
+01e08ee2	function	big_endian_store_32	high	byte-exact match to JieLi SDK btstack.a:utils.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was big_endian_store_32
+01e09056	function	get_list_exist_item	high	byte-exact match to JieLi SDK btstack.a:remote_device_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was get_list_exist_item
+01e0917a	function	get_remote_dev_info_index	high	byte-exact match to JieLi SDK btstack.a:hci_vendor.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was get_remote_dev_info_index
+01e09328	function	set_remote_test_flag	high	byte-exact match to JieLi SDK btstack.a:user_interface.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was set_remote_test_flag
+01e0937e	function	bt_event_update_to_user	high	byte-exact match to JieLi SDK btstack.a:user_interface.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was bt_event_update_to_user
+01e094e4	function	btstack_lowpower_idle_query	high	byte-exact match to JieLi SDK btstack.a:btstack_task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was btstack_lowpower_idle_query
+01e094f4	function	btstack_linked_list_add_tail	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was btstack_linked_list_add_tail
+01e09508	function	hci_add_event_handler	high	byte-exact match to JieLi SDK btstack.a:hci_vendor.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was hci_add_event_handler
+01e09738	function	ble_vendor_set_default_att_mtu	high	byte-exact match to JieLi SDK btstack.a:l2cap.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was ble_vendor_set_default_att_mtu
+01e09756	function	att_ccc_config_init	high	byte-exact match to JieLi SDK btstack.a:att_send.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was att_ccc_config_init
+01e09cd2	function	hci_reserve_packet_buffer	high	byte-exact match to JieLi SDK btstack.a:hci_vendor.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was hci_reserve_packet_buffer
+01e09d8a	function	btstack_linked_list_iterator_init	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was btstack_linked_list_iterator_init
+01e09f0c	function	l2cap_dispatch	high	byte-exact match to JieLi SDK btstack.a:l2cap.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was l2cap_dispatch
+01e0a768	function	user_cmd_loop_suspend	high	byte-exact match to JieLi SDK btstack.a:avctp_user.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was user_cmd_loop_suspend
+01e0a77e	function	user_cmd_loop_resume	high	byte-exact match to JieLi SDK btstack.a:avctp_user.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was user_cmd_loop_resume
+01e0a7fe	function	get_remote_test_flag	high	byte-exact match to JieLi SDK btstack.a:user_interface.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was get_remote_test_flag
+01e0a93a	function	btstack_linked_list_empty	high	byte-exact match to JieLi SDK btstack.a:btstack_linked_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was btstack_linked_list_empty
+01e0aa08	function	btstack_set_timer	high	byte-exact match to JieLi SDK btstack.a:btstack_sys_timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was btstack_set_timer
+01e0aa40	function	big_endian_read_32	high	byte-exact match to JieLi SDK btstack.a:utils.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was big_endian_read_32
+01e0b304	function	big_endian_read_16	high	byte-exact match to JieLi SDK btstack.a:utils.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was big_endian_read_16
+01e0b310	function	little_endian_read_32	high	byte-exact match to JieLi SDK btstack.a:utils.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was little_endian_read_32
+01e0b462	function	le_device_db_info	high	byte-exact match to JieLi SDK btstack.a:le_device_db_memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was le_device_db_info
+01e0b4b0	function	le_device_db_encryption_get	high	byte-exact match to JieLi SDK btstack.a:le_device_db_memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was le_device_db_encryption_get
+01e0b524	function	le_device_db_encryption_set	high	byte-exact match to JieLi SDK btstack.a:le_device_db_memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was le_device_db_encryption_set
+01e0b55e	function	ll_RPA_timeout_stop	high	byte-exact match to JieLi SDK btctrler.a:ll_resolve_list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ll_RPA_timeout_stop
+01e0b574	function	le_device_db_remove	high	byte-exact match to JieLi SDK btstack.a:le_device_db_memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was le_device_db_remove
+01e0b8a6	function	sm_d1_d_prime	high	byte-exact match to JieLi SDK btstack.a:sm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sm_d1_d_prime
+01e0baea	function	sm_timeout_stop	high	byte-exact match to JieLi SDK btstack.a:sm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sm_timeout_stop
+01e0d8a0	function	att_server_for_handle	high	byte-exact match to JieLi SDK btstack.a:att_server.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was att_server_for_handle
+01e0d8f8	function	att_global_info_init	high	byte-exact match to JieLi SDK btstack.a:att_dispatch.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was att_global_info_init
+01e0d916	function	att_server_init	high	byte-exact match to JieLi SDK btstack.a:att_server.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was att_server_init
+01e0d95e	function	att_dispatch_server_request_can_send_now_event	high	byte-exact match to JieLi SDK btstack.a:att_dispatch.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_dispatch_server_request_can_send_now_event
+01e0dcbc	function	att_emit_mtu_event	high	byte-exact match to JieLi SDK btstack.a:att_server.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_emit_mtu_event
+01e0dcfa	function	att_handle_value_indication_notify_client	high	byte-exact match to JieLi SDK btstack.a:att_server.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_handle_value_indication_notify_client
+01e0e038	function	list_empty	high	byte-exact match to JieLi SDK system.a:app_core.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was list_empty
+01e0e14e	function	sys_timer_modify	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sys_timer_modify
+01e0e19e	function	__sys_timer_del	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __sys_timer_del
+01e0e1fe	function	__timer_put	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __timer_put
+01e0e222	function	__timer_del	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __timer_del
+01e0e23a	function	sys_timer_task	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sys_timer_task
+01e0e35e	function	sys_timer_set_user_data	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sys_timer_set_user_data
+01e0e384	function	sys_timer_re_run	high	byte-exact match to JieLi SDK system.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sys_timer_re_run
+01e0e3d4	function	request_irq	high	byte-exact match to JieLi SDK system.a:hwi.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was request_irq
+01e0e414	function	bit_clr_ie	high	byte-exact match to JieLi SDK system.a:hwi.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was bit_clr_ie
+01e0e436	function	hwi_all_close	high	byte-exact match to JieLi SDK system.a:hwi.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was hwi_all_close
+01e0e44a	function	irq_read	high	byte-exact match to JieLi SDK system.a:hwi.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was irq_read
+01e0e46e	function	bit_set_ie	high	byte-exact match to JieLi SDK system.a:hwi.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was bit_set_ie
+01e0e4a4	function	event_pool_init	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was event_pool_init
+01e0e4cc	function	sys_event_notify	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sys_event_notify
+01e0e576	function	sys_key_event_enable	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sys_key_event_enable
+01e0e58c	function	list_add_tail	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was list_add_tail
+01e0e5a0	function	sys_event_init	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sys_event_init
+01e0e608	function	sys_event_task	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sys_event_task
+01e0e7a4	function	register_sys_event_handler	high	byte-exact match to JieLi SDK system.a:event.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was register_sys_event_handler
+01e0ea30	function	task_create	high	byte-exact match to JieLi SDK system.a:task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was task_create
+01e0ea78	function	sdfile_get_disk_capacity	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sdfile_get_disk_capacity
+01e0ea92	function	fopen	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was fopen
+01e0eb7c	function	fget_attrs	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was fget_attrs
+01e0ebca	function	fread	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was fread
+01e0ec06	function	fseek	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was fseek
+01e0ed12	function	fwrite	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was fwrite
+01e0ed54	function	sdfile_str_to_upper	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_str_to_upper
+01e0ed6e	function	sdfile_strcase_cmp	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_strcase_cmp
+01e0ee4c	function	mount	high	byte-exact match to JieLi SDK system.a:vfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was mount
+01e0effc	function	vfs_partition_next	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vfs_partition_next
+01e0f24c	function	sdfile_open_spc_part_file	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sdfile_open_spc_part_file
+01e0f504	function	sdfile_read	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_read
+01e0f586	function	sdfile_seek	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_seek
+01e0f5a8	function	sdfile_len	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_len
+01e0f5b6	function	sdfile_pos	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_pos
+01e0f5c4	function	sdfile_get_name	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_get_name
+01e0f5e8	function	sdfile_close	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sdfile_close
+01e0f646	function	sdfile_get_attrs	high	byte-exact match to JieLi SDK system.a:sdfile_new.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdfile_get_attrs
+01e0f66a	function	dev_ioctl	high	byte-exact match to JieLi SDK system.a:device_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was dev_ioctl
+01e0f67a	function	dev_open	high	byte-exact match to JieLi SDK system.a:device_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was dev_open
+01e0f6ce	function	dev_close	high	byte-exact match to JieLi SDK system.a:device_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was dev_close
+01e0f6f2	function	devices_init	high	byte-exact match to JieLi SDK system.a:device_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was devices_init
+01e0f726	function	__syscfg_read	high	byte-exact match to JieLi SDK system.a:syscfg_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __syscfg_read
+01e0f750	function	syscfg_read	high	byte-exact match to JieLi SDK system.a:syscfg_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was syscfg_read
+01e0f81e	function	syscfg_write	high	byte-exact match to JieLi SDK system.a:syscfg_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was syscfg_write
+01e0f88a	function	syscfg_tools_init	high	byte-exact match to JieLi SDK system.a:syscfg_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was syscfg_tools_init
+01e0f8b8	function	syscfg_file_close	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was syscfg_file_close
+01e0f992	function	syscfg_bin_group_check_id	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was syscfg_bin_group_check_id
+01e0f9b4	function	__syscfg_bin_item_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __syscfg_bin_item_read
+01e0fa14	function	__syscfg_bin_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __syscfg_bin_read
+01e0fa3c	function	___syscfg_bin_group_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ___syscfg_bin_group_read
+01e0fab0	function	syscfg_bin_group_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was syscfg_bin_group_read
+01e0fabe	function	syscfg_bin_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was syscfg_bin_read
+01e0fb00	function	syscfg_bin_ptr_read	high	byte-exact match to JieLi SDK system.a:cfg_bin.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was syscfg_bin_ptr_read
+01e0fb8a	function	btif_cfg_get_info	high	byte-exact match to JieLi SDK system.a:cfg_btif.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was btif_cfg_get_info
+01e0fbb8	function	__btif_item_read	high	byte-exact match to JieLi SDK system.a:cfg_btif.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __btif_item_read
+01e0fc7e	function	btif_eara_check_id	high	byte-exact match to JieLi SDK system.a:cfg_btif.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was btif_eara_check_id
+01e0fddc	function	skip_atoi	high	byte-exact match to JieLi SDK system.a:printf-stdarg.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was skip_atoi
+01e101ca	function	snprintf	high	byte-exact match to JieLi SDK system.a:printf-stdarg.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was snprintf
+01e101ee	function	list_empty	high	byte-exact match to JieLi SDK system.a:app_core.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was list_empty_01e101ee
+01e10202	function	app_core_event_handler	high	byte-exact match to JieLi SDK system.a:app_core.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was app_core_event_handler
+01e1022e	function	__start_app	high	byte-exact match to JieLi SDK system.a:app_core.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __start_app
+01e103a4	function	app_core_msg_handler	high	byte-exact match to JieLi SDK system.a:app_core.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was app_core_msg_handler
+01e103c0	function	ASCII_StrCmp	high	byte-exact match to JieLi SDK system.a:ASCII_lib.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was ASCII_StrCmp
+01e103fa	function	boot_info_init	high	byte-exact match to JieLi SDK system.a:init.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was boot_info_init
+01e1154c	function	malloc	high	byte-exact match to JieLi SDK system.a:memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was malloc
+01e11682	function	zalloc	high	byte-exact match to JieLi SDK system.a:memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was zalloc
+01e116a0	function	pvPortVMallocStack	high	byte-exact match to JieLi SDK system.a:heap_mmu.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was pvPortVMallocStack
+01e11796	function	vPortVFreeStack	high	byte-exact match to JieLi SDK system.a:heap_mmu.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was vPortVFreeStack
+01e11828	function	owner_is_idle_task	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was owner_is_idle_task
+01e1184e	function	pxPortInitialiseStack	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was pxPortInitialiseStack
+01e11ffa	function	vFillingTaskStack	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was vFillingTaskStack
+01e1202a	function	OS_ClrPending	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was OS_ClrPending
+01e12046	function	xPortSysTickHandler	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was xPortSysTickHandler
+01e12130	function	__power_suspend_post	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __power_suspend_post
+01e1213a	function	vPortTickTimerStop	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vPortTickTimerStop
+01e121dc	function	vPortSetupTimerInterrupt	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was vPortSetupTimerInterrupt
+01e1225a	function	sdx_clock_critical_enter	medium	byte-exact JieLi SDK code cpu.a:sdx_source.c.o (same-code-names: also vPortSysSleepInit)
+01e1229c	function	audio_adc_mic_ctl	high	byte-exact match to JieLi SDK cpu.a:gpio.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was audio_adc_mic_ctl
+01e127d8	function	adc_pmu_detect_en	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was adc_pmu_detect_en
+01e127f4	function	adc_pmu_ch_select	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was adc_pmu_ch_select
+01e129f6	function	audio_disable_all	high	byte-exact match to JieLi SDK v2.4.0.a:sdk.elf compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was audio_disable_all
+01e1300c	function	iic_disable_for_ota	high	byte-exact match to JieLi SDK v2.4.0.a:sdk.elf compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0)
+01e1301a	function	spi_disable_for_ota	high	byte-exact match to JieLi SDK v2.4.0.a:sdk.elf compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0)
+01e1310a	function	usb_set_dma_taddr	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_set_dma_taddr
+01e13318	function	usb_set_data_payload	high	byte-exact match to JieLi SDK cpu.a:usb_setup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_set_data_payload
+01e133d2	function	usb_set_dma_raddr	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_set_dma_raddr
+01e1370c	function	debug_enter_critical	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was debug_enter_critical
+01e13720	function	debug_exit_critical	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was debug_exit_critical
+01e13734	function	pc_rang_limit0	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was pc_rang_limit0
+01e1374a	function	emu_stack_limit_set	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was emu_stack_limit_set
+01e1387c	function	thread_delete	high	byte-exact match to JieLi SDK btctrler.a:thread.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was thread_delete
+01e1395e	function	__dut_set_channel_map	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __dut_set_channel_map
+01e13b86	function	__set_fixed_channel_index	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_fixed_channel_index
+01e13c0a	function	__set_interval	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_interval_01e13c0a
+01e13c32	function	__set_anchor_cnt	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_anchor_cnt_01e13c32
+01e13c66	function	__set_data_tx_phy	high	byte-exact match to JieLi SDK btctrler.a:RF_ble5.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __set_data_tx_phy
+01e13c7e	function	__dut_set_data_tx_phy_coded_s	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __dut_set_data_tx_phy_coded_s
+01e13cac	function	__set_anchor_cnt_disable	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __set_anchor_cnt_disable
+01e146a4	function	usb_sofie_enable	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_sofie_enable
+01e146ee	function	usb_sof_clr_pnd	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_sof_clr_pnd
+01e14814	function	usb_read_ep0	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_read_ep0
+01e15360	function	ble_comm_dev_get_index	high	byte-exact match to JieLi SDK v2.4.0.a:sdk.elf compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was ble_comm_dev_get_index
+01e15dde	function	delay_01e15dde	medium	byte-exact JieLi SDK code cpu.a:uart.c.o (multi-site)
+01e166a4	function	doe	high	byte-exact match to JieLi SDK cpu.a:encryption.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was doe
+01e166e6	function	CRC16	high	byte-exact match to JieLi SDK cpu.a:crc16.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0); was CRC16
+01e17bfe	function	power_set_mode	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was power_set_mode
+01e18b60	function	make_eir_packet_data	high	byte-exact match to JieLi SDK v2.4.0.a:sdk.elf compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0); was make_eir_packet_data
+01e191e4	function	aes128_start	high	byte-exact match to JieLi SDK btctrler.a:aes128.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was aes128_start
+01e194d2	function	rtc_port_pr_read	high	byte-exact match to JieLi SDK cpu.a:rtc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was rtc_port_pr_read
+01e21084	function	timer1_isr	high	byte-exact match to JieLi SDK cpu.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was timer1_isr
+01e216be	function	P33_OR_WKUP_EDGE	high	byte-exact match to JieLi SDK cpu.a:power_wakeup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was P33_OR_WKUP_EDGE
+01e216ca	function	P33_AND_WKUP_EDGE	high	byte-exact match to JieLi SDK cpu.a:power_wakeup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was P33_AND_WKUP_EDGE
+01e216d6	function	P33_OR_WKUP_CPND	high	byte-exact match to JieLi SDK cpu.a:power_wakeup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was P33_OR_WKUP_CPND
+01e216e2	function	P33_OR_WKUP_EN	high	byte-exact match to JieLi SDK cpu.a:power_wakeup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was P33_OR_WKUP_EN
+01e216ee	function	P3_PORT_SET	high	byte-exact match to JieLi SDK cpu.a:power_wakeup.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was P3_PORT_SET
+01e2174a	function	rtc_port_pr_pu	high	byte-exact match to JieLi SDK cpu.a:rtc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was rtc_port_pr_pu
+01e2177c	function	rtc_port_pr_pd	high	byte-exact match to JieLi SDK cpu.a:rtc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was rtc_port_pr_pd
+01e21b26	function	sputchar	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sputchar
+01e21b3a	function	sput_u32hex	high	byte-exact match to JieLi SDK cpu.a:debug.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sput_u32hex
+01e21cc2	function	wdt_isr	high	byte-exact match to JieLi SDK cpu.a:wdt.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was wdt_isr
+01e22112	function	usb_hotplug_enable	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was usb_hotplug_enable
+01e22186	function	usb_hotplug_disable	high	byte-exact match to JieLi SDK cpu.a:usb.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was usb_hotplug_disable
+01e227da	function	__tcnt_us_lrc	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __tcnt_us_lrc
+01e22814	function	__tus_cnt	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __tus_cnt
+01e2282e	function	__hw_nv_timer_get_stc	high	byte-exact match to JieLi SDK cpu.a:lp_timer_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0 full-LTO); was __hw_nv_timer_get_stc
+01e2289a	function	p33_xor_1byte	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was p33_xor_1byte
+01e228e4	function	LP_NK	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was LP_NK
+01e22912	function	__hw_set_osc_hz	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __hw_set_osc_hz
+01e229de	function	__tcnt_us	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __tcnt_us
+01e22a1c	function	__hw_lrc_time_set	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hw_lrc_time_set
+01e22a8e	function	low_power_group_query	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was low_power_group_query
+01e22ac8	function	__hw_nv_timer_is_runnig	high	byte-exact match to JieLi SDK cpu.a:lp_timer_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __hw_nv_timer_is_runnig
+01e22ada	function	__hw_nv_timer0_set_time	high	byte-exact match to JieLi SDK cpu.a:lp_timer_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __hw_nv_timer0_set_time
+01e22b9a	function	__hw_nv_timer0_enable	high	byte-exact match to JieLi SDK cpu.a:lp_timer_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __hw_nv_timer0_enable
+01e22c00	function	__low_power_suspend	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __low_power_suspend
+01e22c36	function	dut_get_dual_mode_flag	medium	byte-exact JieLi SDK code btctrler.a:direct_test_dut.c.o (same-code-names: also is_pwm_led_on)
+01e22c44	function	__btosc_disable_sw	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __btosc_disable_sw
+01e22c76	function	__hw_pdown_enter	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hw_pdown_enter
+01e22dce	function	__hw_pdown_exit	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __hw_pdown_exit
+01e22ef4	function	port_protect	high	byte-exact match to JieLi SDK cpu.a:power_port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was port_protect
+01e23170	function	timer1_init	high	byte-exact match to JieLi SDK cpu.a:timer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was timer1_init
+01e23372	function	is_Bluetooth_Base_UUID	high	byte-exact match to JieLi SDK btstack.a:att_db.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was is_Bluetooth_Base_UUID
+01e23398	function	att_iterator_match_uuid16	high	byte-exact match to JieLi SDK btstack.a:att_db.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was att_iterator_match_uuid16
+01e233c8	function	att_iterator_match_uuid	high	byte-exact match to JieLi SDK btstack.a:att_db.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_iterator_match_uuid
+01e23424	function	att_validate_security	high	byte-exact match to JieLi SDK btstack.a:att_db.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_validate_security
+01e23468	function	att_service_handler_for_handle	high	byte-exact match to JieLi SDK btstack.a:att_db.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was att_service_handler_for_handle
+01e2406c	function	crc_get_32bit	high	byte-exact match to JieLi SDK cpu.a:crc16.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0); was crc_get_32bit
+01e240fe	function	__vsprintf_len	high	byte-exact match to JieLi SDK btctrler.a:vsprintf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __vsprintf_len
+01e241de	function	__vsprintf	high	byte-exact match to JieLi SDK btctrler.a:vsprintf.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __vsprintf
+01e243fe	function	hw_dma_push	high	byte-exact match to JieLi SDK btctrler.a:hw_dma.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was hw_dma_push
+01e24494	function	thread_resume	high	byte-exact match to JieLi SDK btctrler.a:thread.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was thread_resume
+01e244f4	function	pseudo_random_genrate	high	byte-exact match to JieLi SDK btctrler.a:misc_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was pseudo_random_genrate
+01e24506	function	thread_schedule	high	byte-exact match to JieLi SDK btctrler.a:thread.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was thread_schedule
+01e2454a	function	atomic_add_return	high	byte-exact match to JieLi SDK btctrler.a:link_layer.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was atomic_add_return
+01e2455e	function	atomic_sub_return	high	byte-exact match to JieLi SDK system.a:ramfs.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was atomic_sub_return
+01e24572	function	thread_suspend	high	byte-exact match to JieLi SDK btctrler.a:thread.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was thread_suspend
+01e24596	function	low_power_request	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was low_power_request
+01e245de	function	__get_ble_anchor_con	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __get_ble_anchor_con
+01e24698	function	ccm_memory_v2	high	byte-exact match to JieLi SDK btctrler.a:aes_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ccm_memory_v2
+01e24810	function	sdk_meky_check	high	byte-exact match to JieLi SDK cpu.a:key0_decode.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sdk_meky_check
+01e249a4	function	check_otp_data	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+01e26d80	function	__bt_updata_radio_set_eninv_updata	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __bt_updata_radio_set_eninv_updata
+01e26db2	function	delay_2slot_rise	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was delay_2slot_rise
+01e26e12	function	__bt_updata_reset_bt_bredrexm_addr	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __bt_updata_reset_bt_bredrexm_addr
+01e27082	function	decode_data_by_user_key	high	byte-exact match to JieLi SDK update.a:encrypt_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was decode_data_by_user_key
+01e275d0	function	check_buf_is_all_0xff	high	byte-exact match to JieLi SDK update.a:download_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was check_buf_is_all_0xff
+01e275f0	function	update_decode	high	byte-exact match to JieLi SDK update.a:download_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was update_decode
+01e277f2	function	flash_write_and_erase_simultaneously_param_set	high	byte-exact match to JieLi SDK update.a:download_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+01e27818	function	update_resource_release	high	byte-exact match to JieLi SDK update.a:download_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was update_resource_release
+01e280d6	function	ble_f_send_update_len	high	byte-exact match to JieLi SDK update.a:ble_ll_ch_update.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was ble_f_send_update_len
+01e281b8	function	loader_info_record_write	high	byte-exact match to JieLi SDK update.a:download_loop.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was loader_info_record_write
+01e28284	function	sys_voltage_by_freq	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was sys_voltage_by_freq
+01e282d2	function	clk_init_osc_cap	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was clk_init_osc_cap
+01e282f2	function	clk_set_default_osc_cap	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was clk_set_default_osc_cap
+01e28326	function	__hw_bt_osc_enable	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hw_bt_osc_enable
+01e28346	function	voltage_by_freq_pre	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was voltage_by_freq_pre
+01e28382	function	pll_clock_by_all_limit	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was pll_clock_by_all_limit
+01e28438	function	__hw_clk_limit	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hw_clk_limit
+01e28454	function	__hw_hsb_clk_limit	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was __hw_hsb_clk_limit
+01e2846e	function	clock_all_limit_pre	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was clock_all_limit_pre
+01e2852e	function	__hw_pll_sys_clk_out_post	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __hw_pll_sys_clk_out_post
+01e28562	function	__hw_pll_all_oe	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __hw_pll_all_oe
+01e2858a	function	clock_all_limit_post	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was clock_all_limit_post
+02000040	function	p33_buf	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was p33_buf
+02000058	function	p33_rx_1byte	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was p33_rx_1byte
+020000a0	function	p33_tx_1byte	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was p33_tx_1byte
+020000e2	function	P33_CON_SET	high	byte-exact match to JieLi SDK cpu.a:p33.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was P33_CON_SET
+0200010a	function	p33_soft_reset	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was p33_soft_reset
+02000114	function	hw_mmu_disable	high	byte-exact match to JieLi SDK system.a:memory.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was hw_mmu_disable
+0200013a	function	spi_get_port	high	byte-exact match to JieLi SDK cpu.a:power_port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was spi_get_port
+02000148	function	sfc_suspend	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was sfc_suspend
+020001c8	function	enter_spi_code	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was enter_spi_code
+02000238	function	spi_wait_ok	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was spi_wait_ok
+0200024c	function	spi_writebyte	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_writebyte
+02000266	function	norflash_send_addr	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was norflash_send_addr
+0200027c	function	spi_readbyte_dma	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_readbyte_dma
+02000290	function	spi_read_dma	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_read_dma
+020002e4	function	spi_readbyte	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_readbyte
+02000304	function	spi_writebyte_dma	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_writebyte_dma
+0200030e	function	spi_write_dma	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was spi_write_dma
+02000362	function	__norflash_read	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __norflash_read
+0200049a	function	exit_spi_code	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was exit_spi_code
+020004b2	function	_norflash_read	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was _norflash_read
+02000574	function	norflash_write_enable_mode	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was norflash_write_enable_mode
+0200057c	function	__udelay	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __udelay
+0200084e	function	sfc_drop_cache	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sfc_drop_cache
+02000a38	function	delay_nus	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was delay_nus
+02000a4e	function	spi_cache_way_switch	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was spi_cache_way_switch
+02000c3e	function	switch_to_hrc	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was switch_to_hrc
+02000c66	function	tmp_udelay	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was tmp_udelay
+02000c88	function	spi_soft_writebyte	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was spi_soft_writebyte
+020014fc	function	sfc_nop_delay	high	byte-exact match to JieLi SDK cpu.a:vm.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was sfc_nop_delay
+02001530	function	spi_flash_port_unmount	high	byte-exact match to JieLi SDK cpu.a:power_hw.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was spi_flash_port_unmount
+02001934	function	__hw_spi_clk_div	high	byte-exact match to JieLi SDK cpu.a:clock.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was __hw_spi_clk_div
+02001976	function	bredr_link_clk_offset	high	byte-exact match to JieLi SDK btctrler.a:bredr_link.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was bredr_link_clk_offset
+0200197a	function	__read_reg_clkoffset	high	byte-exact match to JieLi SDK btctrler.a:bredr_frame.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was __read_reg_clkoffset
+02001988	function	lc_local_slot_bitoff	high	byte-exact match to JieLi SDK btctrler.a:bredr_link.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was lc_local_slot_bitoff
+020019a6	function	prestart_cnt_adjust	high	byte-exact match to JieLi SDK btctrler.a:direct_test_dut.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was prestart_cnt_adjust
+02001c54	function	local_irq_disable	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was local_irq_disable
+02001c70	function	local_irq_enable	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was local_irq_enable
+02001c8a	function	vmalloc_	high	byte-exact match to JieLi SDK system.a:vmalloc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was vmalloc_
+02001d8a	function	jiffies_half_msec	high	byte-exact match to JieLi SDK system.a:common.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was jiffies_half_msec
+02001de2	function	jiffies_msec	high	byte-exact match to JieLi SDK system.a:common.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was jiffies_msec
+02001dea	function	os_current_task	high	byte-exact match to JieLi SDK system.a:task.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was os_current_task
+02001e1a	function	vfree_	high	byte-exact match to JieLi SDK system.a:vmalloc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO); was vfree_
+02001ee6	function	vPortMMUSWHandler	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+02001f1e	function	vfree_v2	high	byte-exact match to JieLi SDK system.a:vmalloc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+02001fc4	function	vcopy_	high	byte-exact match to JieLi SDK system.a:vmalloc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vcopy_
+02002010	function	vmalloc_v2	high	byte-exact match to JieLi SDK system.a:vmalloc.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+020020e2	function	pvPortSwitch	high	byte-exact match to JieLi SDK system.a:port.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.4.0 full-LTO)
+02002188	function	vTaskSuspendAll	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vTaskSuspendAll
+0200219c	function	uxListRemove	high	byte-exact match to JieLi SDK system.a:list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was uxListRemove
+020021ca	function	vListInsertEnd	high	byte-exact match to JieLi SDK system.a:list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vListInsertEnd
+020021e0	function	vListInsert	high	byte-exact match to JieLi SDK system.a:list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vListInsert
+020022e8	function	prvResetNextTaskUnblockTime	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was prvResetNextTaskUnblockTime
+02002a64	function	xTaskGetCurrentTaskHandle	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was xTaskGetCurrentTaskHandle
+02002aa2	function	prvSearchForNameWithinSingleList	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was prvSearchForNameWithinSingleList
+02002b5e	function	get_taskq	high	byte-exact match to JieLi SDK system.a:os_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was get_taskq
+02002ba8	function	prvCopyDataFromQueue	high	byte-exact match to JieLi SDK system.a:queue.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was prvCopyDataFromQueue
+02002bca	function	prvIsQueueEmpty	high	byte-exact match to JieLi SDK system.a:queue.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was prvIsQueueEmpty
+02003154	function	vListInitialise	high	byte-exact match to JieLi SDK system.a:list.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was vListInitialise
+020035ca	function	prvGetExpectedIdleTime	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0 full-LTO); was prvGetExpectedIdleTime
+020036dc	function	eTaskConfirmSleepModeStatus	high	byte-exact match to JieLi SDK system.a:tasks.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was eTaskConfirmSleepModeStatus
+02003738	function	os_init	high	byte-exact match to JieLi SDK system.a:os_api.c.o compiled with JieLi clang 4.0.1 (per-module or full-LTO build, v2.3.0+v2.4.0); was os_init

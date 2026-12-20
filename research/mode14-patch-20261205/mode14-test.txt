@@ -1,0 +1,29 @@
+# Mode-14 renderer patch: run the ISR effect dispatch from 0x1E1E80E (lb.z r0,[r8+0x1a] = mode) with r8 = 0x7560.
+# The run is cut by maxsteps right after the dispatch + blob (the ISR tail would continue to the LED output).
+# Palette 0x794C preset to 24 distinct bytes, frame 0x7964 preset to AA.
+
+test mode14_copies_palette
+mem 0x794C 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83
+mem 0x7964 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA
+mem 0x757A 0E
+maxsteps 112
+call 0x1E1E80E r8=0x7560
+expectmem 0x7964 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83
+end
+
+test mode15_leaves_frame
+mem 0x794C 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83
+mem 0x7964 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA
+mem 0x757A 0F
+maxsteps 6
+call 0x1E1E80E r8=0x7560
+expectmem 0x7964 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA
+trace
+end
+
+test mode13_still_uses_table
+mem 0x757A 0D
+maxsteps 5
+call 0x1E1E80E r8=0x7560
+trace
+end

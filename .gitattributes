@@ -1,0 +1,2 @@
+# Keep every file byte-exact: several scripts pin their own SHA-256 and the SHA-256 of files they load.
+* -text

@@ -1,0 +1,103 @@
+address	kind	name	confidence	evidence
+01e160f0	function	rcsp_tlv_append	medium	writes [len+1][type][data] at buf+off if total <0x101; used by rcsp_cmd_dispatch opcode 3 (target info) per feature bit
+01e16116	function	rcsp_packet_enqueue	high	builds FE DC BA + flags(0x8000 cmd/0x4000 need-resp)|opcode + len + payload + EF, appends to tx list under mutex, wakes rcsp task
+01e161e8	function	rcsp_send_response	medium	status byte + seq into packet, rcsp_packet_enqueue(type 0); used for replies (0xE6 status, opcode 4/5)
+01e16246	function	rcsp_cmd_dispatch	high	RCSP opcode switch: 3 target-info TLVs (MAC, ver), 0x0B, OTA 0xE1-0xE7 (0xE7 sys_cpu_reset, 0xE6 status), then rcsp_send_response
+01e16602	function	rcsp_on_cmd_response	medium	response to device-originated cmd: opcode 0xE5 (fw block request) forwards data to rcsp_update_fw_data_rx
+01e1662e	function	rcsp_send_cmd	high	increments seq at ctx+0x1c under irq lock, rcsp_packet_enqueue with cmd flag; used for 0xE5/0xE8/0x09
+01e166a0	function	flash_raw_read_thunk	medium	norflash lock, ROM-side raw read FUN_02000362(buf,addr,len), unlock; used by update/loader scan
+01e166a4	function	flash_doe_crypt	medium	JieLi flash data XOR scramble: 16-bit LFSR key (^addr>>2) xored into each byte; applied after raw flash reads
+01e1671c	function	update_file_head_crc_check	medium	crc16 over 0x1E bytes after first u16 equals stored crc (JL 32-byte file header); callers are update code
+01e1673a	function	flash_read_decrypt	high	addr below 0x7B6C: raw SPI read under g_norflash_mutex then flash_doe_crypt(0xffff); else memcpy from sys_flash_addr_to_cpu_addr
+01e16798	function	flash_norflash_ioctl	high	ioctl switch under g_norflash_mutex: 100/0x67 read id/capacity, 0x65 page 0x100, 0x66 block 0x10000, 200-0xCC erase, 0x40045601/02 set/get flash info
+01e1686e	function	cfg_vm_is_ready	high	returns bit0 of VM flags 0x860D (set at end of cfg_vm_init); checked by all VM read/write paths
+01e16882	function	cfg_vm_lock	medium	sets 0x75D6 under irq lock then os_mutex_pend on VM mutex; paired with cfg_vm_unlock around VM accesses
+01e168a4	function	flash_erase_by_type	high	type 1..3 -> ioctl cmd/mask tables 0x1E25EE4/0x1E25ED8 (block 64K/sector 4K/page 256 per flash_erase_range usage)
+01e168ca	function	cfg_vm_area_erase	high	erases VM area {base,size}: 4K sectors or 256B pages per flag 0x860D bit2, then clears area used count
+01e16924	function	cfg_vm_unlock	medium	clears 0x75D6 under irq lock then os_mutex_post on VM mutex
+01e16944	function	cfg_vm_need_defrag	high	true when write pointer 0x8608 > area base + size*percent(0x860C=80)/100
+01e16982	function	flash_program	high	bounds check vs 0x7B54 and write-protect check, sys_norflash_page_program in 256-byte page chunks under mutex
+01e169fe	function	flash_write	medium	(buf,addr,len) wrapper reordering args to flash_program; used by VM and exif writers
+01e16a0c	function	flash_read	medium	(buf,addr,len) wrapper for flash_read_decrypt; used by VM, exif, update code
+01e16a1c	function	cfg_vm_format	high	erases both VM areas, writes magic 0x55AAAA55 to area 0, clears bank flag, resets write ptr and 0x80-entry index 0x84B8
+01e16a72	function	flash_copy	high	malloc 256 buffer, flash_read + flash_write chunk loop from src to dst address
+01e16ab2	function	cfg_vm_defrag	high	marks spare area 0xDDEEBB77, copies each live item (index 0x84B8) to it, marks 0xDDEEAA55, erases old, toggles bank, writes 0x55AAAA55
+01e16c18	function	cfg_vm_maintain	medium	under VM lock erases dirty spare area and runs cfg_vm_defrag when cfg_vm_need_defrag
+01e16c72	function	flash_align_up_erase_unit	high	rounds addr up to 0x100 or 0x1000 per erase-unit mode 0x75DC (1 or 0x10); reset if unset
+01e16cb0	function	sys_wdt_con_or	medium	sys_p33_or_byte(0x80 = P33 WDT_CON, bits); called from main
+01e16cb8	function	sys_wdt_clear	medium	sys_wdt_con_or(0x40) = JieLi wdt_clear (WDT_CON bit6); called from kb_process_keys loop and erase loops
+01e16cbc	function	sys_wdt_clear_thunk	medium	2-byte jump to sys_wdt_clear; called in every flash_erase_range step
+01e16cbe	function	flash_erase_range	high	erases [addr,len) using 256B pages, 4K sectors and 64K blocks (flash_erase_by_type 3/2/1), wdt clear and delay between
+01e16dce	function	flash_erase_one_unit	medium	flash_erase_range(addr, 0x100 or 0x1000 from mode 0x75DC), returns unit size
+01e17032	function	update_check_loader_header	high	checks type 0x5A00..0x5A0D and 'AT' 0x5441, reads 32-byte header, crc16 matches and name strncmp "LOADER.BIN"
+01e1709c	function	update_recover_vm_from_loader	medium	on flag 0x5A02 or force: scans flash backwards for LOADER.BIN header, copies data after 0x55AAAA55 into VM area 0x84A0
+01e171e6	function	rcsp_update_start	medium	builds update request {type, cb 0x1E1760E, ops 0x1E25850, 1} and calls update starter FUN_01e27e34 (types 0x5A06/07/0C)
+01e1720c	function	update_param_add_tlv	high	appends [type][len][data] at param+0x50+used, updates used length +0x4C and crc16 at +0x4E
+01e1723a	function	update_enter_loader	high	builds 0x70-byte boot param (type, 0x5A01, 'AT' 0x5441, TLVs, crc16), copies to RAM 0x2FF88, disables irqs, calls jump callback
+01e17300	function	rcsp_update_event_handler	medium	update state switch: 6 installs block request/rx/status hooks and starts BLE 0x5A06/SPP 0x5A07 update; 7 enters loader; 9 reports
+01e1751a	function	rcsp_update_request_block	high	sends RCSP cmd 0xE5 with 4-byte offset + 2-byte length (firmware block request)
+01e1754e	function	rcsp_update_fw_read	medium	sets wait state, requests block via 0xE5, polls until rx length matches (<=4 retries), advances total 0x767C
+01e175c4	function	rcsp_update_fw_data_rx	medium	in wait state 1 copies received block and length to 0x7688/0x7684, clears state, runs notify cb
+01e1762c	function	rcsp_update_report_status	medium	if 0x76A0 set replies to opcode 0xE6 (refresh fw status) with one status byte
+01e17658	function	rcsp_update_stop	medium	state 2, sends 0xE5 with 0/0 (end), waits for completion, reports status 0
+01e176d8	function	rcsp_update_notify_size	high	sends RCSP cmd 0xE8 with 4-byte big-endian value (notify update content size)
+01e1771a	function	fs_exif_locate	high	fopen "mnt/sdfile/app/exif", fget_attrs -> stores flash addr/len in 0x781C
+01e17758	function	fs_cfg_dat_read_item	high	opens "mnt/sdfile/res/config.dat", scans 32-byte entries for name, reads data if it fits (err 3/4/5)
+01e17814	function	fs_exif_write_item	high	exif item idx<0x16 via table 0x1E257C6: if slot blank writes crc16+len+data at exif base+offset
+01e178b4	function	fs_get_ver_info	medium	lazily reads config.dat "ver_info" into 0x5244, returns 16-bit version field 0/1/2
+01e178fc	function	update_exif_prepare	medium	erases exif sector, copies config.dat items (ver_info, reset_io, pilot_lamp_io, link_key, power_io), name, MAC, "USB_Update_Dongle", md5.bin
+01e17a46	function	update_param_set_exif_addr	medium	update param callback: stores update_exif_prepare result (exif addr) at param+0x28
+01e17a98	function	update_start_on_event	medium	called by task_btctrler: event 0x40000B starts update type 0x5A09 (cb 0x1E17B3A), 0x400009 type 0x5A05 (cb 0x1E17BD0)
+01e17b3a	function	update_5a09_state_cb	medium	update state 3: result 1 adv off and reset; result 0 adv off, wait, update_enter_loader(0x5A09)
+01e17baa	function	update_param_fill_bt_addr	medium	update param callback copies 6-byte address from FUN_01e0766c into param+0x28
+01e17bc6	function	update_shutdown_and_reset	medium	update jump callback: FUN_01e056fa shutdown then sys_cpu_reset
+01e17bd0	function	update_5a05_state_cb	medium	update state 3: result 1 reset; result 0 update_enter_loader(0x5A05, ..., update_close_modules_and_jump)
+01e17c6e	function	update_close_modules_and_jump	medium	jump callback for 0x5A05: shuts down, calls every module deinit in table 0x1E127B0 except "bredr", then loader jump path
+01e17cce	function	update_loader_state_cb	medium	state 2 copies 12-byte loader info to 0x787C (used by update_enter_loader), 1 clears it and sets busy 0x756D, 3 clears busy
+01e17d16	function	update_read_boot_param	high	called by reset_entry: crc16 of RAM 0x2FF8A..; valid -> update flag from 0x2FF8C into 0x76AC (else 0x5A00), clears block
+01e18218	function	sys_p33_reg9b_set_bit	medium	P33 reg 0x9B |= 1<<n for n<2 (port-wakeup analog setup; used by init and pwr_wakeup_port_config)
+01e1823a	function	sys_p33_reg9a_set_bit	medium	P33 reg 0x9A |= 1<<n for n<2 (paired with sys_p33_reg9b_set_bit)
+01e18282	function	app_keyboard_init	medium	app start (event 1, arg 7): BLE name/appearance 0x3C1, USB HID stack, syscfg load or factory defaults, RGB, GPIO, tick ISR, 900000 sleep timer
+01e18b2a	function	link_ble_set_device_name	high	copies up to 29 chars + NUL into BLE name buffer "JL_BT_BLE" 0x4322; used by link_ble_link_reset
+01e18b5a	function	link_ble_set_device_name_thunk	medium	2-byte jump to link_ble_set_device_name; called by link_switch_channel
+01e18b5c	function	link_ble_set_local_addr	medium	copies 6-byte address into 0x3E48; called by link_switch_channel when channel gets new address
+01e18b60	function	link_ble_adv_add_field	high	appends AD structure [len+1][type][data] if it fits in 31-byte adv buffer; used by link_ble_build_adv_data
+01e191e4	function	btcrypt_aes128_hw_encrypt	high	AES engine MMIO 0x1E4300: key words to 0x1E4308, block to 0x1E4304, start, read 16-byte result 0x1E430C-18
+01e19316	function	link_peer_addr_identity_match	medium	resolves two (type,addr) peers via FUN_01e092fc and returns 2 if identities equal; used by link_save_peer_bond
+01e19814	function	app_event_post	medium	sys_event_notify type 0x10 with tag ('FLA\0' save, 'CST\0' status) and value; from kb_process_keys and tick ISR
+01e1e2dc	function	link_pair_bt1_and_save	medium	link_switch_channel(2) (BT1 new pairing) then disp_holdoff_and_save_settings
+01e1e2e8	function	link_pair_bt2_and_save	medium	link_switch_channel(3) (BT2 new pairing) then disp_holdoff_and_save_settings
+01e1e2f4	function	link_pair_24g_and_save	medium	link_switch_channel(1) (2.4G pairing) then disp_holdoff_and_save_settings
+01e20232	function	hid_vendor_post_otg_event	medium	sys_event_notify type 0x10 tag 'OTG\0' (0x4F544700) with value; called by hid_vendor_jl_frame_rx
+01e209e2	function	ble_event_post	medium	sys_event_notify type 0x10 with tag/value/arg; tags 'BLE\0' and 'CMM\0' from BLE callbacks (JieLi SYS_BT_EVENT style)
+01e20b08	function	ble_post_common_event	medium	ble_event_post('CMM\0', 2, arg); called from link_ble_event_cb
+01e20b14	function	ble_set_state_and_notify	medium	if BLE state 0x435C changes stores it and posts 'BLE\0' event (JieLi set_ble_work_state pattern)
+01e20d86	function	pwr_gpio_park_pin_a	medium	per-pin GPIO setup via FUN_01e00340/398/290 for ports 0-9,0xC-0xF,0x20-0x25 in pwr_poweroff_gpio_config
+01e20da2	function	pwr_gpio_park_pin_b	medium	alternate per-pin GPIO setup for pins 0x14-0x1B in pwr_poweroff_gpio_config
+01e20dc4	function	pwr_poweroff_gpio_config	medium	sets all GPIO ports to low-power state, USB IO 0x1E5100 off, P33 clears, before soft-off
+01e21080	function	sys_empty_stub_a	medium	empty function; referenced from FUN_01e28778
+01e21082	function	sys_empty_stub_b	medium	empty function; referenced from FUN_01e28778
+01e210f6	function	flash_region_is_blank	high	returns 1 when every byte of mapped flash region is 0xFF
+01e21112	function	cfg_vm_init	high	sizes VM from flash info (<=0x4000), sets two areas, checks magics 0x55AAAA55/0xDDEEAA55/0xDDEEBB77, rebuilds index from crc'd entries, creates mutex, sets ready bit
+01e213d4	function	cfg_vm_read	high	item id <0x80 via index 0x84B8: reads 4-byte header, checks crc16 of data, copies min(len,size); errors 0xFFFFFF0x
+01e216b2	function	cfg_vm_write	high	called by cfg_syscfg_write: skips if unchanged, defrag if full, writes header(crc16,id,len<<4)+data at write ptr, updates index
+01e216be	function	pwr_wkup_edge_set	medium	P33 reg 0x91 (wakeup edge) |= 1<<port
+01e216ca	function	pwr_wkup_edge_clear	medium	P33 reg 0x91 &= ~(1<<port)
+01e216d6	function	pwr_wkup_pending_clear	medium	P33 reg 0x92 (wakeup pending clear) = 1<<port
+01e216e2	function	pwr_wkup_enable	medium	P33 reg 0x90 (wakeup enable) |= 1<<port
+01e216ee	function	pwr_wkup_set_input_io	medium	P33 regs 0xC0-0xC7 (per-port wakeup io select) written with gpio/mode bits
+01e2174a	function	sys_p33_reg9c_write_bit	medium	P33 reg 0x9C bit n (n<2) set or clear; used for analog wakeup port setup
+01e2177c	function	sys_p33_reg9d_write_bit	medium	P33 reg 0x9D bit n (n<2) set or clear; paired with sys_p33_reg9c_write_bit
+01e217ae	function	pwr_wakeup_port_config	medium	configures wakeup slot from {en,edge,..,gpio,filter}: picks port table/regs 0x1E5000-0x1E50C0, pulls, P33 wkup regs 0x90-0x95
+01e21adc	function	pwr_wakeup_init	medium	runs pwr_wakeup_port_config for each of 8 port slots and 2 analog slots, then enables P33 irq 0x1E3E04 bit4
+01e21b26	function	sys_uart_putc	high	writes byte to UART0 buf 0x1E200C, waits TX done bit 0x8000 of 0x1E2000, clears pending
+01e21b3a	function	sys_uart_put_hex32	high	prints "0x" then 8 hex digits and a space via sys_uart_putc
+01e21b70	function	pwr_wakeup_get_pending	medium	reads P33 0xA8/0x93 pending, clears via 0x92, collects port wakeup reasons, handles charger/ldo5v wakeups
+01e21fe4	function	pwr_p33_irq_handler	medium	if 0x1E3E04 pending: pwr_wakeup_get_pending, P33 0xA8 status handling, clears 0x80A1 bits, acks 0x1E3E04
+00007b5c	data	g_flash_info	medium	16 bytes set/get by flash_norflash_ioctl 0x40045601/0x40045602
+000084a0	data	g_cfg_vm_areas	high	two {base,size,used} VM area descriptors (12 bytes each) used by cfg_vm_*
+000084b8	data	g_cfg_vm_index	high	0x80 u16 item offsets within the active VM area
+00008608	data	g_cfg_vm_write_ptr	high	next free flash address in the active VM area
+0000860d	data	g_cfg_vm_flags	high	bit0 ready, bit1 active area, bit2 page (256B) erase mode
+000076ac	data	g_update_boot_flag	high	update type (0x5A00 none) read from RAM boot param by update_read_boot_param
+0000781c	data	g_fs_exif_addr_len	high	exif file flash address/length set by fs_exif_locate

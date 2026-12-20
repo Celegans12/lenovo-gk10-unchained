@@ -1,0 +1,89 @@
+address	kind	name	confidence	evidence
+01e1e4ac	function	rgb_lighting_display_timer_isr	high	lighting.md IRQ 0x1E38C(+0x1E00120): PC7 24-bit display state machine on 0x75b7, effect switch on mode 0x757a (14 cases), status-word bits, F0 hold decrement -> rgb_effect_reset
+01e1e300	function	rgb_hue_wheel_to_rgb	high	lighting.md color gen 0x1E1E0; maps g_rgb_hue_pos 0..0x2fc into 3-segment RGB in 0x75c0..0x75c2
+01e1e352	function	rgb_triangle_wave_level	high	lighting.md color gen 0x1E232; 0x7600 mod 0x1ff -> 0..255..0 level into 0x75c0
+01e1e37a	function	rgb_apply_color_index_level	high	lighting.md color gen 0x1E25A; puts level 0x75c6 into R/G/B channels per color index 0x757b (0..6)
+01e1e3da	function	rgb_fill_all_slots	high	lighting.md uniform eight-slot fill 0x1E2BA; copies 0x75c0..c2 into all 8 triples at 0x7964
+01e1e402	function	rgb_color_index_to_full_rgb	high	lighting.md color gen 0x1E2E2; arg color index 0..6 -> 0xff channels in 0x75c0..c2 (used by mode 6 ripples)
+01e1e456	function	rgb_hue_wheel_to_rgb_clamped	high	lighting.md color gen 0x1E336; same 3-segment wheel as rgb_hue_wheel_to_rgb but resets hue/black at >=0x2fd
+02000a9e	function	rgb_send_pixel_brightness_scaled	high	only call from ISR output loop 0x1E1E930 (lighting.md 0x1E810); shifts RGB by brightness 0x757c (0 off..4 full) unless 0x75ad, bit-bangs 24 bits on GPIO 0x1E5040 bit1
+01e181a6	function	rgb_effect_reset	high	lighting.md reset 0x18086; zeroes hue 0x7600, frame 0x7964[24], ripple arrays 0x52a4.., breath state 0x757f..0x7585
+01e14078	function	rgb_apply_f0_f6_frame	high	lighting.md F0 0x13F9A; cmd 0xF0 copies 54B 0x7b04->0x7964 and sets hold 0x7620=1000; cmd 0xF6 copies 54B to palette 0x794c
+01e18160	function	rgb_load_profile_palette	high	lighting.md palette load 0x18040-0x18080; copies 24B for profile 0x7575 from 0x5318+0/0x60/0xc0 to 0x794c
+01e1cef6	function	rgb_save_profile_palette	high	lighting.md save path 0x1CDD6-0x1CE3C; copies 0x794c into 0x5318 profile slot and rewrites 0xC000 sector (cmd 0x0A)
+01e18102	function	rgb_build_default_palettes	high	reads 0xC000 sector, zeroes 0x5318[0..0x120], fills via rgb_fill_default_palette(1..4), writes sector back
+01e1801c	function	rgb_fill_default_palette	medium	writes 8 RGB triples into all three 0x60-spaced profile palettes at 0x5318 from ROM tables 0x1E2628C/0x1E262CB
+01e17f42	function	rgb_settings_defaults_init	medium	sets color 7, brightness 4, speed 2, dir 0, mode 0 in live vars and all per-profile tables 0x8614..0x86c8 (plus other non-RGB defaults)
+01e17e16	function	rgb_load_profile_mode	high	g_rgb_effect_mode = *profile_mode_ptr[0x1E25B78][profile-1]
+01e17e44	function	rgb_load_profile_color	high	0x757b = table 0x8610[+4+20*(p-1)+mode]
+01e17e76	function	rgb_load_profile_brightness	high	0x757c = table 0x8610[+0x40+20*(p-1)+mode]
+01e17ea8	function	rgb_load_profile_speed	high	0x757d = table 0x8610[+0x7c+20*(p-1)+mode]
+01e17eda	function	rgb_load_profile_direction	high	0x757e = table 0x8610[+0xb8+20*(p-1)+mode]
+01e19982	function	rgb_store_profile_mode	high	inverse of rgb_load_profile_mode; called by cmd 07 handler and knob mode-cycle
+01e199b0	function	rgb_store_profile_brightness	high	table 0x8610[+0x40+...] = 0x757c; called after knob brightness change and cmd 07
+01e19b8c	function	rgb_store_profile_speed	high	table 0x8610[+0x7c+...] = 0x757d; cmd 07
+01e199e2	function	rgb_store_profile_direction	high	table 0x8610[+0xb8+...] = 0x757e; cmd 07
+01e19a16	function	rgb_store_profile_color	high	table 0x8610[+4+...] = 0x757b; cmd 07
+01e19a48	function	rgb_palette_slot_cycle_color	medium	steps palette entry 0x794c[3*n] through the primary/secondary 0x00/0xff colors forward (arg2==1) or backward
+01e1e2c4	function	disp_holdoff_and_save_settings	medium	sets 0x7579=100 (ISR holds PC7 low, display frame paused) then saves settings block 0x7a2a id 3 (FUN_01e0f81e)
+01e19488	function	disp_status_restore_profile_bits	medium	clears 0x7714 and ORs status bit10/11 (0x400/0x800) into 0x7718 per 0x75b1
+01e1cf60	function	disp_update_charge_state	high	display.md bit8/12 (app 0x1CE86): 0x758d=2 if battery<21 and not charging, 1 charging, 0 when 100% held 0x514 ticks
+01e20502	function	disp_store_host_led_report	high	display.md bits13/14 (app 0x203E2): stores host LED output report &7 into 0x75bd
+00007964	data	g_rgb_frame	high	lighting.md: 24-byte eight-slot RGB render buffer base+1028; F0 target, rgb_fill_all_slots, output loop reads +0x404
+0000794c	data	g_rgb_palette	high	lighting.md base+1004 24B palette; F6 target, rgb_load/save_profile_palette
+0000757a	data	g_rgb_effect_mode	high	ISR switch 0..13; cmd 07 byte0 (0..12), knob press cycles 0..12, cmd 0B sets 14
+0000757b	data	g_rgb_color_index	high	cmd 07 byte4 (0..7); 0..6 fixed colors, 7 = multicolor/rainbow in ISR
+0000757c	data	g_rgb_brightness	high	cmd 07 byte1 (0..4); knob rotation +/-; rgb_send_pixel_brightness_scaled shift >>3/>>2/>>1/0, 0=off
+0000757d	data	g_rgb_speed	high	cmd 07 byte2 (0..4) -> ISR divider 4,3,2,1,0 in 0x75be
+0000757e	data	g_rgb_direction	high	cmd 07 byte3; nonzero reverses slot iteration order in effects
+00007575	data	g_rgb_profile	medium	1..3 profile index for palette/mode tables; set by cmd 06 which reloads all lighting settings
+00007600	data	g_rgb_hue_pos	high	hue/phase counter fed to color generators, advanced by +0x5f/+3 per frame
+000075c0	data	g_rgb_work_r	high	working color R written by color generators, copied to frame byte 0
+000075c1	data	g_rgb_work_g	high	working color G (frame byte 1)
+000075c2	data	g_rgb_work_b	high	working color B (frame byte 2)
+000075c6	data	g_rgb_work_level	high	intensity input of rgb_apply_color_index_level
+000075be	data	g_rgb_speed_divider	high	ISR: from 0x757d (0..4 -> 4..0); effect step when 0x75bf exceeds it
+000075bf	data	g_rgb_speed_tick	high	ISR prescaler counter compared to 0x75be (lighting.md bytes +94/+95)
+00007620	data	g_rgb_host_frame_hold	high	lighting.md base+192: F0 sets 1000; nonzero skips effect generation; ISR decrements, calls rgb_effect_reset at 0
+00007589	data	g_rgb_lights_off	medium	base+0x29 toggled by key handler 0x1E1A648 and saved to 0x7a38; nonzero skips effect generation and output
+00007a38	data	g_rgb_lights_off_saved	medium	persisted copy of 0x7589 (loaded at init, written by key toggle)
+000075b9	data	g_rgb_output_phase	medium	base+0x59: ISR counter, frame pushed to LEDs when it reaches 2; generation only when 0
+000075ad	data	g_rgb_flash_count	medium	base+0x4d: ISR countdown that outputs all-slot 0xff/0 blinks and bypasses brightness scaling
+0000757f	data	g_rgb_breath_level	high	mode 4: ramps 0..0xff..0
+000076c4	data	g_rgb_breath_falling	high	mode 4 ramp direction flag
+00007580	data	g_rgb_cycle_color	medium	advances 0..6 per breath/pattern cycle when color index is 7 (multicolor)
+000052a4	data	g_rgb_keypress_queue	medium	8 bytes; key handler queues pressed key codes when mode is 6 or 8; ISR mode 6 consumes to spawn ripples
+000052bc	data	g_rgb_ripple_color	medium	per-ripple color index passed to rgb_color_index_to_full_rgb in mode 6
+01e26867	data	g_rgb_key_to_slot_tbl	medium	ROM table indexed by queued key code giving ripple start slot (9 - value) in mode 6
+01e2628c	data	g_rgb_default_palette_tbl	medium	ROM RGB triples copied by rgb_fill_default_palette
+01e262cb	data	g_rgb_default_palette_tbl2	medium	second ROM RGB table used by rgb_fill_default_palette(2)
+01e25ea9	data	g_rgb_mode13_pattern_fwd	medium	11-step slot bitmask table used by effect 13 when direction==0
+01e25eb4	data	g_rgb_mode13_pattern_rev	medium	same pattern table used when direction!=0
+01e25b78	data	g_rgb_profile_mode_ptr_tbl	high	3 pointers to per-profile saved effect mode bytes (rgb_load/store_profile_mode)
+00007a2c	data	g_rgb_saved_mode	medium	default/profile-1 saved effect mode byte (fallback of rgb_load_profile_mode)
+00008614	data	g_rgb_profile_color_tbl	high	3x20 bytes indexed [profile][mode] color index
+00008650	data	g_rgb_profile_brightness_tbl	high	3x20 bytes [profile][mode] brightness
+0000868c	data	g_rgb_profile_speed_tbl	high	3x20 bytes [profile][mode] speed
+000086c8	data	g_rgb_profile_direction_tbl	high	3x20 bytes [profile][mode] direction
+00005318	data	g_rgb_palette_store	medium	RAM image of flash sector 0xC000; first 0x120 bytes hold three 0x60-spaced profile palettes (other parts hold macros)
+0000758a	data	g_rgb_knob_volume_mode	medium	knob long-press toggles; 0 = knob rotates brightness/press cycles mode, else sends volume usages 0xE9/0xEA
+00007718	data	g_disp_status_word	high	display.md: status bits 8..18 ORed with battery byte for PC7 frame
+00007728	data	g_disp_shift_word	high	display.md: outgoing word = 0x4340|0x7718|0x20000, shifted left per bit
+000075b7	data	g_disp_tx_state	high	display.md four-state dispatch (start low, 24 bits, gap, idle)
+000075cb	data	g_disp_start_ticks	medium	state 0/1: 10-tick low preamble countdown
+000075cc	data	g_disp_bits_left	high	display.md count24, decremented per bit
+000075cd	data	g_disp_bit_phase	high	per-bit 4-phase pulse counter in state 2
+000075b8	data	g_disp_gap_ticks	medium	state 3: 10-tick high gap before next frame
+00007579	data	g_disp_holdoff_ticks	medium	nonzero makes ISR hold PC7 low and restart framing; set to 100 before settings flash writes
+00007572	data	g_disp_blink_select	high	display.md base+18: 1/2/3/4 blink bits 10/11/10/9
+000075bb	data	g_disp_blink_phase	high	toggled when 0x7624 exceeds 0x75fc; gates blink bits 9..11
+00007624	data	g_disp_blink_tick	medium	blink counter vs period 0x75fc
+000075fc	data	g_disp_blink_period	medium	blink period (0x3c / 0x78 cases)
+0000758d	data	g_disp_charge_state	high	display.md base+45: 0 normal, 1 charging (bit12), 2 low battery (bit8 blink)
+000075bc	data	g_disp_lowbatt_blink_phase	medium	display.md bit8 low-battery blink toggle (counter 0x7626, threshold 500)
+00007626	data	g_disp_lowbatt_blink_tick	medium	low-battery blink counter
+000075bd	data	g_disp_host_led_bits	high	display.md bits13/14: host LED report &7 from both receive paths
+00007714	data	g_disp_show_link_status	medium	display.md base+436: enables steady link/profile bits 9..11
+00007576	data	g_disp_link_mode	medium	display.md base+22: debounced mode switch 1/2/3 drives bits 9..11
+00007577	data	g_disp_bt_profile	medium	display.md base+23: profile 1..3 selects bit10/bit11
+00004340	data	g_battery_level	high	display.md bits0-7: battery byte ORed into every outgoing display frame

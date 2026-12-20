@@ -1,0 +1,189 @@
+address	kind	name	confidence	evidence
+01e0c076	function	smp_run	high	SMP state machine on conn+0x48: sends opcodes 0x0b sec-req, 0x05 fail, 0x06-0x0a key dist, 0x0e keypress; called after every SM event
+01e0cbb8	function	smp_le_device_db_load_keys	medium	le_device_db lookup by addr/type; copies EDIV(+0xf0), Rand(+0xf2,8), LTK(+0xfa,16), key size/auth into SM ctx
+01e0cc30	function	smp_address_resolution_handle_event	medium	callback {mode,handle}: on lookup result moves responder/initiator SM states (0x34->0x35/0x38, 0->0x24) then smp_run
+01e0cccc	function	smp_deinit	medium	under irq lock: frees SM context g_smp_ctx (0x3964) and clears pointer
+01e0ccf8	function	gap_encryption_key_size	medium	per-handle sm_conn: returns key size (+0x15) only if encrypted nibble (+0x14&0xf) set
+01e0cd1c	function	gap_authenticated	medium	per-handle sm_conn byte +0x14: returns high nibble when encrypted (low nibble) set
+01e0cd34	function	smp_get_authorization_state	medium	returns sm_conn+0x20 if encrypted+authenticated; used by ATT server on error 0x08 insufficient authorization
+01e0cd5c	function	smp_request_pairing	medium	posts deferred cmd 0x1d for handle; called by ATT server when authorization unknown and after LTK-less encryption fail
+01e0cd74	function	smp_timeout_handler	medium	timer callback: sets SM state 2 (timeout), smp_run, emits pairing-complete event with status 4
+01e0cd96	function	smp_hci_event_handler	high	HCI evts 0x05/0x08/0x30/0x3e(sub1 conn,sub5 LTK req)/0x0e cmd-complete for LE Rand 0x2018 and LE Encrypt 0x2017; ends in smp_run
+01e0d4cc	function	smp_pdu_handler	high	packet type 9 (SM data): opcode<=0x0e checked against size table 0x1e0b5ec; pairing req/confirm/random/key-dist handling
+01e0d836	function	smp_reject_disconnect_timeout	medium	300ms timeout after rejected pairing: gap disconnect reason 0x13 + pairing-complete event 0x0f
+01e0d890	function	att_server_set_db_alt	medium	sets ATT db pointer 0xaa0c to 0x1e26967 (default 0x1e25844 set by att_server_init); called by link_ble_link_reset
+01e0d8a0	function	att_server_get_context	medium	hci_connection lookup by handle, returns conn+0x78 (att_server struct); used by all att_server functions
+01e0d8b0	function	att_server_query_peer_ancs	high	starts ATT Find-By-Type-Value for primary service ANCS UUID 7905F431-...-2D00D0 (state 5), result via callback
+01e0d8f8	function	att_dispatch_reset	medium	zeroes 16 words at 0xa9fc (att client/server handler slots and flags)
+01e0d906	function	att_server_register_packet_handler	high	stores handler (FUN_01e15394) at 0xaa30, the target of ATT events 0xb5/0xb6/0xb7
+01e0d916	function	att_server_init	high	registers SM/HCI event handlers, att_dispatch server handler, l2cap fixed channel CID 4, db 0x1e25844, read/write callbacks
+01e0d95e	function	att_dispatch_server_request_can_send_now	medium	sets server-waiting flag 2 in 0xaa04 and requests can-send-now on fixed CID 4
+01e0d970	function	att_dispatch_server_request_can_send_now_thunk	medium	identical 2-byte alias of att_dispatch_server_request_can_send_now
+01e0d972	function	att_server_get_peer_ancs_result	medium	returns cached ANCS-query result bits (conn+0x243>>2&7) when 1 or 2, else 0
+01e0d992	function	hci_can_send_acl_packet_now_thunk	medium	jump; returns 1 if 0xa755==0 and ACL buffer count for handle >0; ATT returns 0x57 when 0
+01e0d996	function	att_server_notify	high	builds ATT opcode 0x1b Handle Value Notification, clamps to MTU-3, sends on CID 4; 0x57 if no buffer
+01e0d9f4	function	att_server_indicate	high	ATT opcode 0x1d Handle Value Indication, returns 0x90 if one in progress, 30000ms timeout timer
+01e0da78	function	att_server_request_can_send_now_event	medium	sets 0xaa38 bit0 (emit ATT 0xb7 can-send-now) and requests can-send-now
+01e0da8a	function	att_dispatch_packet_handler	high	fixed-channel handler: ATT data (8) routed to client/server by opcode bit0; L2CAP_EVENT_CAN_SEND_NOW 0x78 fan-out
+01e0db30	function	att_server_request_received	medium	server state 1 (request received) -> 3 (validated) and request can-send-now
+01e0db42	function	att_server_event_packet_handler	high	HCI disc 5, enc 8/0x30 (stores key size/auth), LE conn complete (MTU 23), SM events 0xd8-0xdc identity resolving/authorization
+01e0dcbc	function	att_emit_mtu_event	high	emits ATT_EVENT_MTU_EXCHANGE_COMPLETE 0xb5 (handle, mtu) to registered packet handler
+01e0dcfa	function	att_emit_indication_complete_event	high	emits ATT_EVENT_HANDLE_VALUE_INDICATION_COMPLETE 0xb6 (status, handle, attr)
+01e0dd3e	function	att_server_set_peer_ancs_result	medium	stores ANCS query result (1/2) in conn+0x243 bits and invokes stored callback (+0x244)
+01e0dd6c	function	att_server_packet_handler	high	ATT data: write-command 0x52 direct, confirmation 0x1e, requests queued; can-send-now 0x78: responses, MTU event, ANCS query
+01e0e006	function	att_indication_timeout_handler	high	indication timer callback: emits 0xb6 with status 0x91 (ATT indication timeout)
+01e0e038	function	lib_list_empty	high	returns head->next == head (circular list)
+01e0e046	function	lib_list_insert_before	medium	links node before head (prev/next pointers); used by sys_timer_add_internal/usr timer insert
+01e0e1f8	function	lib_list_link	medium	next->prev=prev; prev->next=next (__list_del style), used by timer free paths
+01e0e21c	function	lib_list_init	high	head->next = head->prev = head; used by sys_timer_init
+01e0e496	function	lib_u32_clear	medium	single store *p = 0
+01e0e58c	function	sys_event_handler_list_add	medium	appends node to sys_event handler list 0x43f0/0x43f4; used by sys_event_init/handler_register
+01e0e826	function	lib_lbuf_list_link	medium	prev/next relink helper used by lbuf alloc/free
+01e0e82c	function	lib_lbuf_list_add_tail	medium	list add-tail helper used by lbuf init/free
+01e0e838	function	lib_lbuf_free	medium	refcount decrement; on 0 inserts block into address-sorted free list and coalesces neighbours (panic on corruption)
+01e0e8fa	function	lib_lbuf_free_all	medium	under irq lock frees every buffer on a list via lib_lbuf_free; used by rcsp buffer reset
+01e0e918	function	lib_lbuf_init	medium	(buf,len,align): aligns header, sets up used/free lists and first free block
+01e0e970	function	lib_lbuf_alloc	medium	best-fit search of free list with alignment, splits block, refcount 1; used by hid_composite_alloc_ep_buf
+01e0ea74	function	sys_stub_return_zero	medium	body is return 0; called by sys_norflash_erase
+01e0eb7c	function	fs_fget_attrs	medium	vfs op +0x68 under fs mutex; callers read start addr/size from the attr struct (cfg_tool.bin, btif)
+01e0ebb0	function	fs_sdfile_cpu_addr2flash_addr	medium	addr - mapped base (0x79b4) + flash base (0x79b0); inverse of fs_sdfile_flash_addr2cpu_addr
+01e0ec52	function	fs_fclose	high	calls vfs op +0x48 (sdfile slot = fs_sdfile_fclose), releases device, drops fs refcount, frees FILE
+01e0ed54	function	lib_str_toupper_n_thunk	medium	alias copy of lib_str_toupper_n
+01e0ed6a	function	lib_str_toupper_n	high	for n chars: 'a'..'z' -> minus 0x20
+01e0ed6e	function	fs_sdfile_name_match	medium	16-char uppercase compare of 8.8 names with '*' and '?' wildcards
+01e0edf4	function	fs_sdfile_find_head	medium	walks flash file heads comparing names "app_area_head"/"EXT_RESERVED"
+01e0ee4c	function	fs_mount	medium	zalloc 0xa0 fs, finds vfs ops by name in table 0x1e111e0, calls mount, adds to mounted list 0x43f8
+01e0eef4	function	fs_sdfile_init	high	locates "app_area_head","EXT_RESERVED","res" heads, crc16 checks, then mounts "sdfile"
+01e0effc	function	fs_sdfile_dir_alloc	medium	zalloc(0x28) into *out; used by fs_sdfile_mount for root dirs
+01e0f00c	function	fs_sdfile_mount	high	sdfile ops slot 1: builds root entries "app", "res" and EXT_RESERVED
+01e0f096	function	fs_path_next_component	high	copies next '/'-separated path component (max 15) uppercased, returns rest of path
+01e0f0e8	function	fs_sdfile_flash_addr2cpu_addr	medium	addr - flash base (0x79b0) + mapped base (0x79b4)
+01e0f104	function	fs_sdfile_area_find_file	medium	selects app_area_head/EXT_RESERVED/res area, scans 32-byte heads (crc16) for name
+01e0f1b4	function	fs_sdfile_dir_find	medium	scans up to 32 crc16-checked 32-byte heads in a directory for name
+01e0f21c	function	fs_sdfile_dir_open_entry	medium	fs_sdfile_dir_find then computes entry data address (relative or mapped)
+01e0f266	function	fs_sdfile_open_app_path	medium	path walk under app_area_head for fopen
+01e0f30e	function	fs_sdfile_res_find	medium	scans res area heads (crc16) for name and copies head
+01e0f376	function	fs_sdfile_open_res_path	medium	path walk under res area for fopen
+01e0f3e2	function	fs_sdfile_open_ext_reserved_path	medium	path walk under EXT_RESERVED for fopen
+01e0f488	function	fs_sdfile_fopen	high	sdfile ops slot 0x18: picks app/res/EXT_RESERVED root by name and opens path
+01e0f504	function	fs_sdfile_fread	high	sdfile ops slot 0x1c: memcpy from file pos, advances pos
+01e0f530	function	fs_sdfile_fwrite	high	sdfile ops slot 0x24: checks bits only clear (flash), writes via norflash, advances pos
+01e0f5c4	function	fs_sdfile_fget_name	medium	sdfile ops slot 0x3c: copies up to 16-byte name
+01e0f5e8	function	fs_sdfile_fclose	high	sdfile ops slot 0x48: frees file private
+01e0f5f6	function	fs_sdfile_fdelete	medium	sdfile ops slot 0x4c: erases file range in 4K (or 256B) units via norflash
+01e0f66a	function	sys_dev_ioctl	medium	calls device ops +0x18 (ioctl) with cmd 0x10
+01e0f67a	function	sys_dev_open	medium	wildcard-matches name in device table 0x1e0e01c ("otg"), calls ops+8 open, refcount++
+01e0f6ce	function	sys_dev_close	medium	refcount--, on 0 calls device ops +0x1c (close)
+01e0f6f2	function	sys_dev_init_all	medium	calls ops+4 init for each entry of device table; reset on failure
+01e0f71e	function	sys_cpu_in_irq	high	returns low byte of icfg register
+01e0f88a	function	cfg_syscfg_tools_init	high	calls init of each syscfg backend in table 0x1e11280 (btif, vm, cfg_tool.bin)
+01e0f8aa	function	cfg_fs_fopen_read	medium	cfg_fs_fopen(path, "r")
+01e0f8b8	function	cfg_fs_fclose_if_open	medium	fs_fclose when handle non-null
+01e0f8c2	function	cfg_syscfg_bin_init	high	opens mnt/sdfile/app/cfg_tool.bin and app/btif, validates item crc16, stores ranges 0x7380/0x738c
+01e0f992	function	cfg_syscfg_bin_group_desc	medium	returns descriptor 0x1e25d58 only for multi-entry item id 0x34fb
+01e0f9b4	function	cfg_syscfg_bin_find_item	medium	walks {crc8,id:12,len:12} items (len<=800), crc16 check
+01e0fa14	function	cfg_syscfg_bin_lookup	medium	finds item in btif area first, then cfg_tool.bin
+01e0fa3c	function	cfg_syscfg_bin_group_read	medium	reads indexed entry of grouped item (0x34fb) with per-entry length
+01e0fab0	function	cfg_syscfg_bin_read_string	medium	syscfg bin ops slot 5; wraps cfg_syscfg_bin_group_read
+01e0fabe	function	cfg_syscfg_bin_read	medium	syscfg bin ops slot 2: lookup item and memcpy
+01e0fb00	function	cfg_syscfg_bin_ptr_read	medium	syscfg bin ops slot 6: returns pointer and length of item
+01e0fb4c	function	cfg_syscfg_btif_open	medium	opens mnt/sdfile/app/btif and stores its flash address at 0x7394
+01e0fb8a	function	cfg_syscfg_btif_item_lookup	medium	static {id,len} table 0x1e25c6a -> length and offset in btif
+01e0fbb8	function	cfg_syscfg_btif_check_item	medium	btif item: 0xffffffff=empty, length + crc16 check
+01e0fc16	function	cfg_syscfg_btif_init	medium	syscfg btif ops slot 0 (table 0x1e11280): mutex 0x7398, opens btif
+01e0fc7e	function	cfg_syscfg_btif_check_id	medium	syscfg btif ops slot 1: accepts only item 0x6e
+01e0fc96	function	cfg_syscfg_btif_read	medium	syscfg btif ops slot 2: check item and memcpy under mutex
+01e0fce6	function	cfg_syscfg_btif_write	medium	syscfg btif ops slot 3: builds crc header, fseek/fwrite to app/btif
+01e0fddc	function	lib_skip_atoi	high	parses decimal digits advancing *pp (printf width parser)
+01e0fe02	function	lib_print_putc	medium	bounded store of one char at *cursor (end check), cursor++
+01e0fe1e	function	lib_print_string_padded	medium	printf %s helper with width, '-' left align, zero/space pad
+01e0fe98	function	lib_print_number	medium	printf integer helper: base 10/16, sign, upper/lower ('a'/'A')
+01e0ff52	function	lib_vsnprintf	high	format parser: %%, -, 0, width, ., p x X u d c s ld lu lx lld llu, "(null)"
+01e10192	function	lib_sprintf_to_global_buf	medium	lib_vsnprintf with cursor at 0x7efc and no end limit
+01e101b8	function	lib_snprintf	medium	lib_vsnprintf(buf, buf+size, fmt, va)
+01e101ee	function	sys_app_list_empty	medium	current-app list 0x4424 empty check
+01e10202	function	sys_app_current_event_handler	medium	calls ops+4 of current app (list 0x4424) with event
+01e10220	function	sys_app_list_del_init	medium	list_del then self-link node
+01e1022e	function	sys_start_app	medium	app table 0x3f10 (stride 0x20, name+0xc, ops+0x1c), action magics 0xa1b2c00/01, state transitions, mutex 0x7d54
+01e103a4	function	sys_app_core_start_app_msg	medium	app_core msg type 0x20: runs sys_start_app, stores result, posts semaphore
+01e103c0	function	lib_wildcard_strcmp	high	string compare with '*' and '?' wildcards, returns mismatch index+1
+01e10752	function	sys_app_main	medium	app_core entry: initcalls, PMU/clock/ADC cal, syscfg BT addr (0x66), dev init, then start_app "standard_keyboard"
+01e11828	function	sys_name_is_idle	medium	*p == 0x454c4449 ("IDLE")
+01e11ffa	function	os_idle_task_stack_init	medium	maps stack pages, writes 0x5a guard bytes, gets "IDLE0" task handle
+01e1232e	function	sys_hw_sbc_open	medium	allocates one of 3 HW codec channels, format "sbc"/"msbc", request_irq 0x2d
+01e1241a	function	sys_hw_sbc_encode_frame	medium	HW codec 0x1E4200: 240-byte input, >=0x3a output, waits on sem
+01e124bc	function	sys_hw_sbc_decode	medium	HW codec 0x1E4200 decode loop with input/output callbacks, modes sbc/msbc
+01e126a6	function	sys_hw_sbc_close	medium	clears HW codec enable bit0 at 0x1E4200 under mutex
+01e126de	function	sys_hw_sbc_isr	medium	irq 0x2d handler: reads 0x1E4200 status bits 0x200/0x400/0x800, posts sem
+01e12a36	function	usr_timer_hw_set_period	medium	picks prescaler from table 0x1e25c78 so period fits, writes timer 0x1E0500/504/508
+01e13018	function	sys_reset_hook_noop	medium	empty function called from reset_entry
+01e13264	function	hid_vendor_is_ready	medium	0x7644 != 0 && g_hid_vendor_ready
+01e1370c	function	sys_dsp_wr_unlock	medium	writes key 0xe7 to 0x101044 until write-enable bit set
+01e13720	function	sys_dsp_wr_lock	medium	writes 0xe7 to 0x101044 until write-enable bit clears
+01e13734	function	sys_dsp_set_limit_regs	medium	unlock, writes 0x101070/0x101074, lock; used with sys_set_stack_limit
+01e1376a	function	sys_dsp_debug_init	medium	clears debug ctrl 0x101000/0x101040, sets 0x101078 limit 0x1ffffff, calls sys_set_stack_limit
+01e137ae	function	lib_list_del_free	medium	unlinks node and tail-calls free
+01e137ba	function	lib_mempool_list_link	medium	prev/next relink helper of mempool
+01e137c0	function	lib_mempool_list_add_tail	medium	list add-tail helper of mempool
+01e137cc	function	lib_mempool_free	medium	irq-locked: returns block to address-sorted free list and merges adjacent blocks
+01e1383c	function	lib_mempool_free_thunk	high	goto lib_mempool_free
+01e1383e	function	lib_mempool_list_del_init	medium	list_del then self-link
+01e1384c	function	lib_mempool_free_list	medium	for each node: del_init then lib_mempool_free
+01e13866	function	sys_timer_del_u16	medium	uxth then goto sys_timer_del_alias2
+01e1386c	function	free_thunk_1e1386c	high	goto 0x1e13862 -> goto free (0x1e11680)
+01e1386e	function	lib_list_del_init	medium	list_del then self-link node
+01e138a2	function	lib_mempool_free_all	medium	irq-locked: lib_mempool_free on every entry of a list
+01e138c8	function	lib_mempool_init	medium	aligns buffer, size-0x1c, inits used/free lists, adds one free block
+01e13900	function	lib_mempool_init_globals	medium	creates pools of 0x5dd and 0xbaf bytes into 0x77b8/0x77bc
+01e13926	function	sys_zalloc_or_reset	medium	malloc + memset 0, cpu reset on failure
+01e13946	function	btctl_le_test_set_rx_phy	medium	sets bits 11-13 of radio word +0x62; LE receiver test PHY 1M/2M/coded
+01e1395e	function	btctl_set_channel_map	medium	builds 37 data-channel table from 5-byte map and adv channels 37,38,39
+01e13a1c	function	btctl_le_test_radio_init	medium	LE test radio setup: access addr 0x7176/4129 patterns, CRC init 0x555555, 0x1C80xx RF regs
+01e13b86	function	btctl_le_test_set_rf_channel	high	LE channel index->RF index (0->37, 12->38, 39) written to 0x1C8020 cmd
+01e13bbc	function	btctl_radio_set_mode	medium	writes mode<<12 to 0x1C8020 and command 0x805 to 0x1C801C
+01e13be8	function	btctl_le_test_set_slot_time	medium	stores 32-bit time and 0x96 into radio struct for LE test
+01e13c0a	function	btctl_le_test_set_interval	medium	interval/625us slots to 0x1C8020, command 0x3c05
+01e13c32	function	btctl_le_test_start	medium	writes 0x8000 + cmd 0x3805 to 0x1C8020/0x1C801C at end of test setup
+01e13c66	function	btctl_le_test_set_tx_phy	medium	sets bits 8-10 of radio word +0x62; LE transmitter test PHY 1M/2M/coded
+01e13c7e	function	btctl_le_test_set_coded_scheme	medium	coded PHY S8/S2 flag into +0x62 bits14-15 and +0x1a/+0x1c bit4
+01e13cac	function	btctl_le_test_stop	medium	writes 0 + cmd 0x3805 to 0x1C8020/0x1C801C
+01e13cc0	function	btctl_le_test_cmd	high	LE direct test mode: 0 RX test, 1 TX test with payloads PRBS9/0x0F/0x55/PRBS15/0xFF/0x00/0xF0/0xAA, 2 end (packet count)
+01e14f50	function	sys_cpu_in_irq_2	high	returns low byte of icfg register (copy)
+01e14f58	function	sys_cpu_irq_disabled	medium	checks icfg bits 0x300 and 0x10F1A8
+01e14f7a	function	ble_app_event_notify	medium	calls app BLE callback (*(0x7ad8)+8) with event code
+01e14f92	function	ble_sm_default_passkey	medium	returns passkey 123456 (0x1e240) and notifies app event 0x90
+01e14fbc	function	ble_sm_event_handler	medium	SM events 0xd0 just-works confirm, 0xd2 passkey display, 0xd4 passkey input, 0xdf pairing complete
+01e15068	function	ble_conn_slot_find_free	medium	returns index of free (0) handle slot for role, -1 if none
+01e15096	function	ble_conn_slot_set_handle	medium	stores connection handle into role slot table
+01e150ae	function	ble_state_set_notify	medium	updates BLE state 0x7ae6 and notifies app event 0x40
+01e15108	function	ble_state_get	medium	returns BLE state 0x7ae6
+01e15118	function	ble_adv_set_enable	medium	deferred HCI cmds: adv params 0x11, adv data 3, scan rsp 4, enable 1; used by link_ble_adv_enable
+01e151de	function	ble_adv_reenable_if_configured	medium	calls ble_adv_set_enable(1) when adv config flag set
+01e151fa	function	rcsp_auth_reset	medium	clears auth flags 0x75d8/0x77c4 and 16-byte challenge 0x78c4
+01e15218	function	rcsp_set_transport_cbs	medium	calls three setter ops (+0x10/+0x14/+0x18) of transport 0x7b78
+01e15244	function	rcsp_buffers_reset	medium	resets cbuf and frees all lbufs of rcsp context 0x77cc
+01e1528c	function	rcsp_set_transport	medium	mode 0/1/2 selects handler tables, default auth key, rx handler 0x77c0
+01e15360	function	ble_conn_slot_find	medium	index of handle in slot table 0x75f6, -1 if absent
+01e1537e	function	ble_conn_slot_set_flag	medium	stores byte flag for handle slot (0x7569)
+01e15394	function	ble_hci_event_handler	high	registered via att_server_register_packet_handler: HCI 5/8/0x3e/0x77 and ATT 0xb5/0xb6/0xb7 -> app events
+01e15754	function	ble_conn_slot_get_flag	medium	returns byte flag for handle slot (0x7569)
+01e1578e	function	ble_disconnect_if_connected	medium	link_ble_disconnect when handle 0x7af0 non-zero
+01e15806	function	ble_att_notify_if_connected	medium	link_ble_att_notify when connected and notify enabled (0x7af0/0x7af2)
+01e15864	function	rcsp_hid_vendor_is_ready	medium	wrapper returning hid_vendor_is_ready
+01e15900	function	rcsp_hid_send_cmd_0x20	medium	hid_vendor_jl_frame_send(0x20, 0)
+01e1591c	function	rcsp_init	high	allocates 0x69b context, lbuf pools, sem/mutex, task_create(task_rcsp,"rcsp_task")
+01e15a40	function	rcsp_list_del_init	medium	list_del then self-link node; used by task_rcsp
+01e15a4e	function	sys_get_time_ms	high	returns g_jiffies * 10
+01e15db8	function	rcsp_auth_is_passed	medium	returns auth-passed flag 0x77c4
+01e15dcc	function	rcsp_auth_encrypt	medium	crypt(in, key 0x4466, out) for challenge/response
+01e15de8	function	rcsp_auth_packet_handler	high	auth: type 0 random->encrypt reply, 1 compare result then send "pass", 2 "pass" (0x73736170)
+01e15ee8	function	rcsp_task_wakeup	medium	posts rcsp semaphore 0x7cb4 when context ready
+01e15f04	function	rcsp_rx_data_handler	medium	unauthenticated -> auth handler; else push to cbuf and wake rcsp task
+01e15f46	function	rcsp_post_to_app_core	medium	os_taskq_post_type("app_core",0x300000) with callback FUN_01e17300 and up to 5 args
+01e15fa4	function	rcsp_timer_enable	medium	add/del sys timer 0x7bb0
+01e15fe4	function	rcsp_ble_state_callback	medium	state 5 -> transport cb, 4 -> delete timer, 2 -> post msg 7
+00003964	data	g_smp_ctx	medium	SM context pointer: freed by smp_deinit, used by smp_run and handlers
+01e0d878	data	g_att_ancs_find_by_type_req	high	23-byte PDU 06 0001 ffff 2800 + ANCS service UUID 7905F431-B5CE-4E99-A40F-4B1E122D00D0
+01e111e0	data	g_fs_sdfile_ops	high	vfs ops: name "sdfile", mount, fopen, fread, fwrite, ... fclose, fdelete
+01e11280	data	g_syscfg_ops_table	high	syscfg backends {init,check_id,read,write,dma_write,read_string,ptr_read}: btif, vm, cfg_tool.bin
+01e0e01c	data	g_dev_table	medium	{name,ops,arg} device table: "otg"

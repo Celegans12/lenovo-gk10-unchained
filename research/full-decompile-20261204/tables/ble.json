@@ -1,0 +1,106 @@
+{
+  "att_db": {
+    "address": "0x1e26967",
+    "file_offset": "0x26847",
+    "end": "0x1e26d7e",
+    "size": 1049,
+    "entries": 101,
+    "format": "u16 size, u16 flags, u16 handle, uuid16/128, value (btstack/JieLi profile_data)"
+  },
+  "hid_report_notify_handles": {
+    "address": "0x1e25c5c",
+    "values": {
+      "index 0": "0x0000",
+      "index 1": "0x0027",
+      "index 2": "0x002b",
+      "index 3": "0x0032",
+      "index 4": "0x0036",
+      "index 5": "0x003a",
+      "index 6": "0x003e"
+    },
+    "note": "u16[7]; hid_ble_notify_report uses index 1..6 (index 0 unused = 0)"
+  },
+  "report_references": [
+    {
+      "handle": "0x0029",
+      "ref": "report ID 1, type input"
+    },
+    {
+      "handle": "0x002d",
+      "ref": "report ID 2, type input"
+    },
+    {
+      "handle": "0x0030",
+      "ref": "report ID 1, type output"
+    },
+    {
+      "handle": "0x0034",
+      "ref": "report ID 3, type input"
+    },
+    {
+      "handle": "0x0038",
+      "ref": "report ID 4, type input"
+    },
+    {
+      "handle": "0x003c",
+      "ref": "report ID 5, type input"
+    },
+    {
+      "handle": "0x0040",
+      "ref": "report ID 6, type input"
+    }
+  ],
+  "hid_information": {
+    "address": "0x1e25da7",
+    "bcdHID": "0x0111",
+    "country": 0,
+    "flags": "0x03"
+  },
+  "pnp_id": {
+    "address": "0x1e25e13",
+    "vendor_id_source": 2,
+    "vendor_id": "0x1a2c",
+    "product_id": "0xb001",
+    "version": "0x0022"
+  },
+  "connection_parameter_table": {
+    "address": "0x1e26040",
+    "tuples_min_max_latency_timeout": [
+      [
+        6,
+        9,
+        100,
+        300
+      ],
+      [
+        12,
+        12,
+        30,
+        300
+      ],
+      [
+        6,
+        12,
+        30,
+        400
+      ]
+    ],
+    "units": "interval 1.25 ms, timeout 10 ms"
+  },
+  "advertising": {
+    "built_by": "link_ble_build_adv_data 0x1E18B88 (code, not a table)",
+    "adv_data": [
+      "02 01 06  (Flags: LE General Discoverable, BR/EDR not supported)",
+      "03 03 12 18  (Complete 16-bit UUIDs: 0x1812 HID)",
+      "03 19 C1 03  (Appearance 0x03C1 keyboard, from RAM 0x4342)",
+      "NN 09 <name>  (Complete Local Name, only if strlen(name) <= 17; otherwise sent in scan response)"
+    ],
+    "adv_interval_units_0p625ms": "0x3C (37.5 ms) or 0x20 (20 ms) when 0x7754 == 0",
+    "device_name_default_data": "JL_BT(BLE)",
+    "device_name_runtime": [
+      "Lenovo GK10 Lite",
+      "wireless"
+    ],
+    "appearance_default_data": "0x03c0"
+  }
+}

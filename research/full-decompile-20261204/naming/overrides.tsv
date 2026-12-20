@@ -1,0 +1,69 @@
+address	kind	name	confidence	evidence
+0000758a	data	g_knob_media_mode	high	knob mode: nonzero = rotate sends volume E9/EA, 0 = rotate changes brightness and press cycles effects; toggled by long press (input + lighting agree)
+00007576	data	g_link_mode	high	debounced 3-position mode switch (151 samples): 1 = 2.4G, 2 = Bluetooth, 3 = USB/wired; selects report transport and display bits 9..11
+01e1cf60	function	bat_update_charge_indicator	high	sets 0x758d: 1 charging, 0 full after 100% held 1300 ticks, 2 if level < 21 and discharging (display bit8/12)
+01e1e4ac	function	sys_tick_timer_isr	high	timer IRQ (vector 7, timer 0x1E0700): RGB effect switch on 0x757a, PC7 24-bit display state machine, mode-switch debounce, idle counter, battery events
+01e19bbe	function	hid_ble_notify_report	medium	GATT notify of report idx 1..6 via handle table 0x1e25c5c; suppressed while 0x7606 != 0
+01e19da0	function	hid_send_all_released	medium	per g_link_mode: 2.4G zeroed packet, BT zeroed reports 1,3-6, USB release; used before channel switch
+01e194d2	function	gpio_read_input_bit	medium	returns bit N of input register 0x8098; used for knob encoder sampling and mode-switch sampling
+00004340	data	g_battery_level	high	battery percent: smoothed +-1 per update, rounded to 10% steps by bat_report_level, sent to display and BLE battery service
+0000758d	data	g_bat_charge_indicator	high	0 normal/full, 1 charging (display bit12), 2 low battery < 21% (display bit8 blink)
+00007572	data	g_link_connecting_channel	medium	channel being paired/reconnected (1-3 BT, 4 2.4G), 0 once connected; selects display blink bits
+00007577	data	g_link_active_channel	medium	selected wireless channel 1-3 BT / 4 2.4G; selects reconnect callback and display profile bit
+000075fc	data	g_link_blink_period	medium	0x78 while pairing (blink 120 ticks, connect timeout 60000 ticks), 0x3c while reconnecting (60 ticks, 120000 ticks), ISR 0x1E1FE32; corrected order (link-and-power 2026-12-05)
+01e25c5c	data	g_hid_ble_report_handles	medium	u16 ATT handles 0x27,0x2b,0x32,0x36,0x3a,0x3e for report index 1..6
+01e20502	function	hid_kbd_set_report_rx	high	USB SET_REPORT data stage for the keyboard interface: reads <= 8 bytes from EP0, host LED bits & 7 -> 0x75bd (shown on the display)
+01e2076c	function	ble_att_read_callback	high	ATT read switch on handle: 0x03 device name, 0x0e "SHINETEK", 0x10 "hid_keyboard", 0x21 battery level (0x4340), 0x5f AE10 (4 static bytes in the original app)
+01e209fe	function	ble_att_write_callback	high	ATT write switch: CCCDs, 0x2f HID output report -> LED bits 0x75bd and idle reset, 0x5f AE10, 0x82/0x85 hooks
+01e14078	function	proto_cmd_ingest	high	vendor command intake: F0 copies 54 bytes to the RGB frame 0x7964 (hold 0x7620 = 1000), F6 to palette 0x794c; other commands are queued for the event handler
+01e17f42	function	cfg_load_factory_defaults	medium	writes factory defaults: RGB settings in live vars and the per-profile tables 0x8614..0x86c8, keymap header at 0x8804, settings block
+00007a2a	data	g_cfg_settings	high	32-byte settings block (syscfg item 3); byte 0 = saved wireless channel (restored to 0x7577), +0x14 debounce, +0x15 sleep, +0x16 Fn policy
+00005318	data	g_cfg_page_buf	high	4 KB RAM buffer for USERIF flash pages: used for macro slots (cmds 02/03) and the three RGB palettes at sector 0xC000
+01e111c6	function	task_app_core	high	task entry passed to task_create with name string "app_core" (runtime agent); function start added to seeds
+01e0e23a	function	task_systimer	high	task entry passed to task_create with name string "systimer" (runtime agent); function start added to seeds
+01e028dc	function	task_btctrler	high	task entry passed to task_create with name string "btctrler" (runtime agent); function start added to seeds
+01e0a526	function	task_btstack	high	task entry passed to task_create with name string "btstack" (runtime agent); function start added to seeds
+01e0e608	function	task_sys_event	high	task entry passed to task_create with name string "sys_event" (runtime agent); function start added to seeds
+01e15a5c	function	task_rcsp	high	task entry passed to task_create with name string "rcsp" (runtime agent); function start added to seeds
+01e02d10	function	btctl_bb_deinit	medium	baseband-level teardown: frees links and the 0x143C LL context 0xA4D0, writes 0 to 0x1C8000 (g1); btctl_ll_deinit is the task-level one at 01e056fa
+01e02e02	function	btctl_bb_init	high	baseband-level init: enables 0x1C8000, mallocs the 0x143C LL context, request_irq 0x27/0x26, timing regs (g1)
+01e056fa	function	btctl_ll_deinit	medium	task-level teardown called by task_btctrler: stops adv, kills link_layer task, frees HCI event pool (g2)
+01e057e4	function	btctl_ll_init	high	creates the "link_layer" task (body btctl_ll_task), ll mutex, conn list, default max data len 0xfb (g2)
+00003964	data	g_smp_ctx	high	pointer to the 0x1e0-byte Security Manager context allocated by smp_init, freed by smp_deinit (g3+g4)
+001127a8	function	rom_memcpy_dbus	high	JieLi SDK cpu/br23/maskrom_stubs.ld: memcpy = ABSOLUTE(0x1127a8) (ROM call stub) (was rom_memcpy_stub_dbus)
+021127d8	function	rom_sfc_resume	high	JieLi SDK cpu/br23/maskrom_stubs.ld: sfc_resume = ABSOLUTE(0x1127d8) (ROM call stub) (was rom_sfc_enable_stub)
+001127d8	function	rom_sfc_resume_dbus	high	JieLi SDK cpu/br23/maskrom_stubs.ld: sfc_resume = ABSOLUTE(0x1127d8) (ROM call stub) (was rom_sfc_enable_stub_dbus)
+021127f0	function	rom_nvram_set_boot_state	high	JieLi SDK cpu/br23/maskrom_stubs.ld: nvram_set_boot_state = ABSOLUTE(0x1127f0) (ROM call stub) (was rom_set_boot_magic_thunk)
+000076fc	data	g_rgb_palette_edit	high	kb_process_keys Fn+Home: mode!=14 -> mode=14, this=0, FLA 8 (0x1E1AEF8); mode==14 -> toggles 0/1, 1->0 posts FLA 9 save palette (0x1E1ABCE, 0x1E1C244); nonzero makes Fn+Up/Down call rgb_palette_slot_cycle_color and Fn+Left/Right move g_rgb_palette_edit_slot (0x1E1A7EC/0x1E1A878/0x1E1A900/0x1E1A948) (lighting-display 2026-12-05)
+000075ae	data	g_rgb_palette_edit_slot	high	palette slot 0..7 edited in palette-edit mode: Fn+Right ++ wrap 7->0 (0x1E1A90A), Fn+Left -- wrap 0->7 (0x1E1A952); zeroed on entering edit mode (0x1E1C24C); arg of rgb_palette_slot_cycle_color (lighting-display 2026-12-05)
+000052c4	data	g_rgb_slot_fade	medium	u16[8] per-slot pulse level for effects 9 and 11: +2 per step, triangle 0..255..0, cleared at 0x200; seeded to 2 by the column sweep (not by key presses) at 0x1E1F19A/0x1E1F91E with column 0..8, so index 8 (0x52D4) or -1 (0x52C2) is written out of bounds; rgb_effect_reset clears only [0..3] (0x1E181E6) (lighting-display 2026-12-05)
+01e26867	data	g_rgb_key_zone_tbl	medium	u8[256] keycode -> horizontal zone 1..9 (0 = none); effects 6/8 light frame slot 8-zone (ISR 0x1E1EB3C, 0x1E1EE56 via r9=0x1E25D90+0xAD7); value is a zone, not a slot (was g_rgb_key_to_slot_tbl) (lighting-display 2026-12-05)
+01e26158	data	g_rgb_mode12_pattern_fwd	high	u8[37] slot bitmasks for effect 12 when direction==0 (stacking dot 01 02 04 .. FF 00); ISR 0x1E1FC2C picks r9+0x3C8 (lighting-display 2026-12-05)
+01e2617d	data	g_rgb_mode12_pattern_rev	high	u8[37] mirrored effect-12 masks (80 40 20 .. FF 00) when direction!=0; ISR 0x1E1FC28 r9+0x3ED (lighting-display 2026-12-05)
+01e2639c	data	g_rgb_mode5_rand_a	medium	u8[101] values 1..17, effect 5 star slot = (a[g_rgb_fx_idx] * b[g_rgb_fx_led]) & 7 (ISR 0x1E200A0..) (lighting-display 2026-12-05)
+01e26400	data	g_rgb_mode5_rand_b	medium	u8[101] second multiplier table of effect 5, indexed by g_rgb_fx_led 0..100 (lighting-display 2026-12-05)
+01e264ec	data	g_rgb_bitmap_to_keycode_tbl	medium	u8[136] report-bitmap index -> keycode; kb_process_keys queues new presses into g_rgb_keypress_queue only when mode is 6 or 8 (data-tables 2026-12-05)
+0000757a	data	g_rgb_effect_mode	high	ISR effect switch 0..13 (0x1E1E812 if >13 skip); cmd 07 accepts 0..12; knob press and Fn+Enter cycle 0..13 (0x1E1A6BC, kb_process_keys knob path); cmd 0B and Fn+Home set 14 (no renderer: frame frozen) (lighting-display 2026-12-05)
+000075ad	data	g_rgb_limit_flash_count	high	set to 6 when Fn+Up/Down brightness or Fn+Right/Left speed reaches 4 or 0 (0x1E1A840/8BE/99C/A66); ISR every 251 ticks decrements it and sends all 8 slots 0xFF/0x00 unscaled (3 white blinks) (was g_rgb_flash_count) (lighting-display 2026-12-05)
+000075b3	data	g_kb_debounce_latch_val	high	kb_debounce_scan_row 0x1E196F6: written into a key counter when its press is confirmed (2*level, one above g_kb_debounce_press_thr so the == test fires once); release is a fixed count 0x80..0x8F (17 released passes) independent of it (was g_kb_debounce_release_thr; keyboard 2026-12-05)
+0000759a	data	g_kb_held_key_count	medium	kb_debounce_scan_row: +1 per position whose counter is >= press threshold on a pressed sample (every held key, every pass), zeroed per pass; nonzero resets idle timer (was g_kb_press_count; keyboard 2026-12-05)
+0000759b	data	g_kb_held_key_count_prev	medium	kb_process_keys 0x1E1AF6C/0x1E1B06E: previous g_kb_held_key_count; a rise triggers new-press detection (was g_kb_press_count_prev; keyboard 2026-12-05)
+0000759c	data	g_kb_idle_key_count	medium	kb_debounce_scan_row: +1 per position whose counter is > 0x8E on a released sample (fully released positions), zeroed per pass (was g_kb_release_count; keyboard 2026-12-05)
+0000759d	data	g_kb_idle_key_count_prev	medium	kb_process_keys 0x1E1AF72/0x1E1B072: previous g_kb_idle_key_count; a rise triggers new-press detection (was g_kb_release_count_prev; keyboard 2026-12-05)
+01e264ec	data	g_kb_bitmap_idx_to_keycode	medium	u8[136] bitmap index -> keycode; kb_process_keys 0x1E1AF80 expands bitmap bytes 0..13 through it into g_kb_keys_cur; each new press sets g_macro_trigger_key (0x75A4, all effects) and, in effects 6/8, the reactive-lighting queue (was g_rgb_bitmap_to_keycode_tbl; keyboard 2026-12-05)
+00007fe8	data	g_kb_keys_cur	medium	u8[112] per-bitmap-index keycode of keys down this pass (0 if up), compared with g_kb_keys_prev 0x8058 for new presses (macro trigger + reactive lighting) (was g_rgb_key_press_map; keyboard 2026-12-05)
+00007f08	data	g_kb_remap_dst_codes	medium	u8[112] remap loop 0x1E1B0A8: target code for slot i when the source key is down this pass, else 0 (not the index); injected at 0x1E1BCCC, cleared again at 0x1E1C9A8 (keyboard 2026-12-05)
+00007f78	data	g_kb_remap_src_codes	medium	u8[112] remap loop 0x1E1B0A8: source code (table 0x1E26464) of slot i when remapped this pass, else 0; re-set at exit 0x1E1C9A8 (keyboard 2026-12-05)
+00007911	data	g_kb_bitmap_prev	high	u8[17] copy of g_kb_matrix_bitmap 0x78FD..0x790D from the previous pass; kb_process_keys 0x1E1BCEA compares it to set g_kb_matrix_changed (send gate), refreshed there and at exit 0x1E1C9D8 (keyboard 2026-12-05)
+00008360	data	g_kb_debounce_snapshot	high	u8[160] memcpy of g_kb_debounce_counters at the start of each scan pass (kb_app_event_handler); restored by kb_process_keys 0x1E1A434 when g_kb_ghost_detected (keyboard 2026-12-05)
+00007855	data	g_hid_kbd_report_cur	high	u8[8] EP1 boot report built from g_kb_report_ordered[0..7] (0x1E1CA1E), sent by hid_usb_send_ep1_report when it differs from g_hid_kbd_report_sent 0x785D (keyboard 2026-12-05)
+000076f8	data	g_kb_remap_hit_flag	medium	written 0/1 by the remap loop (0x1E1B0EA/0x1E1B104) and macro trigger (0x1E1B2D6); no reader found (keyboard 2026-12-05)
+0000790e	data	g_kb_24g_packet_pad	medium	2.4G packet byte 18 between bitmap byte 16 (0x790D) and checksum 0x790F; not written by key code, excluded from the checksum (keyboard 2026-12-05)
+01e21cdc	function	pwr_soft_poweroff_prepare	medium	missing function start (Ghidra folds it into wdt_isr 0x1E21CC2, 26 B): called by the RAM power-off routine 0x2001620; power_set_mode, calls low_power_hdl.hw.soft_poweroff_enter (board_set_soft_poweroff), P33 LRC/RTC regs, pwr_wakeup_init(*0x778C), ends P33_CON_SET(5,4,2,..); probably SDK power_set_soft_poweroff; add to seeds.txt (link-and-power 2026-12-05)
+02001620	function	pwr_soft_poweroff_ram	medium	RAM-resident power-off routine (objdump file 0x29D1C, follows spi_flash_port_unmount, not a Ghidra function): scheduled by pwr_sleep_timeout_cb as data alias 0x1620 after 300 ms; irq off, pwr_soft_poweroff_prepare, peripheral/SFC teardown, power-down bits, retry loop via 0x75D7; add to seeds.txt (link-and-power 2026-12-05)
+000075d7	data	g_pwr_poweroff_retry	medium	b[0x7560+119]: zeroed at entry of pwr_soft_poweroff_ram 0x2001620, incremented per retry; >=101 also sets P33 0xA0 bit4 (link-and-power 2026-12-05)
+0000778c	data	g_pwr_wakeup_param	medium	pointer set to 0x1E26250 in sys_app_main and re-applied by pwr_soft_poweroff_prepare via pwr_wakeup_init (link-and-power 2026-12-05)
+01e26250	data	pwr_wakeup_param_tbl	medium	wakeup param: 8 port slot pointers 0x43A0..0x43C3 = PB11..PB4 matrix rows, {pull-en 1, edge 0, attr 2, gpio, filter 1}; no analog slots (link-and-power 2026-12-05)
+01e25c54	data	g_ble_sm_config_data	high	SM config bytes 30 05 07 10 pointed to by g_ble_gatt_ctrl_sm_cfg 0x4354: io_cap 3 NoInputNoOutput, auth_req 0x05 bonding+MITM, key size 7..16 (link-and-power 2026-12-05)
+01e17b34	function	link_ble_adv_enable_thunk	high	2-byte goto 0x1E17AE0 (link_ble_adv_enable); same name on two addresses before (link-and-power 2026-12-05)
+01e18ccc	function	link_ble_build_adv_data_thunk	high	2-byte goto 0x1E18B88 (link_ble_build_adv_data); same name on two addresses before (link-and-power 2026-12-05)

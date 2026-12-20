@@ -1,0 +1,114 @@
+
+=================================================================== test rep_immediate_9_bytes
+--- mode fixed
+call get_ldo_trim_res(r0=0x28000) -> returned after 21 instructions: r0=0x28009 r1=0xa139
+RAM writes outside the stack (1 ranges; final values):
+    00028000 0x28000                    = 01 02 03 04 05 06 07 08 09
+stack bytes written: 0
+semantic corrections applied (fixed mode):
+    rep@01e00ff0: immediate count, 4 bytes
+expect mem 0x28000 = 010203040506070809eeeeee : PASS (got 01 02 03 04 05 06 07 08 09 ee ee ee)
+--- mode raw
+call get_ldo_trim_res(r0=0x28000) -> returned after 5 instructions: r0=0x28001 r1=0xa131
+RAM writes outside the stack (1 ranges; final values):
+    00028000 0x28000                    = 01
+stack bytes written: 0
+[raw] expect mem 0x28000 = 010203040506070809eeeeee : FAIL (got 01 ee ee ee ee ee ee ee ee ee ee ee)
+RAW vs FIXED: DIFFERENT
+   get_ldo_trim_res.r0 fixed=0x28009 raw=0x28001
+   RAM bytes differ at 8 addresses (addr:fixed/raw) 28001:02/-- 28002:03/-- 28003:04/-- 28004:05/-- 28005:06/-- 28006:07/-- 28007:08/-- 28008:09/--
+
+=================================================================== test parallel_jiffies_half_msec
+--- mode fixed
+call jiffies_half_msec() -> returned after 22 instructions: r0=0x7da r1=0xa
+MMIO accesses (2):
+    R 0010f0f0 q32DSP_TTMR_CNT          sz4 -> 0x1f4   @pc 02001d9a
+    R 0010f0f4 q32DSP_TTMR_PRD          sz4 -> 0x3e8   @pc 02001d9c
+RAM writes outside the stack (1 ranges; final values):
+    00007550 prev_half_msec             = da 07 00 00
+stack bytes written: 20
+semantic corrections applied (fixed mode):
+    parallel@02001dac [and r4,r0,#0x7ffffff || lw r0,[r3 + 0x0]]: X reads r0, which Y changes 0x64->0x0 (SLEIGH order gives X the new value)
+expect reg r0 = 2010 : PASS (got 0x7da)
+expect mem prev_half_msec = da070000 : PASS (got da 07 00 00)
+--- mode raw
+call jiffies_half_msec() -> returned after 22 instructions: r0=0xa r1=0xa
+MMIO accesses (2):
+    R 0010f0f0 q32DSP_TTMR_CNT          sz4 -> 0x1f4   @pc 02001d9a
+    R 0010f0f4 q32DSP_TTMR_PRD          sz4 -> 0x3e8   @pc 02001d9c
+RAM writes outside the stack (1 ranges; final values):
+    00007550 prev_half_msec             = 0a 00 00 00
+stack bytes written: 20
+[raw] expect reg r0 = 2010 : FAIL (got 0xa)
+[raw] expect mem prev_half_msec = da070000 : FAIL (got 0a 00 00 00)
+RAW vs FIXED: DIFFERENT
+   jiffies_half_msec.r0 fixed=0x7da raw=0xa
+   RAM bytes differ at 2 addresses (addr:fixed/raw) 7550:da/0a 7551:07/00
+
+=================================================================== test ifblock_memset_unaligned
+--- mode fixed
+call memset(r0=0x28001 r1=0x5a r2=0x6) -> returned after 30 instructions: r0=0x28001 r1=0x5a5a5a5a
+RAM writes outside the stack (1 ranges; final values):
+    00028001 0x28001                    = 5a 5a 5a 5a 5a 5a
+stack bytes written: 8
+semantic corrections applied (fixed mode):
+    rep@0211013c: count r4, 2 bytes (count 0: block skipped)
+    rep@02110146: count r2, 2 bytes
+expect mem 0x28000 = 115a5a5a5a5a5a11 : PASS (got 11 5a 5a 5a 5a 5a 5a 11)
+--- mode raw
+call memset(r0=0x28001 r1=0x5a r2=0x6) -> max steps reached after 5000 instructions: r0=0x28001 r1=0x5a
+RAM writes outside the stack (1 ranges; final values):
+    00028001 0x28001                    = 5a 5a 5a
+stack bytes written: 8
+[raw] expect memset returns : FAIL
+[raw] expect mem 0x28000 = 115a5a5a5a5a5a11 : FAIL (got 11 5a 5a 5a 11 11 11 11)
+RAW vs FIXED: DIFFERENT
+   memset.ok fixed=0x1 raw=0x0
+   RAM bytes differ at 3 addresses (addr:fixed/raw) 28004:5a/-- 28005:5a/-- 28006:5a/--
+
+=================================================================== test bat_91_memset_stubbed
+--- mode fixed
+call bat_report_level(r0=0x0) -> returned after 47 instructions: r0=0x0 r1=0x2afb4
+stubbed calls (2):
+    memset(r0=0x2afb4, r1=0x0, r2=0x40, r3=0x0) -> 0x0  [from 01e19c16]
+    hid_ble_notify_report(r0=0x3, r1=0x2afb4, r2=0x14, r3=0x0) -> 0x0  [from 01e19d2a]
+        *r1(0x2afb4)[8] = aa 55 cc 33 0e 5a 00 00
+RAM writes outside the stack (1 ranges; final values):
+    00004340 g_battery_level            = 5a
+stack bytes written: 19
+expect mem g_battery_level = 5a : PASS (got 5a)
+--- mode raw
+call bat_report_level(r0=0x0) -> returned after 47 instructions: r0=0x0 r1=0x2afb4
+stubbed calls (2):
+    memset(r0=0x2afb4, r1=0x0, r2=0x40, r3=0x0) -> 0x0  [from 01e19c16]
+    hid_ble_notify_report(r0=0x3, r1=0x2afb4, r2=0x14, r3=0x0) -> 0x0  [from 01e19d2a]
+        *r1(0x2afb4)[8] = aa 55 cc 33 0e 5a 00 00
+RAM writes outside the stack (1 ranges; final values):
+    00004340 g_battery_level            = 5a
+stack bytes written: 19
+[raw] expect mem g_battery_level = 5a : PASS (got 5a)
+RAW vs FIXED: identical results
+
+=================================================================== test bat_5_memset_stubbed
+--- mode fixed
+call bat_report_level(r0=0x0) -> returned after 62 instructions: r0=0x0 r1=0x2afb4
+stubbed calls (2):
+    memset(r0=0x2afb4, r1=0x0, r2=0x40, r3=0x0) -> 0x0  [from 01e19c16]
+    hid_ble_notify_report(r0=0x3, r1=0x2afb4, r2=0x14, r3=0x0) -> 0x0  [from 01e19d2a]
+        *r1(0x2afb4)[8] = aa 55 cc 33 0e 0a 00 00
+RAM writes outside the stack (1 ranges; final values):
+    00004340 g_battery_level            = 0a
+stack bytes written: 19
+expect mem g_battery_level = 0a : PASS (got 0a)
+--- mode raw
+call bat_report_level(r0=0x0) -> returned after 62 instructions: r0=0x0 r1=0x2afb4
+stubbed calls (2):
+    memset(r0=0x2afb4, r1=0x0, r2=0x40, r3=0x0) -> 0x0  [from 01e19c16]
+    hid_ble_notify_report(r0=0x3, r1=0x2afb4, r2=0x14, r3=0x0) -> 0x0  [from 01e19d2a]
+        *r1(0x2afb4)[8] = aa 55 cc 33 0e 0a 00 00
+RAM writes outside the stack (1 ranges; final values):
+    00004340 g_battery_level            = 0a
+stack bytes written: 19
+[raw] expect mem g_battery_level = 0a : PASS (got 0a)
+RAW vs FIXED: identical results
+SUMMARY semantics.txt: 5 tests, expectations 6 pass / 0 fail, raw-vs-fixed differences in 3 tests

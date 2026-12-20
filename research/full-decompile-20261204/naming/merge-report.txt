@@ -1,0 +1,12 @@
+rows=2699 functions=1345 data=1354
+
+CLASHES (same address, different names):
+
+PROBLEMS:
+duplicate name g_link_bond_flags at 00007573 and 00007896; renamed second to g_link_bond_flags_00007896
+duplicate name g_ble_state at 0000435c and 00007ae6; renamed second to g_ble_state_00007ae6
+duplicate name list_empty at 01e0e038 and 01e101ee; renamed second to list_empty_01e101ee
+duplicate name __set_winsize at 01e02b3c and 01e13be8; renamed second to __set_winsize_01e13be8
+duplicate name __set_interval at 01e02b50 and 01e13c0a; renamed second to __set_interval_01e13c0a
+duplicate name __set_anchor_cnt at 01e02bac and 01e13c32; renamed second to __set_anchor_cnt_01e13c32
+duplicate name ble_rx_irq_handler at 01e04fca and 01e245f2; renamed second to ble_rx_irq_handler_01e245f2

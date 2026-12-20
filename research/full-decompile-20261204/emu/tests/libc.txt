@@ -1,0 +1,53 @@
+# Mask-ROM libc via the call stubs at 0x21127A8 (memcpy) / 0x21127B4 (memset).
+# Scratch buffers at 0x28000 (unused high RAM in the bench).
+
+test memset_aligned_64
+mem 0x28000 11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111ffffffff
+call memset r0=0x28000 r1=0 r2=0x40
+expectmem 0x28000 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff
+end
+
+test memset_unaligned_19
+mem 0x28000 1111111111111111111111111111111111111111111111
+call memset r0=0x28001 r1=0xab r2=19
+expectmem 0x28000 11ababababababababababababababababababab1111
+end
+
+test memset_len0
+mem 0x28000 11111111
+call memset r0=0x28000 r1=0xab r2=0
+expectmem 0x28000 11111111
+end
+
+test memcpy_aligned_23
+mem 0x28100 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+mem 0x28200 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+call memcpy r0=0x28200 r1=0x28100 r2=23
+expectmem 0x28200 000102030405060708090a0b0c0d0e0f10111213141516eeeeeeeeeeeeeeeeee
+end
+
+test memcpy_src_unaligned_21     # exercises the "insert" path with parallel pairs (ROM 0x1100A0)
+mem 0x28100 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+mem 0x28200 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+call memcpy r0=0x28200 r1=0x28101 r2=21
+expectmem 0x28200 0102030405060708090a0b0c0d0e0f101112131415eeeeeeeeeeeeeeeeeeeeee
+end
+
+test memcpy_dst_unaligned_13
+mem 0x28100 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+mem 0x28200 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+call memcpy r0=0x28203 r1=0x28100 r2=13
+expectmem 0x28200 eeeeee000102030405060708090a0b0ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+end
+
+test memmove_overlap_backward     # dst > src overlapping -> backward path (ROM 0x1100BC)
+mem 0x28100 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+call memcpy r0=0x28104 r1=0x28100 r2=16
+expectmem 0x28100 00010203000102030405060708090a0b0c0d0e0f1415161718191a1b1c1d1e1f
+end
+
+test memmove_overlap_backward_unaligned
+mem 0x28100 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+call memcpy r0=0x28105 r1=0x28102 r2=17
+expectmem 0x28100 000102030402030405060708090a0b0c0d0e0f101112161718
+end

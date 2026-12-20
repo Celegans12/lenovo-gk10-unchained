@@ -1,0 +1,69 @@
+# Optional scan-path step: kb_debounce_scan_row (0x1E196F6) processes one matrix row of 20 columns.
+# Inputs: g_kb_row_columns 0x7708 (column read, active low), g_kb_scan_pos 0x75B4 (matrix position of column 0),
+# press threshold 0x75B2, release start value 0x75B3, per-position counters 0x82C0.
+# Matrix position 1 = HID 0x04 ('A') -> bitmap index 1 -> g_kb_matrix_bitmap byte 0 bit 0.
+# Released columns count 0x80..0x8F in the counters too (idle state). Each call re-arms scan_pos = 0 and the row value (the function consumes both).
+
+test debounce_3_scans_not_yet
+mem 0x75b2 03 8c
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+expectmem g_kb_matrix_bitmap 00
+expectmem 0x82c1 03
+end
+
+test debounce_4_scans_pressed
+mem 0x75b2 03 8c
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+expectmem g_kb_matrix_bitmap 01
+expectmem 0x82c1 8c
+end
+
+test debounce_press_then_release
+mem 0x75b2 03 8c
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xffffd
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xfffff
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xfffff
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xfffff
+mem 0x75b4 00
+call kb_debounce_scan_row
+memw 0x7708 0xfffff
+mem 0x75b4 00
+call kb_debounce_scan_row
+expectmem g_kb_matrix_bitmap 00
+expectmem 0x82c1 90
+expectmem g_kb_key_released 01
+end

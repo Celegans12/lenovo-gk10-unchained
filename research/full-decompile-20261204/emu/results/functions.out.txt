@@ -1,0 +1,355 @@
+
+=================================================================== test crc_nibble_123456789
+--- mode fixed
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x9 r2=0x0) -> returned after 140 instructions: r0=0x31c3 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+expect reg r0 = 0x31c3 : PASS (got 0x31c3)
+--- mode raw
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x9 r2=0x0) -> returned after 140 instructions: r0=0x31c3 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+[raw] expect reg r0 = 0x31c3 : PASS (got 0x31c3)
+RAW vs FIXED: identical results
+
+=================================================================== test crc_nibble_123456789_ffff
+--- mode fixed
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x9 r2=0xffff) -> returned after 140 instructions: r0=0x29b1 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+expect reg r0 = 0x29b1 : PASS (got 0x29b1)
+--- mode raw
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x9 r2=0xffff) -> returned after 140 instructions: r0=0x29b1 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+[raw] expect reg r0 = 0x29b1 : PASS (got 0x29b1)
+RAW vs FIXED: identical results
+
+=================================================================== test crc_nibble_random37
+--- mode fixed
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x25 r2=0x1d0f) -> returned after 560 instructions: r0=0x4051 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+expect reg r0 = 0x4051 : PASS (got 0x4051)
+--- mode raw
+call lib_crc16_ccitt_nibble(r0=0x28000 r1=0x25 r2=0x1d0f) -> returned after 560 instructions: r0=0x4051 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 16
+[raw] expect reg r0 = 0x4051 : PASS (got 0x4051)
+RAW vs FIXED: identical results
+
+=================================================================== test crc16_hw_123456789
+--- mode fixed
+call 0x1E166E6(r0=0x28000 r1=0x9) -> returned after 55 instructions: r0=0x31c3 r1=0x39
+stubbed calls (2):
+    os_mutex_pend(r0=0x7318, r1=0x0, r2=0x0, r3=0x0) -> 0x0  [from 01e166fc]
+    os_mutex_post(r0=0x7318, r1=0x39, r2=0x0, r3=0x0) -> 0x0  [from 01e16718]
+MMIO accesses (11):
+    W 001e3504 JL_CRC_REG               sz4 <- 0x0   @pc 01e16702
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x31   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x32   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x33   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x34   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x35   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x36   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x37   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x38   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x39   @pc 01e16708
+    R 001e3504 JL_CRC_REG               sz4 -> 0x31c3   @pc 01e16710
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 20
+userops treated as no-op: {CoreSynchronize=1}
+expect reg r0 = 0x31c3 : PASS (got 0x31c3)
+--- mode raw
+call 0x1E166E6(r0=0x28000 r1=0x9) -> returned after 55 instructions: r0=0x31c3 r1=0x39
+stubbed calls (2):
+    os_mutex_pend(r0=0x7318, r1=0x0, r2=0x0, r3=0x0) -> 0x0  [from 01e166fc]
+    os_mutex_post(r0=0x7318, r1=0x39, r2=0x0, r3=0x0) -> 0x0  [from 01e16718]
+MMIO accesses (11):
+    W 001e3504 JL_CRC_REG               sz4 <- 0x0   @pc 01e16702
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x31   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x32   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x33   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x34   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x35   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x36   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x37   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x38   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x39   @pc 01e16708
+    R 001e3504 JL_CRC_REG               sz4 -> 0x31c3   @pc 01e16710
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 20
+userops treated as no-op: {CoreSynchronize=1}
+[raw] expect reg r0 = 0x31c3 : PASS (got 0x31c3)
+RAW vs FIXED: identical results
+
+=================================================================== test crc16_hw_random37
+--- mode fixed
+call 0x1E166E6(r0=0x28000 r1=0x25) -> returned after 167 instructions: r0=0xb65b r1=0x5d
+stubbed calls (2):
+    os_mutex_pend(r0=0x7318, r1=0x0, r2=0x0, r3=0x0) -> 0x0  [from 01e166fc]
+    os_mutex_post(r0=0x7318, r1=0x5d, r2=0x0, r3=0x0) -> 0x0  [from 01e16718]
+MMIO accesses (39):
+    W 001e3504 JL_CRC_REG               sz4 <- 0x0   @pc 01e16702
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x82   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xb7   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xe   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xee   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x1a   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x50   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x39   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xbe   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xf0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xc2   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x34   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xd0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x8f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x5d   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xc7   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x51   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x24   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x47   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xe3   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x40   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x43   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x2   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6b   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x54   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x55   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x94   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xa0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x65   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x68   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x5d   @pc 01e16708
+    R 001e3504 JL_CRC_REG               sz4 -> 0xb65b   @pc 01e16710
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 20
+userops treated as no-op: {CoreSynchronize=1}
+expect reg r0 = 0xb65b : PASS (got 0xb65b)
+--- mode raw
+call 0x1E166E6(r0=0x28000 r1=0x25) -> returned after 167 instructions: r0=0xb65b r1=0x5d
+stubbed calls (2):
+    os_mutex_pend(r0=0x7318, r1=0x0, r2=0x0, r3=0x0) -> 0x0  [from 01e166fc]
+    os_mutex_post(r0=0x7318, r1=0x5d, r2=0x0, r3=0x0) -> 0x0  [from 01e16718]
+MMIO accesses (39):
+    W 001e3504 JL_CRC_REG               sz4 <- 0x0   @pc 01e16702
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x82   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xb7   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xe   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xee   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x1a   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x50   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x39   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xbe   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xf0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xc2   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x34   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x7f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xd0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x8f   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x5d   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xc7   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x51   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x24   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x47   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xe3   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x40   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x43   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x2   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6b   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x6e   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x54   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x55   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x94   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0xa0   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x65   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x68   @pc 01e16708
+    W 001e3500 JL_CRC_FIFO              sz4 <- 0x5d   @pc 01e16708
+    R 001e3504 JL_CRC_REG               sz4 -> 0xb65b   @pc 01e16710
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 20
+userops treated as no-op: {CoreSynchronize=1}
+[raw] expect reg r0 = 0xb65b : PASS (got 0xb65b)
+RAW vs FIXED: identical results
+
+=================================================================== test keybits_set
+--- mode fixed
+call kb_set_key_bit(r0=0x4 r1=0x1) -> returned after 21 instructions: r0=0x7561 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x1) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_set_key_bit(r0=0xe9 r1=0x1) -> returned after 22 instructions: r0=0x7570 r1=0x39c
+call kb_set_key_bit(r0=0x39 r1=0x1) -> returned after 22 instructions: r0=0x7567 r1=0x39c
+call kb_set_key_bit(r0=0x32 r1=0x1) -> returned after 6 instructions: r0=0x0 r1=0x1
+RAM writes outside the stack (4 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = 01
+    00007901 DAT_00007901               = 20
+    00007903 DAT_00007903               = 10
+    0000790c g_kb_consumer_bits_a       = 04
+stack bytes written: 0
+expect mem g_kb_matrix_bitmap = 0100000020001000000000000000000400 : PASS (got 01 00 00 00 20 00 10 00 00 00 00 00 00 00 00 04 00)
+--- mode raw
+call kb_set_key_bit(r0=0x4 r1=0x1) -> returned after 21 instructions: r0=0x7561 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x1) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_set_key_bit(r0=0xe9 r1=0x1) -> returned after 22 instructions: r0=0x7570 r1=0x39c
+call kb_set_key_bit(r0=0x39 r1=0x1) -> returned after 22 instructions: r0=0x7567 r1=0x39c
+call kb_set_key_bit(r0=0x32 r1=0x1) -> returned after 6 instructions: r0=0x0 r1=0x1
+RAM writes outside the stack (4 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = 01
+    00007901 DAT_00007901               = 20
+    00007903 DAT_00007903               = 10
+    0000790c g_kb_consumer_bits_a       = 04
+stack bytes written: 0
+[raw] expect mem g_kb_matrix_bitmap = 0100000020001000000000000000000400 : PASS (got 01 00 00 00 20 00 10 00 00 00 00 00 00 00 00 04 00)
+RAW vs FIXED: identical results
+
+=================================================================== test keybits_set_then_clear
+--- mode fixed
+call kb_set_key_bit(r0=0x4 r1=0x1) -> returned after 21 instructions: r0=0x7561 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x1) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_set_key_bit(r0=0xe9 r1=0x1) -> returned after 22 instructions: r0=0x7570 r1=0x39c
+call kb_set_key_bit(r0=0x39 r1=0x1) -> returned after 22 instructions: r0=0x7567 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x0) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_clear_key_bit(r0=0xe9) -> returned after 21 instructions: r0=0x7570 r1=0x0
+RAM writes outside the stack (4 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = 01
+    00007901 DAT_00007901               = 00
+    00007903 DAT_00007903               = 10
+    0000790c g_kb_consumer_bits_a       = 00
+stack bytes written: 0
+expect mem g_kb_matrix_bitmap = 0100000000001000000000000000000000 : PASS (got 01 00 00 00 00 00 10 00 00 00 00 00 00 00 00 00 00)
+--- mode raw
+call kb_set_key_bit(r0=0x4 r1=0x1) -> returned after 21 instructions: r0=0x7561 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x1) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_set_key_bit(r0=0xe9 r1=0x1) -> returned after 22 instructions: r0=0x7570 r1=0x39c
+call kb_set_key_bit(r0=0x39 r1=0x1) -> returned after 22 instructions: r0=0x7567 r1=0x39c
+call kb_set_key_bit(r0=0x29 r1=0x0) -> returned after 22 instructions: r0=0x7565 r1=0x39c
+call kb_clear_key_bit(r0=0xe9) -> returned after 21 instructions: r0=0x7570 r1=0x0
+RAM writes outside the stack (4 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = 01
+    00007901 DAT_00007901               = 00
+    00007903 DAT_00007903               = 10
+    0000790c g_kb_consumer_bits_a       = 00
+stack bytes written: 0
+[raw] expect mem g_kb_matrix_bitmap = 0100000000001000000000000000000000 : PASS (got 01 00 00 00 00 00 10 00 00 00 00 00 00 00 00 00 00)
+RAW vs FIXED: identical results
+
+=================================================================== test keybits_clear_from_ff
+--- mode fixed
+call kb_clear_key_bit(r0=0x65) -> returned after 21 instructions: r0=0x756d r1=0xfb
+call kb_clear_key_bit(r0=0x4) -> returned after 20 instructions: r0=0x7561 r1=0xfe
+call kb_clear_key_bit(r0=0x32) -> returned after 6 instructions: r0=0x0 r1=0x9d9
+RAM writes outside the stack (2 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = fe
+    00007909 g_kb_fn_bitmap_byte        = fb
+stack bytes written: 0
+expect mem g_kb_matrix_bitmap = fefffffffffffffffffffffffbffffffff : PASS (got fe ff ff ff ff ff ff ff ff ff ff ff fb ff ff ff ff)
+--- mode raw
+call kb_clear_key_bit(r0=0x65) -> returned after 21 instructions: r0=0x756d r1=0xfb
+call kb_clear_key_bit(r0=0x4) -> returned after 20 instructions: r0=0x7561 r1=0xfe
+call kb_clear_key_bit(r0=0x32) -> returned after 6 instructions: r0=0x0 r1=0x9d9
+RAM writes outside the stack (2 ranges; final values):
+    000078fd g_kb_matrix_bitmap         = fe
+    00007909 g_kb_fn_bitmap_byte        = fb
+stack bytes written: 0
+[raw] expect mem g_kb_matrix_bitmap = fefffffffffffffffffffffffbffffffff : PASS (got fe ff ff ff ff ff ff ff ff ff ff ff fb ff ff ff ff)
+RAW vs FIXED: identical results
+
+=================================================================== test freertos_lists
+--- mode fixed
+call vListInitialise(r0=0x28000) -> returned after 7 instructions: r0=0x28000 r1=0x28008
+call vListInsertEnd(r0=0x28000 r1=0x28100) -> returned after 10 instructions: r0=0x28000 r1=0x28100
+call vListInsertEnd(r0=0x28000 r1=0x28140) -> returned after 10 instructions: r0=0x28000 r1=0x28140
+call vListInsert(r0=0x28000 r1=0x28180) -> returned after 16 instructions: r0=0x28000 r1=0x28180
+call uxListRemove(r0=0x28100) -> returned after 34 instructions: r0=0x2 r1=0x0
+MMIO accesses (2):
+    W 0010f1a8 q32DSP_IPMASK            sz4 <- 0x6   @pc 02001c5c
+    W 0010f1a8 q32DSP_IPMASK            sz4 <- 0x0   @pc 02001c84
+RAM writes outside the stack (8 ranges; final values):
+    000073e8 irq_lock_cnt               = 00 00 00 00
+    00028000 0x28000                    = 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+    00028104 0x28104                    = 40 81 02 00 80 81 02 00
+    00028110 0x28110                    = 00 00 00 00
+    00028144 0x28144                    = 08 80 02 00 80 81 02 00
+    00028150 0x28150                    = 00 80 02 00
+    00028184 0x28184                    = 40 81 02 00 08 80 02 00
+    00028190 0x28190                    = 00 80 02 00
+stack bytes written: 12
+userops treated as no-op: {CoreSynchronize=2, DisableInterrupts=1, EnableInterrupts=1}
+dump 00028000 [20]: 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+dump 00028000 [20]: 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+expect reg r0 = 2 : PASS (got 0x2)
+expect mem 0x28000 = 0200000008800200ffffffff8081020040810200 : PASS (got 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00)
+expect mem 0x28100 = 050000004081020080810200a0a0a0a000000000 : PASS (got 05 00 00 00 40 81 02 00 80 81 02 00 a0 a0 a0 a0 00 00 00 00)
+expect mem 0x28140 = 070000000880020080810200b0b0b0b000800200 : PASS (got 07 00 00 00 08 80 02 00 80 81 02 00 b0 b0 b0 b0 00 80 02 00)
+expect mem 0x28180 = 030000004081020008800200c0c0c0c000800200 : PASS (got 03 00 00 00 40 81 02 00 08 80 02 00 c0 c0 c0 c0 00 80 02 00)
+--- mode raw
+call vListInitialise(r0=0x28000) -> returned after 7 instructions: r0=0x28000 r1=0x28008
+call vListInsertEnd(r0=0x28000 r1=0x28100) -> returned after 10 instructions: r0=0x28000 r1=0x28100
+call vListInsertEnd(r0=0x28000 r1=0x28140) -> returned after 10 instructions: r0=0x28000 r1=0x28140
+call vListInsert(r0=0x28000 r1=0x28180) -> returned after 16 instructions: r0=0x28000 r1=0x28180
+call uxListRemove(r0=0x28100) -> returned after 34 instructions: r0=0x2 r1=0x0
+MMIO accesses (2):
+    W 0010f1a8 q32DSP_IPMASK            sz4 <- 0x6   @pc 02001c5c
+    W 0010f1a8 q32DSP_IPMASK            sz4 <- 0x0   @pc 02001c84
+RAM writes outside the stack (8 ranges; final values):
+    000073e8 irq_lock_cnt               = 00 00 00 00
+    00028000 0x28000                    = 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+    00028104 0x28104                    = 40 81 02 00 80 81 02 00
+    00028110 0x28110                    = 00 00 00 00
+    00028144 0x28144                    = 08 80 02 00 80 81 02 00
+    00028150 0x28150                    = 00 80 02 00
+    00028184 0x28184                    = 40 81 02 00 08 80 02 00
+    00028190 0x28190                    = 00 80 02 00
+stack bytes written: 12
+userops treated as no-op: {CoreSynchronize=2, DisableInterrupts=1, EnableInterrupts=1}
+dump 00028000 [20]: 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+dump 00028000 [20]: 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00
+[raw] expect reg r0 = 2 : PASS (got 0x2)
+[raw] expect mem 0x28000 = 0200000008800200ffffffff8081020040810200 : PASS (got 02 00 00 00 08 80 02 00 ff ff ff ff 80 81 02 00 40 81 02 00)
+[raw] expect mem 0x28100 = 050000004081020080810200a0a0a0a000000000 : PASS (got 05 00 00 00 40 81 02 00 80 81 02 00 a0 a0 a0 a0 00 00 00 00)
+[raw] expect mem 0x28140 = 070000000880020080810200b0b0b0b000800200 : PASS (got 07 00 00 00 08 80 02 00 80 81 02 00 b0 b0 b0 b0 00 80 02 00)
+[raw] expect mem 0x28180 = 030000004081020008800200c0c0c0c000800200 : PASS (got 03 00 00 00 40 81 02 00 08 80 02 00 c0 c0 c0 c0 00 80 02 00)
+RAW vs FIXED: identical results
+
+=================================================================== test freertos_insertend_only
+--- mode fixed
+call vListInitialise(r0=0x28000) -> returned after 7 instructions: r0=0x28000 r1=0x28008
+call vListInsertEnd(r0=0x28000 r1=0x28100) -> returned after 10 instructions: r0=0x28000 r1=0x28100
+call vListInsertEnd(r0=0x28000 r1=0x28140) -> returned after 10 instructions: r0=0x28000 r1=0x28140
+RAM writes outside the stack (5 ranges; final values):
+    00028000 0x28000                    = 02 00 00 00 08 80 02 00 ff ff ff ff 00 81 02 00 40 81 02 00
+    00028104 0x28104                    = 40 81 02 00 08 80 02 00
+    00028110 0x28110                    = 00 80 02 00
+    00028144 0x28144                    = 08 80 02 00 00 81 02 00
+    00028150 0x28150                    = 00 80 02 00
+stack bytes written: 0
+expect mem 0x28000 = 0200000008800200ffffffff0081020040810200 : PASS (got 02 00 00 00 08 80 02 00 ff ff ff ff 00 81 02 00 40 81 02 00)
+expect mem 0x28100 = 0000000040810200088002000000000000800200 : PASS (got 00 00 00 00 40 81 02 00 08 80 02 00 00 00 00 00 00 80 02 00)
+expect mem 0x28140 = 0000000008800200008102000000000000800200 : PASS (got 00 00 00 00 08 80 02 00 00 81 02 00 00 00 00 00 00 80 02 00)
+--- mode raw
+call vListInitialise(r0=0x28000) -> returned after 7 instructions: r0=0x28000 r1=0x28008
+call vListInsertEnd(r0=0x28000 r1=0x28100) -> returned after 10 instructions: r0=0x28000 r1=0x28100
+call vListInsertEnd(r0=0x28000 r1=0x28140) -> returned after 10 instructions: r0=0x28000 r1=0x28140
+RAM writes outside the stack (5 ranges; final values):
+    00028000 0x28000                    = 02 00 00 00 08 80 02 00 ff ff ff ff 00 81 02 00 40 81 02 00
+    00028104 0x28104                    = 40 81 02 00 08 80 02 00
+    00028110 0x28110                    = 00 80 02 00
+    00028144 0x28144                    = 08 80 02 00 00 81 02 00
+    00028150 0x28150                    = 00 80 02 00
+stack bytes written: 0
+[raw] expect mem 0x28000 = 0200000008800200ffffffff0081020040810200 : PASS (got 02 00 00 00 08 80 02 00 ff ff ff ff 00 81 02 00 40 81 02 00)
+[raw] expect mem 0x28100 = 0000000040810200088002000000000000800200 : PASS (got 00 00 00 00 40 81 02 00 08 80 02 00 00 00 00 00 00 80 02 00)
+[raw] expect mem 0x28140 = 0000000008800200008102000000000000800200 : PASS (got 00 00 00 00 08 80 02 00 00 81 02 00 00 00 00 00 00 80 02 00)
+RAW vs FIXED: identical results
+SUMMARY functions.txt: 10 tests, expectations 16 pass / 0 fail, raw-vs-fixed differences in 0 tests

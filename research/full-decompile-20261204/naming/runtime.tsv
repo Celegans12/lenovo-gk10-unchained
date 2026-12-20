@@ -1,0 +1,215 @@
+address	kind	name	confidence	evidence
+021127a8	function	memcpy	high	ROM stub (64 callers) jumps to ROM 0x11005e; overlap-safe copy shared with memmove stub at 0x21127ac
+021127b4	function	memset	high	ROM stub to 0x110120: byte fill with alignment loop; called (ptr,0,len) everywhere
+021127b0	function	memcmp	high	ROM stub to 0x11014c: word then byte compare, returns byte difference
+021127b8	function	strcmp	high	ROM stub to 0x1101b2: NUL-terminated compare with 0x80808080 zero-byte trick; used with task names
+021127bc	function	strcpy	high	ROM stub to 0x110252: copies through terminating NUL, returns dst
+021127c0	function	strlen	high	ROM stub to 0x1102c0: counts bytes to NUL
+021127c4	function	strncmp	high	ROM stub to 0x1125a0: bounded byte compare stopping at NUL
+021127d8	function	rom_sfc_enable_stub	medium	ROM stub to 0x11227c: sets 0x1F0200 bit0 (SFC enable), optional 0x1E1C00 bit0 clear; used on flash-access exit
+0211005e	function	rom_memmove_impl	high	ROM body: backward copy when dst inside [src,src+n), else forward; target of memcpy/memmove stubs
+02110120	function	rom_memset_impl	high	ROM body of memset stub
+0211014c	function	rom_memcmp_impl	high	ROM body of memcmp stub
+021101b2	function	rom_strcmp_impl	high	ROM body of strcmp stub
+02110252	function	rom_strcpy_impl	high	ROM body of strcpy stub
+021102c0	function	rom_strlen_impl	high	ROM body of strlen stub
+021125a0	function	rom_strncmp_impl	high	ROM body of strncmp stub
+001127a8	function	rom_memcpy_stub_dbus	medium	data-bus alias of the 0x21127a8 memcpy stub (same ROM bytes)
+0011005e	function	rom_memmove_impl_dbus	medium	data-bus alias of ROM memmove body 0x211005e
+01e253ea	function	__udivmoddi4	high	64/64 unsigned divide: r0:r1 / r2:r3, clz-normalised loop, optional remainder pointer on stack
+01e253da	function	__udivdi3	high	calls __udivmoddi4 with remainder pointer = NULL; used for clk*1000000 math
+01e24cf6	function	__adddf3	high	IEEE double add: NaN/Inf/zero cases, 52-bit mantissa align, sign compare
+01e25364	function	__subdf3	high	flips sign bit of b (xor 0x80000000) then tail-calls __adddf3
+01e250a0	function	__muldf3	medium	double op with sign = xor of signs, exponent sum; used to multiply by 0x3FB999999999999A (0.1)
+01e24fca	function	__fixdfsi	high	double to int: exponent bias 0x3ff, saturates to 0x7fffffff/0x80000000
+01e2536a	function	__fixunsdfsi	high	double to unsigned: negative->0, overflow->0xffffffff
+01e253a6	function	__floatunsidf	medium	unsigned to double via clz shift into 52-bit mantissa
+01e2501e	function	__floatsidf	medium	int to double: abs value then clz shift (sign handling lost in decompile)
+01e24cb6	function	__clzdi2	medium	64-bit count-leading-zeros helper used by soft-float normalisation
+01e24ca2	function	strchr	high	scan string for char, return pointer or NULL at NUL
+02001c54	function	irq_critical_enter	high	cli; IPMASK(0x10F1A8)=6; ++g_irq_critical_nesting; sti (JieLi local_irq_disable); 145 callers
+02001c70	function	irq_critical_exit	high	--g_irq_critical_nesting; at 0 IPMASK=0 (JieLi local_irq_enable); 139 callers
+00001c54	function	irq_critical_enter_dbus	medium	data-bus alias of irq_critical_enter (same RAM code)
+00001c70	function	irq_critical_exit_dbus	medium	data-bus alias of irq_critical_exit
+01e0e034	function	irq_critical_exit_flash_copy1	medium	flash copy of irq_critical_exit body (nesting counter 0x73E8)
+01e0e4a0	function	irq_critical_exit_flash_copy2	medium	flash copy of irq_critical_exit body (nesting counter 0x73E8)
+01e0e030	function	irq_critical_enter_thunk1	medium	4-byte goto 0x2001c54
+01e0e49c	function	irq_critical_enter_thunk2	medium	4-byte goto 0x2001c54
+02002f52	function	irq_is_masked	medium	returns 1 unless ICFG irq-enable bits set and IPMASK!=6 (critical section active check)
+020025aa	function	irq_in_isr	medium	returns ICFG field; nonzero selects FromISR paths in sem/mutex/queue APIs
+01e0e3d4	function	request_irq	high	request_irq(index,prio,handler): vector table 0x2BF00[index]=handler, prio nibble in 0x10F100.. regs
+01e0e414	function	irq_disable	medium	clears per-index enable bit in 0x10F100+4*(idx>>3) under critical section
+01e0e46e	function	irq_enable	medium	sets per-index enable bit in 0x10F100+4*(idx>>3)
+01e0e44a	function	irq_is_enabled	medium	tests per-index enable bit in 0x10F100 regs
+01e0e436	function	irq_disable_all	medium	loops irq_disable over indexes 0..63
+01e12046	function	irq_os_tick_handler	high	IRQ 3 handler from request_irq(3,1,..): ++jiffies, ack 0x10F0EC, xTaskIncrementTick, swi on switch
+01e21084	function	irq_usr_systimer_handler	high	IRQ 5 handler registered by usr_timer_hw_init: ack 0x1E0500, then usr_timer_schedule
+0200010a	function	sys_cpu_reset	medium	sets bit4 of P33 reg 0xA0 (PMU soft reset); called after every fatal error path (task create, heap)
+01e0e3c8	function	sys_cpu_reset_flash_copy	medium	flash copy of sys_cpu_reset (P33 0xA0 bit4)
+01e24064	function	sys_cpu_reset_thunk1	medium	goto sys_cpu_reset; 12 callers on error paths
+01e24068	function	sys_cpu_reset_thunk2	medium	goto sys_cpu_reset; 10 callers on error paths
+01e0e3be	function	sys_panic_halt	medium	irq_critical_enter then infinite loop; called on heap header magic mismatch in free
+020022e2	function	os_assert_halt	high	configASSERT stub: critical enter + endless loop; called on FreeRTOS invariant failures
+020025b2	function	os_assert_halt_param	medium	second configASSERT stub used for NULL handle checks in queue/sem APIs
+02000040	function	sys_p33_xfer_byte	medium	writes 0x1E3E0C, kicks 0x1E3E08 bit4, waits busy, returns byte (P33/PMU serial bus)
+02000058	function	sys_p33_rx_byte	medium	P33 read: cmd 0x80	addrhi, addrlo, dummy 0x5E; returns register value
+020000a0	function	sys_p33_tx_byte	medium	P33 write: cmd addrhi, addrlo, data
+020009ee	function	sys_p33_or_byte	medium	P33 cmd 0x20 (read-modify OR) e.g. (0x31,0x40)
+02000bf4	function	sys_p33_and_byte	medium	P33 cmd 0x40 (read-modify AND) e.g. main (0x80,0xEF)
+020000e2	function	sys_p33_write_bits	medium	read P33 reg, replace width bits at shift, write back
+01e10424	function	main	high	jump target of reset_entry; heap/MMU init, request_irq(0/1), creates "app_core" task, os_start, idle loop
+01e103fa	function	sys_save_boot_args	medium	first call in reset_entry: copies bootloader arg struct fields to 0x5200..0x5227
+01e0ea30	function	task_create	high	task_create(func,priv,name): looks name up in g_task_info_table (prio,stack,qsize) then os_task_create
+01e0ea6c	function	task_kill	high	task_kill(name) -> os_task_del; used with "btctrler","btstack","update"
+020033e0	function	os_task_create	high	xTaskCreate wrapper + allocates per-task message queue and links it into 0xAA3C list
+0200321e	function	os_xtask_create	high	FreeRTOS xTaskCreate: allocs stack+0x5C TCB, copies 12-char name, prio clamp 7, ready-list insert
+020034ae	function	os_task_del	high	vTaskDelete by name: list removals, termination list, frees task queue
+02003486	function	os_delete_tcb	high	prvDeleteTCB: by static-alloc flag frees stack and/or TCB
+02003744	function	os_start	high	vTaskStartScheduler: creates "IDLE0" task, sets tick count/next unblock, xSchedulerRunning=1, port start
+01e12210	function	os_port_start_scheduler	high	xPortStartScheduler: tick timer init, request_irq(0x3C soft0, ctx switch at RAM 0x1EE6), start first task
+01e121dc	function	os_tick_timer_init	high	vPortSetupTimerInterrupt: request_irq(3,1,tick handler), PRD=clk/100-1, CON=0x41
+01e1220e	function	os_tick_timer_init_thunk	medium	2-byte goto os_tick_timer_init (called from main)
+01e12146	function	os_tick_resume_after_sleep	medium	after low-power sleep: converts elapsed us to ticks, vTaskStepTick, reloads tick timer
+02003714	function	os_task_step_tick	high	vTaskStepTick: asserts tick+n <= next unblock time, then adds n
+020035ca	function	os_get_expected_idle_time	high	prvGetExpectedIdleTime: idle prio and no ready tasks -> next unblock - tick count
+02003712	function	os_get_expected_idle_time_thunk	medium	2-byte alias of os_get_expected_idle_time, called by low-power code
+020036dc	function	os_confirm_sleep_mode_status	medium	eTaskConfirmSleepModeStatus: 0 abort if pending ready/yield, 2 if all tasks suspended
+01e120ac	function	sys_lowpower_get_sleep_us	medium	walks g_lp_target_table is_idle callbacks, then expected idle ticks*10000us minus tick-timer progress
+02002188	function	os_suspend_all	high	vTaskSuspendAll: ++uxSchedulerSuspended (0x3F50)
+02002476	function	os_resume_all	high	xTaskResumeAll: drains pending-ready list, replays pended ticks, yields if needed
+0200230a	function	os_task_increment_tick	high	xTaskIncrementTick: ++tick, overflow list swap, wake delayed tasks
+02002408	function	os_select_next_task	high	taskSELECT_HIGHEST_PRIORITY_TASK via clz(uxTopReadyPriority), stores next TCB at 0x3F68
+0200255e	function	os_task_delay	high	vTaskDelay(ticks): suspend all, add current to delayed list, resume, yield
+0200220a	function	os_add_current_task_to_delayed_list	high	prvAddCurrentTaskToDelayedList: portMAX_DELAY->suspended list else delayed/overflow list
+020022e8	function	os_reset_next_task_unblock_time	high	prvResetNextTaskUnblockTime
+020025b8	function	os_task_remove_from_event_list	high	xTaskRemoveFromEventList: move highest waiter to ready/pending list, set yield flag
+020027a8	function	os_task_place_on_event_list	high	vTaskPlaceOnEventList: insert current TCB event item, then delay
+02002708	function	os_task_set_timeout_state	high	vTaskSetTimeOutState: copies overflow count and tick count
+02002728	function	os_task_check_for_timeout	high	xTaskCheckForTimeOut
+02002a64	function	os_get_current_task_handle	high	xTaskGetCurrentTaskHandle: returns pxCurrentTCB under critical section
+02002a7c	function	os_task_get_name	medium	pcTaskGetName(NULL): current TCB + 8 (name field)
+02001dea	function	os_current_task_name	medium	current task name resolved to its g_task_info_table name pointer
+02002aa2	function	os_search_name_in_list	high	prvSearchForNameWithinSingleList: 12-char name compare over a task list
+02002af2	function	os_task_get_handle	high	xTaskGetHandle(name): strlen<12 assert, searches ready/delayed/suspended/terminating lists
+02002b5e	function	os_task_queue_find	medium	finds per-task message queue in 0xAA3C list by TCB (JieLi taskq extension)
+0200219c	function	os_list_remove	high	uxListRemove
+020021ca	function	os_list_insert_end	high	vListInsertEnd
+020021e0	function	os_list_insert	high	vListInsert: sorted by item value, portMAX_DELAY(0x3ff here) at end
+02003154	function	os_list_init	high	vListInitialise: end marker value 0xffffffff, count 0
+02003738	function	os_taskq_list_init	medium	initialises 0xAA3C task-queue list head; first call in main
+02003166	function	os_queue_create_static	high	xQueueGenericCreateStatic(len,itemsize,storage,queue,type): init pointers, two event lists
+02002842	function	os_queue_generic_send	high	xQueueGenericSend with timeout/blocking via event list
+02003046	function	os_queue_send_nonblock	medium	ISR-style send: copy to queue, wake receiver, report higher-prio woken
+02002be4	function	os_queue_generic_receive	high	xQueueGenericReceive (with peek flag and mutex priority inheritance)
+020037b0	function	os_queue_receive_nonblock	medium	xQueueReceiveFromISR-style: copy out item, wake waiting sender
+0200264c	function	os_queue_copy_data_to	high	prvCopyDataToQueue incl. mutex holder disinherit
+02002ba8	function	os_queue_copy_data_from	high	prvCopyDataFromQueue
+02002bca	function	os_queue_is_empty	high	prvIsQueueEmpty: messages waiting == 0
+02002b8c	function	os_queue_messages_waiting	high	uxQueueMessagesWaiting
+020027da	function	os_queue_unlock	high	prvUnlockQueue: process tx/rx lock counts
+02003022	function	os_queue_delete	medium	vQueueDelete: clears entry, frees non-static queue
+020031da	function	os_sem_create	medium	counting semaphore: queue(len 0xFF, item 0, type 2), count 0
+020031f6	function	os_mutex_create	high	prvInitialiseMutex: queue item size 0, holder=NULL, initial give; e.g. CRC mutex 0x7318
+0200345a	function	os_sem_pend	medium	returns 3 in ISR; xQueueGenericReceive(sem,timeout); 0xB on timeout
+020029d2	function	os_sem_post	medium	give: normal send outside ISR, FromISR count++ and wake otherwise; 11 callers
+02002f74	function	os_mutex_pend	high	recursive take: holder==current -> ++count, else receive with timeout; 0xB timeout
+02002fde	function	os_mutex_post	high	recursive give: --count, send when it reaches 0
+02003098	function	os_taskq_post_type	high	post to named task queue: header (type<<8	argc) + argc words; 0x15 when full ("btctrler","btstack","app_core")
+020037f0	function	os_taskq_pend	high	task message loop used by btctrler/btstack tasks: receive msg, runs 0x300000 callback messages, returns others
+02002e78	function	os_taskq_del_type	medium	drains named task queue, drops messages of given type, re-queues the rest; used by sys_timer_del
+02002f50	function	os_taskq_del_type_thunk	medium	2-byte alias of os_taskq_del_type
+01e11358	function	os_heap_malloc	high	pvPortMalloc: first-fit free list at 0xAB50, block header magic 0x6968xxxx, maps MMU pages
+01e1154c	function	malloc	high	passes caller rets into os_heap_malloc; 32 callers
+01e11682	function	zalloc	high	malloc then memset(ptr,0,size)
+01e11558	function	os_heap_free	high	vPortFree: checks 0x6968 magic, coalesces neighbours, unmaps whole pages
+01e11680	function	free	high	thunk to os_heap_free; 28 callers
+01e116a0	function	os_stack_malloc	medium	task stack allocator: page bitmap 0xAB58, 128-byte pages from 0x200000 region; used by os_xtask_create
+01e11796	function	os_stack_free	medium	returns stack pages to 0xAB58 bitmap and unmaps them
+02001c8a	function	sys_mmu_map_pages	medium	maps 128-byte virtual pages via page table at 0xAD04 from physical-page bitmap 0xAC24
+02001e1a	function	sys_mmu_unmap_pages	medium	releases 128-byte pages back to 0xAC24 bitmap
+02001d8a	function	sys_time_update_half_ms	medium	monotonic time in 0.5 ms units from jiffies*20 + tick-timer CNT*20/PRD
+02001de2	function	sys_timer_get_ms	medium	sys_time_update_half_ms()>>1; used to stamp sys_timer/usr_timer expiries
+01e0e052	function	sys_timer_add_internal	high	__sys_timer_add(priv,func,msec,timeout_flag): pool 0x7410 or malloc 0x20, unique id, list 0x4404
+01e0e146	function	sys_timer_add	high	sys_timer_add_internal with flag 0 (periodic)
+01e0e1ea	function	sys_timeout_add	medium	sys_timer_add_internal with flag 1 (one-shot), min 3 ms
+01e0e19e	function	sys_timer_del	high	find id in 0x4404 list, mark deleted, drop pending callback msgs via os_taskq_del_type, post timer sem
+01e0e1e6	function	sys_timer_del_alias1	medium	2-byte goto sys_timer_del
+01e0e1e8	function	sys_timer_del_alias2	medium	2-byte goto sys_timer_del
+01e0e14e	function	sys_timer_modify	medium	change period of timer id and re-arm from now
+01e0e384	function	sys_timer_re_run	medium	re-arm timer id: expire = now + period
+01e0e35e	function	sys_timer_set_user_data	medium	sets priv pointer of timer id
+01e0e222	function	sys_timer_entry_free	medium	unlink timer entry; free unless from static pool
+01e0e1fe	function	sys_timer_pool_release	medium	returns 1 and clears in-use byte if entry lies in static pool 0x7410..0x7550
+01e00514	function	sys_timer_next_expire_ms	medium	minimum remaining ms over usr_timer lists and sys_timer list (cap 1000)
+01e00812	function	sys_timer_init	high	creates timer semaphore 0x7DA4, task_create("systimer"), init usr_timer lists, usr_timer_hw_init
+01e005b2	function	usr_timer_add	medium	adds entry to usr_timer list 0x78B4/0x78BC (sorted), shares id counter and pool with sys_timer
+01e00690	function	usr_timer_del	medium	marks usr_timer id deleted in both usr_timer lists
+01e006c8	function	usr_timer_entry_free	medium	unlink + pool release or free, for usr_timer entries
+01e006ee	function	usr_timer_schedule	medium	runs expired usr_timers from the timer IRQ, re-arms periodic ones, posts timer sem
+01e00590	function	usr_timer_insert_sorted	medium	inserts entry ordered by period field
+01e00846	function	usr_timer_lp_is_idle	medium	"usr_systimer" entry in g_lp_target_table: usr_timer list 0x78BC empty
+01e23170	function	usr_timer_hw_init	high	clears 0x1E0500 pending, request_irq(5,1,irq_usr_systimer_handler)
+01e12aa2	function	usr_timer_hw_start	medium	starts usr timer hardware if not running (0x7778 flag), called after timer list changes
+01e0e5a0	function	sys_event_init	high	inits event lists, allocs handler pool, task_create("sys_event")
+01e0e4a4	function	sys_event_buf_init	medium	malloc 0x124 event ring (cbuf 0x100) for sys_event
+01e0e4cc	function	sys_event_notify	medium	push 0x18-byte struct sys_event into event cbuf, retry with os_task_delay(1), post sem
+01e0e7a4	function	sys_event_handler_register	medium	allocates handler node, default cb 0x1E10202, records current task, links into 0x43F0 list
+01e166e6	function	sys_crc16	high	hardware CRC16 (0x1E3500/0x1E3504) over buffer under mutex 0x7318
+01e2406c	function	sys_crc16_name_hash	medium	hardware CRC over string forward and backward -> 32-bit hash
+01e2454a	function	sys_atomic_inc	medium	++*p inside critical section
+01e2455e	function	sys_atomic_dec	medium	--*p inside critical section
+01e244f4	function	sys_get_random_bytes	medium	fills buffer from RNG register 0x1E3B00
+01e15de4	function	sys_delay_nops	medium	busy loop of n nop iterations
+01e15dde	function	sys_delay_nops_thunk	medium	2-byte goto sys_delay_nops
+02000a38	function	sys_delay_loop_scaled	medium	nop loop of n * clock factor (0xADC5)
+01e1374a	function	sys_set_stack_limit	medium	writes stack bounds 0x10F0D8/DC (ssp) or 0x10F0E0/E4 (sp); main passes 0x49F0..initial_sp
+0200024c	function	sys_spi0_send_byte	medium	SFC/SPI0 0x1E1C08 write byte, wait done
+020002e4	function	sys_spi0_recv_byte	medium	SPI0 read byte (dir bit 0x1000, writes 0xFF), returns 0x1E1C08
+02000238	function	sys_spi0_wait_done	medium	polls 0x1E1C00 busy bits 0x3C, then sets 0x4000 (clear pending)
+02000266	function	sys_spi0_send_addr24	medium	sends 3 address bytes MSB first
+020001f0	function	sys_norflash_cs	medium	drives flash CS GPIO (0x1E50C0 bit3 or 0x1E5000 bit13)
+020001c8	function	sys_norflash_lock	medium	critical enter + flag 0x7368 + suspend SFC before direct SPI flash commands
+0200049a	function	sys_norflash_unlock	medium	rom_sfc_enable then irq_critical_exit; pairs with sys_norflash_lock
+02000560	function	sys_norflash_write_enable	medium	flash cmd 0x06
+020005c2	function	sys_norflash_wait_busy	medium	loops flash cmd 0x05 (read status) with delay
+020008c4	function	sys_norflash_erase	high	cmd 200->0x20 4K sector, 0xC9->0xD8 64K block, 0xCC->0x81 page; WREN, wait busy, cache invalidate
+02000984	function	sys_norflash_page_program	high	flash cmd 0x02 + 24-bit addr + data bytes, then cache invalidate and wait busy
+02000712	function	sys_norflash_read_id	medium	cmd 0x9F JEDEC id to 0x7B58 and 0x4B unique id; sizes flash
+0200139c	function	sys_norflash_read_uid	medium	cmd 0x4B unique id (16 bytes)
+020005f0	function	sys_norflash_write_status	medium	reads SR1/SR2 (0x05/0x35), writes cmd 0x01 (and 0x31) when protection bits differ
+0200084e	function	sys_icache_invalidate_range	medium	clears cache tag words at 0xFC000 for the given flash range
+020004d2	function	sys_flash_addr_to_cpu_addr	medium	addr - 0x7B6C + 0x7B70 mapping used before cache invalidation
+01e112d4	data	g_lp_target_table	medium	{name,is_idle} pairs: audio_mc_device..wkup_hold, usr_systimer; iterated by sys_lowpower_get_sleep_us
+01e2586c	data	g_task_info_table	high	{name,prio,stack,qsize}: app_core,sys_event,btctrler,btencry,btstack,systimer,update,rcsp_task
+0002bf00	data	g_irq_vector_table	high	request_irq stores handler at 0x2BF00 + 4*index
+000073e8	data	g_irq_critical_nesting	high	counter incremented by irq_critical_enter, IPMASK cleared when back to 0
+00004400	data	g_jiffies	high	incremented each OS tick IRQ (10 ms) and by sleep compensation
+00004480	data	g_sys_clk_hz	medium	tick PRD = value/100-1; used in *1000000 conversions
+00007550	data	g_sys_time_half_ms	medium	monotonic time in 0.5 ms units maintained by sys_time_update_half_ms
+00003f38	data	g_os_num_tasks	high	uxCurrentNumberOfTasks: ++ in task create, -- in delete
+00003f3c	data	g_os_current_tcb	high	pxCurrentTCB
+00003f40	data	g_os_scheduler_running	high	xSchedulerRunning, set to 1 by os_start
+00003f44	data	g_os_task_number	high	uxTaskNumber
+00003f48	data	g_os_top_ready_priority	high	uxTopReadyPriority bitmap, clz used to pick next task
+00003f50	data	g_os_scheduler_suspended	high	uxSchedulerSuspended
+00003f54	data	g_os_next_unblock_time	high	xNextTaskUnblockTime
+00003f58	data	g_os_tick_count	high	xTickCount
+00003f5c	data	g_os_yield_pending	high	xYieldPending
+00003f60	data	g_os_pended_ticks	high	xPendedTicks (uxPendedTicks)
+00003f64	data	g_os_num_overflows	high	xNumOfOverflows
+00003f68	data	g_os_next_tcb	medium	next TCB chosen by os_select_next_task; swi raised when != current
+0000aa44	data	g_os_ready_lists	high	pxReadyTasksLists[8], 0x14 bytes each
+0000ab48	data	g_os_delayed_list_ptr	high	pxDelayedTaskList (points at 0xAAE4/0xAAF8)
+0000ab4c	data	g_os_overflow_delayed_list_ptr	high	pxOverflowDelayedTaskList
+0000ab0c	data	g_os_pending_ready_list	high	xPendingReadyList
+0000ab20	data	g_os_tasks_waiting_termination	high	xTasksWaitingTermination
+0000ab34	data	g_os_suspended_list	high	xSuspendedTaskList
+0000aa3c	data	g_os_taskq_list	medium	list of per-task message queues (JieLi taskq), head initialised by os_taskq_list_init
+0000ab50	data	g_heap_free_list_start	medium	xStart of first-fit heap; walked by os_heap_free
+00004404	data	g_sys_timer_list	high	list head of sys_timer entries (id at +0x1C)
+00007410	data	g_sys_timer_pool	medium	static pool of 0x20-byte timer entries before malloc fallback
+00007634	data	g_sys_timer_id_seq	medium	incrementing 16-bit timer id counter
+00007da4	data	g_sys_timer_sem	medium	semaphore created by sys_timer_init, posted on timer add/del/modify
+000078b4	data	g_usr_timer_lists	medium	two usr_timer list heads (0x78B4, 0x78BC)
+00007318	data	g_crc16_mutex	medium	mutex created in main, guards hardware CRC in sys_crc16
+00007d04	data	g_norflash_mutex	medium	mutex pended/posted around sys_norflash_write_status

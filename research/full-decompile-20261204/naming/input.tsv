@@ -1,0 +1,71 @@
+address	kind	name	confidence	evidence
+01e1a420	function	kb_process_keys	high	knob-fn-notes "main key processor" app 0x1A300: knob block (hold<2001, mode S+42), Fn latch, bank select 92/228, macro executor, report send per transport
+01e1cfca	function	kb_app_event_handler	high	knob-fn-notes app 0x1CEAA: event type 2 (CST2) does matrix scan+knob decode then calls kb_process_keys; type 3 switches on vendor cmd S+50 (remap/macro cmds 00-10)
+01e19830	function	kb_set_key_bit	high	knob-fn-notes setter app 0x19710: HID->index via table 0x1e26769, sets/clears bit in matrix bitmap S+925; used to inject knob keys 0xE9/0xEA/0xEB
+01e19690	function	kb_clear_key_bit	medium	disasm masks 0xfe..0x7f on S+925 byte via table 0x1e26769; called by debounce on release and for keys already in BLE 6KRO report (decompile shows bogus '~')
+01e196f6	function	kb_debounce_scan_row	high	per-key counters 0x82c0 vs press/release thresholds S+82/S+83; on press sets matrix bit via pos->keycode table 0x1e26612, on release kb_clear_key_bit
+01e194ee	function	kb_matrix_read_columns	high	samples 20 GPIO inputs (low=pressed) into 20-bit mask S+428 (0x770c); called twice per row in scan for glitch check
+01e19fac	function	kb_build_key_report	high	clears 0x8240 report, walks 14 bitmap bytes S+925.. calling kb_report_add_key per set bit; count starts at 2
+01e19f54	function	kb_report_add_key	high	controls.md table app 0x25A64 (runtime 0x1e25b84): bitmap index->HID; E0-E7 OR'd into modifier byte via 0x1e25790, others appended
+01e1a078	function	kb_report_keep_key_order	medium	merges new report 0x8240 into previous 0x81c0 keeping already-held keys in their slots, appending new ones
+01e1a238	function	hid_build_consumer_report	high	knob-fn-notes consumer builder app 0x1A118: bits S+939..941 -> report ID 3 at S+216, usage E2/E9/EA/B5/B6/CD etc
+01e19e5c	function	macro_calc_slot_addr	high	controls.md app 0x19D3C: bank 1..3 + trigger HID -> page S+54 (0x7596, 15=invalid) and offset S+168 = hid*0x7c+base
+01e1cc6c	function	macro_set_enable_bit	high	controls.md app 0x1CB4C: sets/clears macro-enable bit at item5 offset 41+17*(bank-1), then persists item 5 (500 bytes)
+01e1cde4	function	kb_keymap_calc_index	high	controls.md mapping-index helper app 0x1CCC4: bank 1/2/3 -> base 92/228/364 + hid2idx-1 into S+170, else sentinel 500
+01e19da0	function	hid_send_all_released	medium	per transport S+22: mode1 sends zeroed 20-byte packet, mode2 zeroed reports to BLE handles 1,3,4,5,6, mode3 hid_usb_send_all_released
+01e19d64	function	hid_usb_send_all_released	medium	sends zeroed 64-byte buffers on USB EP1 then report IDs 1,4,3 on EP3
+01e19bbe	function	hid_wireless_send_report	medium	report index 1..6 -> ATT handle table 0x1e25c5c, GATT notify via FUN_01e157ba when S+166==0; used for keyboard/NKRO/consumer reports in modes 1/2
+01e19d2e	function	hid_usb_send_ep1_report	medium	if USB EP ready (0x773c) FUN_01e1313c(0,1,buf,8): 8-byte boot keyboard report on EP1, used in USB mode of kb_process_keys
+01e19d4a	function	hid_usb_send_ep3_report	medium	if 0x774c set FUN_01e1313c(0,3,buf,len): EP3 report (NKRO/consumer); consumer report sent through it in USB mode
+01e1a3f0	function	hid_report_pacing_delay	medium	busy-waits 8 ticks of 0x7774 when 0x7778 set; called between successive BLE report notifies
+01e194d2	function	knob_read_encoder_pin	medium	reads bit param of input 0x8098; event handler samples it 4x with port 0x12 bit2 to form knob quadrature state S+85
+01e26769	data	g_kb_hid_to_matrix_idx	high	controls.md app 0x26649: HID/internal key -> one-based matrix bit index (E9->7B, EA->7C, EB->7A verified)
+01e25b84	data	g_kb_bitmap_idx_to_hid	high	controls.md app 0x25A64: matrix bitmap index -> HID for report building (bytes 04 05 06..)
+01e26464	data	g_kb_keyidx_to_hid	high	controls.md app 0x26344: internal key index -> HID used by keymap bank application in kb_process_keys
+01e26612	data	g_kb_matrix_pos_to_keycode	high	kb_debounce_scan_row maps scan position -> internal keycode (2C 04 2B 16 ...) before hid->index lookup
+01e25790	data	g_kb_modifier_bit_table	high	words 1,2,4..0x80 indexed by HID-0xE0 in kb_report_add_key
+01e25c5c	data	g_hid_ble_report_handles	medium	halfword ATT handles (0x27,0x2b,0x32,0x36,0x3a,0x3e) indexed by report 1..6 in hid_wireless_send_report
+000078fd	data	g_kb_matrix_bitmap	high	controls.md/knob-fn-notes S+925: pressed-key bitmap set by kb_set_key_bit, read by kb_build_key_report
+00007909	data	g_kb_fn_bitmap_byte	high	knob-fn-notes S+937: bit7 = physical Fn (internal key 0xDF); bank select reads its sign bit
+0000790b	data	g_kb_media_key_bits	high	knob-fn-notes S+939..941: consumer/knob key bits consumed by hid_build_consumer_report; S+940 bit1 = knob button
+00008804	data	g_kb_keymap_record	high	controls.md S+4772: VM item 5 (500 bytes): macro-enable bitmaps @41/58/75, keymap banks @92/228/364
+0000760a	data	g_kb_keymap_index	high	S+170: selected bank base 0x5C/0xE4 in kb_process_keys; remap target index from kb_keymap_calc_index
+00007597	data	g_macro_mask_offset	high	S+55: macro-enable bitmap offset 41 or 58 (+key byte) chosen by Fn/latch
+00007a40	data	g_fn_toggle_policy	high	controls.md S+1248: cmd 10 stores 0/1; nonzero makes Fn latch S+57 select bank instead of physical Fn
+00007599	data	g_fn_latch	high	controls.md S+57: toggled on Fn rising edge when policy set; cleared by cmd 10 and at startup
+000075a8	data	g_kb_edge_flags	high	knob-fn-notes S+72: bit2 knob one-toggle-per-hold latch, bit3 Fn edge latch
+00007614	data	g_knob_hold_counter	high	knob-fn-notes S+180: halfword incremented while knob pressed, compared with 2001 (0x7d1)
+0000758a	data	g_knob_mode	high	knob-fn-notes S+42: 1 = multimedia, 0 = lighting; toggled on long hold and copied to S+1241
+000075a9	data	g_knob_direction	high	knob-fn-notes S+73: +1/0xFF set by quadrature decode in event handler, consumed by knob block
+000075aa	data	g_knob_pulse_count	high	knob-fn-notes S+74: counts passes holding injected volume key, clears direction after 6
+000075b5	data	g_knob_quadrature_state	high	event handler shifts 2-bit encoder sample in; sequences 7/0x38 -> dir -1, 0xB/0x34 -> dir +1
+00007a39	data	g_knob_mode_saved	high	knob-fn-notes S+1241: item 3 byte 15 copy of knob mode, restored at startup
+00007588	data	g_kb_os_mode	high	knob-fn-notes S+40: 0 Windows, 2 Mac (Fn+S/Fn+A); mode 2 swaps Alt/GUI and Mac F-row
+00007587	data	g_kb_win_lock	high	knob-fn-notes S+39: Fn+LGUI toggle; when 1 clears LGUI/RGUI/App bits from matrix
+0000760c	data	g_fn_frow_suppress	high	knob-fn-notes S+172: halfword of F-row bits already converted to media keys
+0000760e	data	g_kb_mac_f5_repeat	medium	knob-fn-notes 300-iteration counter: while nonzero decrements and re-injects GUI(E3)+Space(2C)
+00008240	data	g_kb_report_build	high	128-byte report buffer filled by kb_build_key_report (modifier at [0], keys from [2])
+000081c0	data	g_kb_report_ordered	high	previous/ordered keyboard report from kb_report_keep_key_order; first 8 bytes copied to BLE/USB reports
+000075a0	data	g_kb_report_len	medium	next free slot in g_kb_report_build, reset to 2 by kb_build_key_report
+00007638	data	g_hid_consumer_report	high	knob-fn-notes S+216: report ID 3 + little-endian usage S+217..218
+000075dd	data	g_hid_consumer_report_prev	high	last sent consumer report; compared before sending in BLE and USB paths
+000082c0	data	g_kb_debounce_counters	high	160 per-position counters compared with S+82/S+83 thresholds in kb_debounce_scan_row
+00007a3e	data	g_kb_debounce_level	high	cmd 0D stores 1..3 at S+1246; scan sets press/release thresholds 2n-1 / 2n
+000075b2	data	g_kb_debounce_press_thr	high	S+82 = 2*(level-1)+1, press threshold in kb_debounce_scan_row
+000075b3	data	g_kb_debounce_release_thr	high	S+83 = 2*(level-1)+2, value loaded on confirmed press
+0000770c	data	g_kb_column_sample	high	S+428: 20-bit column mask written by kb_matrix_read_columns
+00007a4c	data	g_kb_matrix_row_samples	medium	per-row 20-bit column masks; event handler popcounts overlaps for ghost-key rejection
+000075a4	data	g_macro_trigger_key	high	controls.md: pressed key checked against macro-enable bitmap; passed to macro_calc_slot_addr
+00008144	data	g_macro_record	high	controls.md: 124-byte macro record copied from page buffer; header bank/trigger/repeat/count then (HID,action) pairs
+000075a5	data	g_macro_repeat_count	high	loaded from record byte 2, decremented per macro pass
+000075a6	data	g_macro_events_left	high	loaded from record byte 3, decremented per event
+000075a7	data	g_macro_cursor	high	record cursor, starts at 4, advances by 2 per event
+00007610	data	g_macro_delay	high	controls.md: delay = (b&0x1f)*{10,50,100,1000}[(b>>5)&3]
+00007865	data	g_macro_active_keys	high	controls.md: ten active-key slots at S+773 re-injected while macro delay runs
+00007596	data	g_macro_page	high	page index from macro_calc_slot_addr (0..11 valid, 15 invalid)
+00007608	data	g_macro_slot_offset	high	byte offset of 124-byte slot in 4 KB page from macro_calc_slot_addr
+00007593	data	g_macro_upload_stage	high	controls.md: staging sequence 0->1->2 for commands 00/01/02
+000080c8	data	g_macro_upload_buf	high	commands 00-02 assemble 124-byte record here; cmd 03/05 read back into it
+00007592	data	g_vendor_cmd_id	high	controls.md S+50: AA55CC33 command byte switched on by kb_app_event_handler
+00007b04	data	g_vendor_cmd_payload	high	controls.md S+1444: 54-byte command payload
+00007576	data	g_hid_transport_mode	medium	1 = 2.4G (20-byte bitmap packet), 2 = BLE (handle notifies), 3 = USB (EP1/EP3) in kb_process_keys

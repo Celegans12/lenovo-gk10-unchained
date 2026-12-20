@@ -1,0 +1,100 @@
+# Deterministic firmware functions: software CRC16, hardware CRC16 (with a CRC peripheral model),
+# key bitmap setters, FreeRTOS list primitives (RAM-resident code at 0x2000000+).
+# Expected values computed independently in Python (binascii.crc_hqx = CRC-16/XMODEM family, poly 0x1021).
+
+# --- lib_crc16_ccitt_nibble(ptr r0, len r1, init r2) at 0x1E08F96: nibble-table CRC, poly 0x1021
+test crc_nibble_123456789
+mem 0x28000 313233343536373839
+call lib_crc16_ccitt_nibble r0=0x28000 r1=9 r2=0
+expect r0=0x31c3
+end
+
+test crc_nibble_123456789_ffff
+mem 0x28000 313233343536373839
+call lib_crc16_ccitt_nibble r0=0x28000 r1=9 r2=0xffff
+expect r0=0x29b1
+end
+
+test crc_nibble_random37
+mem 0x28000 82b70eee7f1a5039bef07ec2347f066ed08f5dc7512447e3404300026b6e545594a065685d
+call lib_crc16_ccitt_nibble r0=0x28000 r1=37 r2=0x1d0f
+expect r0=0x4051
+end
+
+# --- CRC16(ptr, len) at 0x1E166E6: JieLi SDK crc16.c, uses the CRC peripheral (JL_CRC_REG=0 then bytes to
+# JL_CRC_FIFO, result from JL_CRC_REG) under a mutex. The bench models the peripheral as CRC-16/XMODEM.
+test crc16_hw_123456789
+crcmodel
+stub os_mutex_pend
+stub os_mutex_post
+mem 0x28000 313233343536373839
+call 0x1E166E6 r0=0x28000 r1=9
+expect r0=0x31c3
+end
+
+test crc16_hw_random37
+crcmodel
+stub os_mutex_pend
+stub os_mutex_post
+mem 0x28000 82b70eee7f1a5039bef07ec2347f066ed08f5dc7512447e3404300026b6e545594a065685d
+call 0x1E166E6 r0=0x28000 r1=37
+expect r0=0xb65b
+end
+
+# --- key bitmap (g_kb_matrix_bitmap 0x78FD, 17 bytes); index = g_kb_hid_to_matrix_idx[hid] - 1 (flash table 0x1E26769)
+# HID 0x04 -> idx 1 (byte 0 bit 0), 0x29 -> 38 (byte 4 bit 5), 0xE9 -> 123 (byte 15 bit 2), 0x39 -> 53 (byte 6 bit 4),
+# 0x65 -> 99 (byte 12 bit 2), 0x32 -> table 0 (ignored)
+test keybits_set
+call kb_set_key_bit r0=0x04 r1=1
+call kb_set_key_bit r0=0x29 r1=1
+call kb_set_key_bit r0=0xE9 r1=1
+call kb_set_key_bit r0=0x39 r1=1
+call kb_set_key_bit r0=0x32 r1=1
+expectmem g_kb_matrix_bitmap 0100000020001000000000000000000400
+end
+
+test keybits_set_then_clear
+call kb_set_key_bit r0=0x04 r1=1
+call kb_set_key_bit r0=0x29 r1=1
+call kb_set_key_bit r0=0xE9 r1=1
+call kb_set_key_bit r0=0x39 r1=1
+call kb_set_key_bit r0=0x29 r1=0
+call kb_clear_key_bit r0=0xE9
+expectmem g_kb_matrix_bitmap 0100000000001000000000000000000000
+end
+
+test keybits_clear_from_ff
+mem g_kb_matrix_bitmap ffffffffffffffffffffffffffffffffff
+call kb_clear_key_bit r0=0x65
+call kb_clear_key_bit r0=0x04
+call kb_clear_key_bit r0=0x32
+expectmem g_kb_matrix_bitmap fefffffffffffffffffffffffbffffffff
+end
+
+# --- FreeRTOS lists: List_t {count, pxIndex, end{value, next, prev}}, ListItem_t {value, next, prev, owner, container}
+test freertos_lists
+memw 0x28100 5 0 0 0xA0A0A0A0 0
+memw 0x28140 7 0 0 0xB0B0B0B0 0
+memw 0x28180 3 0 0 0xC0C0C0C0 0
+call vListInitialise r0=0x28000
+dump 0x28000 20
+call vListInsertEnd r0=0x28000 r1=0x28100
+call vListInsertEnd r0=0x28000 r1=0x28140
+dump 0x28000 20
+call vListInsert r0=0x28000 r1=0x28180
+call uxListRemove r0=0x28100
+expect r0=2
+expectmem 0x28000 0200000008800200ffffffff8081020040810200
+expectmem 0x28100 050000004081020080810200a0a0a0a000000000
+expectmem 0x28140 070000000880020080810200b0b0b0b000800200
+expectmem 0x28180 030000004081020008800200c0c0c0c000800200
+end
+
+test freertos_insertend_only
+call vListInitialise r0=0x28000
+call vListInsertEnd r0=0x28000 r1=0x28100
+call vListInsertEnd r0=0x28000 r1=0x28140
+expectmem 0x28000 0200000008800200ffffffff0081020040810200
+expectmem 0x28100 0000000040810200088002000000000000800200
+expectmem 0x28140 0000000008800200008102000000000000800200
+end

@@ -1,0 +1,151 @@
+address	kind	name	confidence	evidence	type
+00007564	data	chg_wkup	high	chg_p33_reg_write_field case 0x18 (P3_CHG_WKUP) caches SFR value and p33_tx_1byte(0x18); SDK charge.c chg_reg_set	u8
+00007567	data	g_link_usb_lost_count	medium	kb_app_event_handler: while charging and USB not active, counts >2 then clears g_link_usb_configured; usb_setup_hook resets to 0	u8
+00007569	data	gatt_server_conn_handle_state	high	ble_conn_slot_set/get_flag index it by slot (SUPPORT_MAX_GATT_SERVER=1); SDK le_gatt_common.c static	u8
+0000756a	data	cbk_event_type	high	ble_hci/sm_event_handler clear to 0 then set role bits 1/2 and test &1; SDK le_gatt_common.c CLR/ADD_HANDLER_ROLE	u8
+0000756b	data	g_rcsp_transport	high	rcsp_set_transport stores 2/1/0 per transport (HID/SPP/BLE); rcsp_cmd_dispatch branches on it	u8
+0000756c	data	g_rcsp_fw_status_sn	medium	rcsp_cmd_dispatch case 0xE6 saves OpCode_SN; rcsp_update_report_status sends response 0xE6 with it	u8
+0000756d	data	g_update_loader_active	medium	update_loader_state_cb sets 1 on loader start, 0 on state 3	u8
+0000756e	data	g_link_switching	medium	link_switch_channel sets 1 at entry and 0 at exit; pwr_sleep_timeout_cb sets 1; cleared on BLE connect events	u8
+0000756f	data	g_link_pair_cycle	medium	kb_app_event_handler KEY 5/2 event: switch on it cycles link_switch_channel 2,3,4,1 and increments/wraps at 3	u8
+00007570	data	g_link_reconnect_cycle	medium	kb_app_event_handler KEY 0/2 event: cycles link_switch_channel 6,7,8,5 and wraps at 3	u8
+00007571	data	g_link_vm_id_base	medium	added to syscfg item ids: +0x1E BT address, +0x2B saved channel, +0x22 peer address (syscfg_read/write)	u8
+00007573	data	g_link_bond_flags	medium	link_channel_vm_sync stores it at bond record +7; kb_app_event_handler sets bit2 or low bits 1/2 on BLE/CON events	u8
+00007574	data	g_link_pair_evt_count	medium	incremented on 'BLE' events 0xF0/0xF1; when ==3 link_save_peer_bond is called, then reset	u8
+00007581	data	g_rgb_fx_pattern_idx	medium	sys_tick_timer_isr indexes effect pattern tables (0x1E2617D / mode13 pattern) and wraps at 0x24; rgb_effect_reset clears	u8
+00007582	data	g_rgb_fx_tick	medium	sys_tick_timer_isr effect prescaler: ++ then reset when >10 before advancing wave column; rgb_effect_reset clears	u8
+00007583	data	g_rgb_fx_column	medium	wave column 0..8 written into column table 0x52C4 (mirrored by g_rgb_direction); rgb_effect_reset clears	u8
+00007584	data	g_rgb_fx_phase	medium	effect phase: 0 sweeping columns, 1 pausing (counts down g_rgb_fx_pause); rgb_effect_reset clears	u8
+00007585	data	g_rgb_fx_pause	medium	set to 0x14 when sweep ends, decremented each tick; phase returns to 0 at 0	u8
+00007586	data	g_rgb_ripple_color_seq	medium	keypress ripple effect: next colour index cycled 0..6 when colour index 7 (rainbow), stored to g_rgb_ripple_color; reset sets 6	u8
+0000758c	data	g_bat_indicator_div	medium	kb_app_event_handler battery sample: ++ and calls bat_update_charge_indicator every 13 samples	u8
+0000758f	data	g_link_usb_poll_div	medium	kb_app_event_handler: ++ until 0x10, then polls link_usb_get_bus_state	u8
+00007590	data	g_usb_suspended	medium	=link_usb_get_bus_state(); ==1 triggers usb_request_remote_wakeup; usb_sof_isr clears after 1000 SOFs; SET_CONFIGURATION clears	u8
+00007598	data	g_proto_keymap_value	medium	vendor keymap cmd: written to / read from g_kb_keymap_record[g_kb_keymap_index] from payload byte 0x7B06	u8
+0000759a	data	g_kb_press_count	medium	kb_debounce_scan_row ++ for each key reaching press threshold; zeroed each scan; nonzero resets idle counter	u8
+0000759b	data	g_kb_press_count_prev	medium	kb_process_keys: copy of g_kb_press_count; (prev < cur) triggers key-change processing	u8
+0000759c	data	g_kb_release_count	medium	kb_debounce_scan_row ++ for each key reaching release threshold; zeroed each scan	u8
+0000759d	data	g_kb_release_count_prev	medium	kb_process_keys: copy of g_kb_release_count compared to detect new releases	u8
+0000759e	data	g_kb_report_dirty	medium	kb_process_keys sets bit0 when keyboard report differs (then hid_usb_send_ep1_report), bit1/bit4 for other reports	u8
+0000759f	data	g_kb_release_pending	medium	kb_process_keys: bit0/bit1 set while keyboard/consumer keys held; when all clear sends release report and clears bit	u8
+000075a2	data	g_kb_report_bit_idx	high	kb_build_key_report walks g_kb_matrix_bitmap bit by bit incrementing it; kb_report_add_key maps it via g_kb_bitmap_idx_to_hid	u8
+000075a3	data	g_kb_fn_synth_keys	medium	kb_process_keys Fn layer: bits set when it synthesizes keys 0x46/0x47/0x48/0x4A/0x4D via kb_set_key_bit	u8
+000075b0	data	g_link_key_flags	medium	channel keys: bits0-3 short-press BT1/BT2/BT3/2.4G, bits4-7 long-press latched (hold >0x7D0); switches link mode/channel	u8
+000075b1	data	g_link_prev_channel	medium	kb_process_keys saves g_link_active_channel before switching; disp_status_restore_profile_bits tests 1/2	u8
+000075b4	data	g_kb_scan_pos	high	kb_debounce_scan_row: index into g_kb_debounce_counters/g_kb_matrix_pos_to_keycode, ++ per column; zeroed per scan	u8
+000075c3	data	g_rgb_fx_idx	medium	sys_tick_timer_isr effect loop index (LED column 0..8) and step counter wrapping at 100	u8
+000075c4	data	g_rgb_fx_led	medium	sys_tick_timer_isr current LED/slot index used with rgb_hue_wheel_to_rgb and g_rgb_frame[idx*3]	u8
+000075c5	data	g_rgb_fx_div	medium	sys_tick_timer_isr ++, effect step only when >=0x15 then reset	u8
+000075c7	data	g_rgb_flash_tick	medium	sys_tick_timer_isr ++ while flashing, every 0xFB ticks decrements g_rgb_flash_count and toggles all LEDs	u8
+000075c9	data	g_link_mode_raw_prev	high	mode switch debounce: compared with g_link_mode_raw, g_link_mode_debounce counts while equal else copied	u8
+000075ce	data	g_hid_jl_rx_frames_left	medium	hid_vendor_jl_frame_rx: remaining 64-byte frames of a multi-frame 'JL' packet, decremented per frame	u8
+000075cf	data	g_hid_jl_rx_frame_total	medium	hid_vendor_jl_frame_rx: total frames computed from packet length, used to place frames in 0x89F8	u8
+000075d0	data	g_hid_jl_rx_type	medium	hid_vendor_jl_frame_rx: packet type byte saved at start, checked (2..10) after reassembly	u8
+000075d1	data	g_hid_kbd_idle_rate	high	hid_kbd_itf_handler SET_IDLE (10) stores wValue hi; GET_IDLE (2) returns it	u8
+000075d3	data	g_hid_composite_idle_rate	high	hid_composite_itf_handler SET_IDLE stores wValue hi; GET_IDLE returns it	u8
+000075d5	data	g_link_saved_connecting_channel	medium	saved copy of g_link_connecting_channel; restored to it by link_ble_event_cb on disconnect	u8
+000075d6	data	g_cfg_vm_locked	high	cfg_vm_lock sets 1 / cfg_vm_unlock sets 0 under irq disable around the VM mutex	u8
+000075d8	data	g_rcsp_auth_state	medium	rcsp_auth_packet_handler sets bit0 on 'pass' challenge, bit1 on matching response; rcsp_auth_reset clears	u8
+000075d9	data	ble_bt_seek_type	medium	ble_f_read passes it to update_chb_send_cmd; update_chb_f_open sets 1 (BT_SEEK_SET); SDK ble_ll_ch_update.c bt_seek_type	u8
+000075da	data	g_update_result	medium	update_file_ops_notify stores status; update_task copies it into result record; single_bank_update_loop clears	u8
+000075db	data	fw_flash_bin_num	medium	ufw_head_check: count of file entries (<6) filled into 0xAF84 table; SDK download_loop.c global used by ufw_head_check	u8
+000075dc	data	g_update_flash_align_mode	medium	ufw_head_check stores lc_sector_align_mode; flash_align_up_erase_unit: 1=256 B, 0x10=4 KB, 0=reset	u8
+000075de	data	g_hid_consumer_usage_lo_prev	high	kb_process_keys compares/copies from 0x7639 to detect consumer report change	u8
+000075df	data	g_hid_consumer_usage_hi_prev	high	kb_process_keys compares/copies from 0x763A to detect consumer report change	u8
+000075e6	data	old_adc_res	high	adc_scan step 0 saves g_adc_res, restored after VBG/VBAT scan; SDK adc_api.c adc_scan static	u16
+000075e8	data	tmp_vbg_adc_value	high	adc_scan step 1 = adc_sample(LDOREF) result, copied to g_adc_vbg_value; SDK adc_api.c adc_scan static	u16
+000075ea	data	ldo5v_in_normal_cnt	high	chg_ldo5v_detect_cb: counts to 50 while LVCMP (ldoin>vbat) then online=1; SDK charge.c ldo5v_detect static	u16
+000075ec	data	ldo5v_off_cnt	high	chg_ldo5v_detect_cb: counts to ldo5v_off_filter+20 while LDO5V low then online=0; SDK charge.c ldo5v_detect static	u16
+000075ee	data	ldo5v_in_err_cnt	high	chg_ldo5v_detect_cb: counts to 50 in the in-between voltage case; SDK charge.c ldo5v_detect static	u16
+000075f0	data	charge_no_full_cnt	high	chg_full_check_cb: >50 consecutive not-full samples starts chg_full_detect_cb; SDK charge.c charge_full_detect_pre static	u16
+000075f2	data	charge_full_cnt	high	chg_full_detect_cb: counts to 5 full samples; SDK charge.c charge_full_detect static	u16
+000075f4	data	g_usb_sof_frame	medium	usb_sof_isr stores musb_read_sofframe()	u16
+000075f6	data	gatt_server_conn_handle	high	ble_conn_slot_find_free/set_handle, ble_comm_dev_get_index scan it; cleared on disconnect; SDK le_gatt_common.c	u16
+000075f8	data	rcsp_conn_handle	high	ble_att_write_callback stores conn_handle; rcsp_update_event_handler latency-hold on it; SDK rcsp_user_update.c	u16
+00007612	data	g_kb_scan_loop_idx	medium	u16 loop counter spilled to RAM: 100-iteration row settle loops in kb_app_event_handler, 0x70 in kb_process_keys	u16
+00007618	data	g_link_bt1_key_hold	medium	kb_process_keys: hold counter of BT1 channel key; >=0x7D1 sets long-press bit4 of g_link_key_flags	u16
+0000761a	data	g_link_bt2_key_hold	medium	kb_process_keys: hold counter of BT2 channel key; >=0x7D1 sets long-press bit5 of g_link_key_flags	u16
+0000761c	data	g_link_24g_key_hold	medium	kb_process_keys: hold counter of 2.4G channel key; >=0x7D1 sets bit7 of g_link_key_flags	u16
+00007628	data	g_rgb_fx_hue	medium	sys_tick_timer_isr effect hue/step scratch (copy of g_rgb_hue_pos, +3 wrap at 0x1FF), ripple tick counter >5	u16
+0000762e	data	g_usb_ep_rx_halt	high	usb_isr: bitmap of halted OUT endpoints, set on SET_FEATURE(HALT), cleared on CLEAR_FEATURE	u16
+00007630	data	g_usb_ep_tx_halt	high	usb_isr: bitmap of halted IN endpoints; GET_STATUS returns 1 when bit set	u16
+00007636	data	g_bt_read_len	high	update_cha_rx_data stores received length; update_cha_f_read (bt_f_read) fails if 0; SDK lmp_ch_update.c	u16
+00007639	data	g_hid_consumer_usage_lo	high	hid_build_consumer_report writes usage low byte ('$','%',...) after report id 3 at 0x7638	u8
+0000763a	data	g_hid_consumer_usage_hi	high	hid_build_consumer_report writes usage high byte (2 for AC keys) after 0x7639	u8
+00007640	data	g_hid_vendor_rftest_ctx	medium	hid_vendor_rx_data FE DC BA 98 24 command: holds BLE test context (from 0x77B4) before btctl_le_test_cmd	ptr
+00007644	data	custom_hid_info	high	=&_custom_hid_info (g_hid_vendor_ready) in init; hid_vendor_tx_data/is_ready test !=0; SDK custom_hid.c	ptr
+00007648	data	custom_hid_ep_in_dma	high	lbuf_alloc 0x40 in app_keyboard_init; usb_ep_config(0x84 IN) in hid_vendor_endpoint_init; SDK custom_hid.c	ptr
+0000764c	data	custom_hid_ep_out_dma	high	second lbuf_alloc 0x40; OUT endpoint buffer in hid_vendor_endpoint_init; SDK custom_hid.c	ptr
+00007650	data	g_usb_host_desc8_first	medium	usb_setup_hook GET_DESCRIPTOR(device): 1 if wLength==8, 0 if 0x40; selects report path in kb_process_keys	u8
+00007658	data	g_usb_set_feature	medium	usb_setup_hook: 1 on bRequest 3 (SET_FEATURE), 0 on 1/6/9; kb_process_keys sends reports only when 0	u8
+0000765c	data	g_usb_ep_dma_pool	medium	lbuf_init(&ram_data_end,0x20C) head used for all endpoint DMA buffer allocations	ptr
+00007660	data	g_usb_sof_count	medium	usb_sof_isr increments every SOF	u32
+00007664	data	g_usb_resume_sof_count	medium	usb_sof_isr counts SOFs while g_usb_suspended==1; at 1000 clears suspended and idle counter	u32
+0000766c	data	gatt_control_block	high	app_keyboard_init sets config ptr; FUN_01e231da resets if NULL then reads mtu/cbuffer sizes; SDK le_gatt_common.c	ptr
+00007670	data	gatt_ram_buffer	high	malloc(mtu+cbuffer+0xbc) for multi_att_send_init; pwr_sleep_timeout_cb frees it; SDK le_gatt_common.c	ptr
+00007674	data	g_rcsp_ctx_buf	high	rcsp_init zalloc(0x69B) context buffer split into lbuf pools and cbuf	ptr
+0000767c	data	rcsp_update_param_file_offset	medium	rcsp_update_fw_read adds bytes read; SDK rcsp_ch_loader_download.c rcsp_update_param.file_offset	u32
+00007680	data	rcsp_update_param_state	medium	rcsp_update_fw_read sets 1 (REV_DATA), stop sets 2, data_rx clears 0; SDK rcsp_update_param.state	u32
+00007684	data	rcsp_update_param_read_len	medium	rcsp_update_fw_data_rx stores received length; read waits until equals request	u32
+00007688	data	rcsp_update_param_read_buf	medium	rcsp_update_fw_read stores destination buffer; data_rx memcpy into it	ptr
+0000768c	data	rcsp_update_param_data_send_hdl	medium	=rcsp_update_request_block in update event 6; called by stop	ptr
+00007690	data	rcsp_update_param_sleep_hdl	medium	called in rcsp_update_fw_read/stop wait loops	ptr
+00007694	data	rcsp_update_param_resume_hdl	medium	called by rcsp_update_fw_data_rx after data arrives	ptr
+00007698	data	rcsp_update_param_send_update_status_hdl	medium	=rcsp_update_report_status in update event 6; called by stop	ptr
+0000769c	data	g_rcsp_connected	medium	returned by FUN_01e17702 (get_rcsp_connect_status); gates rcsp_cmd_dispatch and state callbacks; cleared by rcsp_set_transport	u8
+000076a0	data	g_rcsp_fw_status_req	medium	rcsp_cmd_dispatch 0xE6 sets 1; rcsp_update_report_status responds only when set	u8
+000076a4	data	fw_update_block_handle	high	=rcsp_update_fw_data_rx; rcsp_on_cmd_response calls it for opcode 0xE5; SDK rcsp_user_update.c	ptr
+000076a8	data	g_update_ble_test_active	medium	update_5a09_state_cb sets 1 before BLE_TEST_UPDATA; ble_hci_event_handler returns early when set	u8
+000076b0	data	g_link_24g_active	high	link_switch_channel sets 1 with btctl_ll_set_proto_mode(1) for channel 1 (2.4G), else 0; tested throughout btctl LL code	u8
+000076b8	data	g_link_ble_secured	medium	set 1 on 'BLE' 0xF1 (pair/encryption) event, cleared on switch/disconnect; kb_process_keys sends only when bit0 set	u8
+000076e4	data	g_usb_remote_wakeup_sent	medium	kb_process_keys sets 1 when calling usb_request_remote_wakeup; blocks report build until cleared	u8
+000076ec	data	g_bat_charging_latch	medium	bat_update_charge_indicator mirrors g_bat_charge_dir into bit0	u8
+000076f0	data	g_kb_ghost_detected	medium	kb_app_event_handler sets 1 when >1 column hits in a row sample; kb_process_keys then restores counters and returns	u8
+000076f4	data	g_kb_matrix_changed	medium	kb_process_keys sets 1 when matrix bitmap 0x790E.. differs from copy 0x7922..	u8
+00007704	data	g_kb_key_released	medium	kb_debounce_scan_row sets 1 on a key release; BLE mode then adjusts 0x88 counters	u8
+00007708	data	g_kb_row_columns	high	kb_debounce_scan_row consumes (^0xFFFFF) 20 column bits; set from double-read column sample	u32
+00007710	data	g_kb_column_sample_first	medium	first of two kb_matrix_read_columns samples compared for stability in row scan	u32
+0000771c	data	g_link_reconnect_mode	medium	link_switch_channel sets 1 for reconnect channels 6-8, 0 otherwise; link_ble_build_adv_data chooses adv type	u8
+00007724	data	g_rgb_wave_reverse	medium	toggled 0/1 at end of each column sweep in sys_tick_timer_isr; selects forward/backward fade loop	u8
+00007730	data	g_hid_kbd_report_desc_len	high	=0x41 in app_keyboard_init; hid_kbd_report_desc_len returns it (reset if 0); SDK hid_report_map_size	u32
+00007738	data	g_hid_kbd_ep_in_dma	high	lbuf_alloc 8 in app_keyboard_init; usb_ep_config(0x81) in hid_kbd_endpoint_init	ptr
+0000773c	data	g_hid_kbd_device_hdl	high	hid_kbd_itf_handler stores usb_device; hid_usb_send_ep1_report writes only when non-NULL (SDK hid_device_hdl)	ptr
+00007740	data	g_hid_composite_report_desc_len	high	=0x9E in app_keyboard_init; hid_composite_report_desc_len returns it	u32
+00007748	data	g_hid_composite_ep_in_dma	high	hid_composite_alloc_ep_buf allocates; usb_ep_config(0x83) in hid_composite_endpoint_init	ptr
+0000774c	data	g_hid_composite_device_hdl	high	hid_composite_itf_handler stores usb_device; hid_usb_send_ep3_report writes only when non-NULL	ptr
+00007750	data	first_pair_flag	medium	link_ble_event_cb: 0 on connect, 1 on pairing complete (case 4), reported with event 0xF1; SDK ble_hogp.c	u8
+00007754	data	g_link_adv_slow	medium	link_ble_build_adv_data: adv interval 0x3C when set else 0x20; set on CON event 3 link reset	u8
+00007758	data	le_hogp_output_callback	high	ble_att_write_callback calls it with output report after storing LED bits; SDK ble_hogp.c	ptr
+00007768	data	report_map_size	medium	GlobalOpt-shrunk bool: ble_att_read_callback returns 0xB7 for report map (0 if unset); SDK ble_hogp.c	bool
+0000776c	data	report_map	high	=0x1E266B2 in app_keyboard_init; ble_att_read_callback reads report map bytes from it; SDK ble_hogp.c	ptr
+00007774	data	usr_jiffies	high	timer1_isr adds 2 or 0 per tick; hid_report_pacing_delay (delay_2ms) busy-waits on it; SDK timer.c	u32
+00007778	data	timer_hdl_5	medium	timer.c hdl.5: usr_timer_hw_start sets 1, timer1_isr/delay_2ms test it (IR globals of timer1_isr/delay_2ms)	u8
+0000777c	data	timer1_isr_cnt1	high	timer1_isr increments it each interrupt; SDK timer.c static timer1_isr.cnt1	u32
+00007780	data	g_pwr_lp_ops_hdl	medium	sys_app_main stores sys_lp_ops_register(&0x1E26134) result	u32
+00007784	data	timer_hdl_4	medium	timer.c hdl.4 run flag: usr_timer_hw_start sets 1, usr_timer_hw_set_period acts only when set	u8
+00007788	data	timer_hdl_0	medium	timer.c hdl.0: saved count written to JL_TIMER1_CNT in usr_timer_hw_set_period; start zeroes it	u32
+00007790	data	sub_wakeup_callback	high	sys_app_main =chg_ldo5v_detect_start; pwr_wakeup_get_pending calls it on LDO5V wakeup; SDK power_wakeup charge_set_callback	ptr
+00007794	data	charge_wakeup_callback	high	sys_app_main =chg_full_check_start; pwr_wakeup_get_pending calls it on charge-full wakeup; SDK charge_set_callback	ptr
+000077a0	data	g_lrc_enabled	medium	sys_app_main sets 1 at LRC init; sys_lrc_cnt_restart and FUN_01e025f8 act only when set	u8
+000077a8	data	g_lrc_last_hz	high	sys_lrc_freq_measure_cb stores latest LRC frequency 0x393870000/count before averaging	u32
+000077ac	data	g_lrc_avg_enabled	medium	GlobalOpt-shrunk flag: sys_lrc_freq_measure_cb uses window 20 when set else 0; set 1 in sys_app_main	u8
+000077b0	data	g_btctl_dut_rx_count	medium	ble_rx_irq_handler_01e245f2 ++ per RX; btctl_le_test_cmd clears; first packet triggers winsize setup	u32
+000077b4	data	g_btctl_dut_ctx	medium	malloc(0x154C) BLE test/baseband context in hid_vendor_rx_data RF-test cmd; used by btctl_le_test_cmd, le_test_frame_init	ptr
+000077b8	data	g_btctl_mempool0	high	lib_mempool_init(0x5DD); btctl_mem_alloc(0) allocates from it; btctl_bb_deinit frees	ptr
+000077bc	data	g_btctl_mempool1	high	lib_mempool_init(0xBAF); btctl_mem_alloc(1) allocates from it; btctl_bb_deinit frees	ptr
+000077c0	data	g_rcsp_auth_send_cb	medium	rcsp_set_transport installs transport send fn; rcsp_auth_packet_handler calls it to send auth replies	ptr
+000077c4	data	g_rcsp_auth_passed	medium	rcsp_auth_packet_handler sets 1/0 on auth result; rcsp_auth_is_passed returns it; rcsp_auth_reset clears	u32
+000077c8	data	g_rcsp_rx_ctx	medium	task_rcsp/rcsp_buffers_reset: context with rx cbuffer at +8 and flag at +0x2C	ptr
+000077cc	data	g_rcsp_ctx	medium	rcsp control block (200 B: lbuf heads, sem, mutex) used by task_rcsp, rcsp_send_cmd/response, rcsp_packet_enqueue	ptr
+000077d0	data	g_rcsp_pool1_buf	medium	rcsp_init: start of 0x69B buffer, lbuf_init(...,0x200) stored to ctx[3]	ptr
+000077d4	data	g_rcsp_pool1_en	medium	GlobalOpt-shrunk flag: rcsp_init uses pool size 0x200 when set	u8
+000077d8	data	g_rcsp_pool0_buf	medium	rcsp_init: buffer+0x200, lbuf_init(...,0x100) stored to ctx[0]	ptr
+000077dc	data	g_rcsp_pool0_en	medium	GlobalOpt-shrunk flag: rcsp_init uses pool size 0x100 when set	u8
+000077e0	data	bt_file_offset	high	update_cha_f_open zeroes, update_cha_f_read adds len (SDK lmp_ch_update.c bt_f_read/bt_f_open)	u32
+000077e4	data	bt_read_buf	high	update_cha_f_read sets dest buffer; update_cha_rx_data memcpy into it (SDK lmp_ch_update.c)	ptr
+000077e8	data	lmp_ch_update_sleep_hdl	high	update_cha_init stores 2nd arg; called in update_cha_f_read/open/seek wait loops (SDK lmp_ch_update.c)	ptr
+000077ec	data	lmp_ch_update_resume_hdl	medium	update_cha_init stores 1st arg (SDK lmp_ch_update_init resume hdl)	ptr
+000077f0	data	ble_bt_file_offset	high	update_chb_f_open zeroes, ble_f_read adds len and sends it with cmd 4 (SDK ble_ll_ch_update.c bt_file_offset)	u32
+000077f4	data	g_ble_update_rx_busy	medium	ble_f_read sets 1 and waits; update_chb_rx_data clears when all bytes received (SDK ble_update_ctrl field)	u8
+000077f8	data	g_ble_update_need_len	medium	ble_f_read stores requested length; update_chb_rx_data completes when rx len reaches it	u32
+000077fc	data	g_ble_update_rx_len	medium	ble_f_read zeroes; update_chb_rx_data accumulates received bytes	u32

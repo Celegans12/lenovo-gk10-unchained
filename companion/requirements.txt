@@ -1,0 +1,4 @@
+# Native Tk/ttk ships with this workspace's Python runtime.
+hidapi==0.15.0
+# Bluetooth uses the existing SHA-pinned research readers and their already
+# installed winrt-runtime / Windows.Devices.Bluetooth dependency packages.

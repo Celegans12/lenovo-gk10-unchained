@@ -1,0 +1,109 @@
+address	kind	name	confidence	evidence	type
+00007800	data	ble_update_ctrl_3	high	SDK IR: ble_f_stop's only global is ble_update_ctrl.3 and it zeroes 0x7800; ble_f_read stores the caller's read buffer here, update_chb_rx_data memcpys into it	ptr
+00007804	data	ble_ch_update_sleep_hdl	medium	SDK IR global of ble_f_read; only callback ble_f_read calls (*0x7804)(0) while waiting for rx data	ptr
+00007808	data	g_update_chb_status	medium	update_chb_rx_data ORs bit1 when the requested read length is complete	u8
+0000780c	data	g_update_chb_rx_done_cb	medium	update_chb_rx_data calls (*0x780C)(0) when a ble_f_read transfer completes	ptr
+00007818	data	g_update_flash_head_addr	medium	single_bank_update_loop stores the flash address of the first CRC-valid file head (from table 0x1E25D7C); norflash_read(0x20 bytes) at it and +0x60	u32
+00007824	data	g_link_24g_prev_addr	medium	link_switch_channel ch1 (2.4G pairing): syscfg_read(0xD) into it then smp_bonddb_delete_matching before a new random addr	u8[6]
+0000782a	data	g_link_24g_local_addr	high	ch1: get_random_number(6) -> link_ble_set_local_addr -> syscfg_write(0xD); ch5 reloads it from syscfg 0xD	u8[6]
+00007830	data	g_link_bt1_prev_addr	medium	ch2 (BT slot 1 new pairing): syscfg_read(0xE) then smp_bonddb_delete_matching	u8[6]
+00007836	data	g_link_bt_local_addr	high	ch2-4: random 6-byte addr -> link_ble_set_local_addr, copied to slot name block; ch6-8 reload it from syscfg 0xE/0xF/0x10	u8[6]
+0000783c	data	g_link_bt2_prev_addr	medium	ch3 (BT slot 2 new pairing): syscfg_read(0xF) then smp_bonddb_delete_matching	u8[6]
+00007842	data	g_link_bt3_prev_addr	medium	ch4 (BT slot 3 new pairing): syscfg_read(0x10) then smp_bonddb_delete_matching	u8[6]
+0000784e	data	g_link_peer_addr	high	link_ble_event_cb connect: copies 7-byte peer addr (type+addr) from event+7; compared/copied to bond record 0x7898, passed to link_save_peer_bond	u8[7]
+0000785d	data	g_hid_kbd_report_sent	medium	kb_process_keys USB path: 8 bytes 0x785D..0x7864 (decompile g_macro_active_keys[-8..-1]) hold the last EP1 boot report; compared with 0x7855[8] (DAT_0000785d[-8..-1], copied from 0x81C0) and updated after hid_usb_send_ep1_report	u8[8]
+0000787c	data	succ_report	high	SDK update.c succ_report_t: update_loader_state_cb state 2 copies 12 bytes here; update_mode_api_v2 sets pv->ota_addr = loader_saddr (+0)	u32
+00007880	data	succ_report_priv_param	high	succ_report.priv_param: first arg of (*0x7884)(priv, pv, 0x70) in update_mode_api_v2	u32
+00007884	data	succ_report_update_param_write_hdl	high	succ_report.update_param_write_hdl: called with (0x7880, pv, 0x70) in update_mode_api_v2; cleared by update_loader_state_cb state 1	ptr
+00007894	data	g_link_bond_record	high	link_bond_record_vm_sync: 14-byte record syscfg item 1; head magic 0xB35C at +0, tail 0x5CB3 at +0xC (0x78A0)	u16
+00007896	data	g_link_bond_flags	medium	bond record +2: bits0-1 bonded state (1 = bonded, cleared on new pair), bits2-7 retry count decremented on event 0x31, set 0x109 by link_bond_record_set	u16
+00007898	data	g_link_bond_peer_addr	high	bond record +4: 7-byte peer addr copied by link_bond_record_set and link_ble_event_cb, memcmp with 0x784E	u8[7]
+000078a0	data	g_link_bond_tail_magic	high	bond record +0xC: set 0x5CB3 and checked by link_bond_record_vm_sync	u16
+000078c4	data	g_rcsp_auth_expected	medium	rcsp_auth_packet_handler: rcsp_auth_encrypt(challenge) result stored here, then memcmp against peer reply; 16 bytes cleared by rcsp_auth_reset	u8[16]
+000078d4	data	g_usb_ep0_rx_handler	medium	usb_isr EP0 interrupt: if non-null calls (*0x78D4)(ctrl) instead of the built-in control state machine; slot 0 of the 5-entry rx handler array cleared by app_keyboard_init	ptr
+000078fc	data	g_kb_24g_packet	high	20-byte 2.4G key packet: header byte |5 (keys) / |9 (consumer), bitmap from 0x78FD, checksum 0x790F; hid_ble_notify_report(3, 0x78FC, 0x14) when g_link_mode&3 == 1	u8[20]
+0000790c	data	g_kb_consumer_bits_a	high	hid_build_consumer_report: bits 0..7 -> usages 0x18A,E2,EA,E9,B6,B7,CD,B5 (calc, mute, vol, media); kb_process_keys bit1 = knob	u8
+0000790d	data	g_kb_consumer_bits_b	high	hid_build_consumer_report: bits -> usages 0x183,0x192,0x194,0x6F,0x70,0x2A0,0xCF (media select, calculator, file browser, brightness)	u8
+0000790f	data	g_kb_24g_packet_checksum	high	kb_process_keys 2.4G path: byte sum of packet bytes 0x78FC..0x790E stored here (packet byte 19)	u8
+00007924	data	g_kb_24g_packet_prev	high	kb_process_keys: compares 20 bytes 0x78FC vs 0x7924 to detect change, then copies the packet into it	u8[20]
+00007938	data	g_norflash_dev	medium	sys_norflash_dev_init returns &0x7938 as the norflash device object; +0x10 (0x7948) set to flash info 0x7B3C	u8[16]
+00007948	data	g_norflash_dev_priv	medium	sys_norflash_dev_init: device private ptr = &0x7B3C (flash UID/info block)	ptr
+00007999	data	g_chg_event_flag	high	SDK charge_var.charge_event_flag (CHARGE_VAR after data 0x7994, online 0x7998): chg_ldo5v_detect_cb posts events only when set; sys_app_main sets 1	u8
+0000799a	data	g_chg_init_ok	high	SDK charge_var.init_ok: chg_get_full_voltage_mv resets if 0 (ASSERT); cleared then set 1 by charge init	u8
+0000799b	data	g_chg_detect_stop	high	SDK charge_var.detect_stop: chg_ldo5v_detect_cb returns immediately when nonzero	u8
+0000799c	data	g_chg_timer_period	high	SDK charge_var.timer_period: chg_full_detect_cb switches timer 10ms<->10s and sets 0/1	u8
+000079a4	data	g_chg_full_timer	high	SDK charge_var.charge_timer: sys_timer_add(chg_full_detect_cb,10) id; modified/deleted by chg_full_detect_cb	u32
+000079a8	data	g_chg_full_pre_timer	high	SDK charge_var.charge_timer_pre: usr_timer id of chg_full_check_cb set by chg_full_check_start, deleted by the cb	u32
+000079b0	data	_sdfile_handl	high	SDK IR global of sdfile_mount/__sdfile_get_part_addr; fs_sdfile_init copies boot_info.sfc here; +0 = sfc_base_addr used by fs_sdfile_*addr2*	u32
+000079b4	data	g_fs_sdfile_app_cpu_addr	high	_sdfile_handl sfc.app_addr: flash2cpu = addr - 0x79B0 + 0x79B4	u32
+000079b8	data	g_fs_sdfile_app_head	high	fs_sdfile_init: __sdfile_get_part_addr("app_area_head"); scanned for the "vm" entry	ptr
+000079bc	data	g_fs_sdfile_ext_reserved_head	high	fs_sdfile_init: __sdfile_get_part_addr("EXT_RESERVED"); used by fs_sdfile_open_ext_reserved_path	ptr
+000079c0	data	g_fs_sdfile_res_head	high	fs_sdfile_init: __sdfile_get_part_addr("res"); mount part offset	ptr
+00007a2b	data	g_rgb_profile_saved	medium	g_cfg_settings byte 1: cfg_load_factory_defaults sets 1 together with g_rgb_profile = 1	u8
+00007a2d	data	g_rgb_saved_mode_p2	high	profile-2 saved effect mode: 2nd pointer of g_rgb_profile_mode_ptr_tbl (0x1E25B78 = {0x7A2C,0x7A2D,0x7A2E}); default 0	u8
+00007a2e	data	g_rgb_saved_mode_p3	high	profile-3 saved effect mode: 3rd pointer of g_rgb_profile_mode_ptr_tbl; default 0	u8
+00007a36	data	g_kb_win_lock_saved	medium	settings byte 12, zeroed by factory defaults next to g_kb_win_lock (pattern: live var then saved copy, like 0x7A37/0x7A38/0x7A39)	u8
+00007a37	data	g_kb_os_mode_saved	high	settings byte 13: app_keyboard_init restores g_kb_os_mode = 0x7A37; factory default 0	u8
+00007a3d	data	g_link_mode_saved	medium	settings byte 19: proto_cmd_08_factory_reset stores current g_link_mode here after reloading defaults	u8
+00007a76	data	g_link_ble_adv_interval	high	adv param block 0x7A6C+0xA: 0x3C (0x20 when 0x7754 == 0); ble_adv_set_enable passes it to BLE_CMD_ADV_PARAM_EXT	u16
+00007a78	data	g_link_ble_adv_type_en	medium	adv param block +0xC: set 0x0701 (u16) -> byte low nibble = adv enabled (ble_adv_reenable_if_configured), high nibble = adv type; next byte 7 = channel map	u8
+00007a7a	data	g_link_ble_adv_direct_addr	medium	adv param block +0xE: 7 bytes zeroed by link_ble_build_adv_data, pointer passed to BLE_CMD_ADV_PARAM_EXT	u8[7]
+00007a8c	data	g_hid_vendor_jl_cbuf	high	cbuffer_t: FUN_01e17dd8 cbuf_init(0x7A8C, 0x8C38, 0x480); hid_vendor_jl_frame_enqueue cbuf_write(base+0x52C)	u8[32]
+00007aa4	data	g_hid_vendor_jl_cbuf_data_len	medium	cbuffer_t.data_len (+0x18) of 0x7A8C: free space = total_len - data_len in hid_vendor_jl_frame_enqueue	u32
+00007aa8	data	g_hid_vendor_jl_cbuf_total_len	medium	cbuffer_t.total_len (+0x1C) of 0x7A8C, read by hid_vendor_jl_frame_enqueue	u32
+00007ad8	data	g_ble_gatt_cfg	medium	set to *0x434C at init; att_server_init(*cfg ...); ble_app_event_notify calls cfg->+8 app event callback	ptr
+00007adc	data	g_ble_adv_cfg	high	ptr to adv param block 0x7A6C (stored by link_ble_build_adv_data); ble_adv_set_enable reads adv data/len, rsp, interval, chmap from it	ptr
+00007ae0	data	g_ble_att_db_alt	medium	link_ble_link_reset sets &0x1E26967 before att_server_set_db_alt()	ptr
+00007ae4	data	g_ble_att_db_alt_len	medium	link_ble_link_reset sets 0x419 alongside 0x7AE0 before att_server_set_db_alt()	u32
+00007ae6	data	g_ble_state	high	ble_state_get returns it; ble_state_set_notify updates it and notifies event 0x40; ble_stack init sets 1	u8
+00007ae7	data	g_ble_adv_conn_flags	medium	low nibble = adv enable request (link_ble_adv_enable sets 1/0, ble_adv_set_enable refuses when 0); high nibble set on first connection (rcsp reset) and cleared on disconnect	u8
+00007ae8	data	g_ble_conn_param_tbl	medium	ble_hci_event_handler L2CAP param-update reject: BLE_CMD_REQ_CONN_PARAM_UPDATE with tbl + idx*8	ptr
+00007aec	data	g_ble_conn_param_idx	medium	low nibble = current conn-param table index (incremented on reject), high nibble = number of entries	u8
+00007aed	data	g_ble_pair_status	medium	ble_sm_event_handler: 1 after just-works confirm, 0xF on pairing event 0xDF; passed with SM events and disconnect event	u8
+00007aee	data	g_ble_conn_param_upd_handle	medium	conn handle with a pending connection-parameter update; cleared on disconnect or update response 0x77	u16
+00007af0	data	g_ble_att_conn_handle	high	set to conn_handle when the client enables notify (handle 0x85) in ble_att_write_callback; cleared on disconnect; ble_disconnect_if_connected/ble_att_notify_if_connected test it	u16
+00007af2	data	g_ble_notify_att_handle	medium	set 0x84 by ble_att_write_callback on CCC write to 0x85; ble_att_notify_if_connected requires nonzero	u16
+00007af4	data	g_ble_notify_mode	medium	passed as 3rd arg (length/type, 3/4 select 0x55A1/0x55A2 payloads) to link_ble_att_notify; zeroed on CCC write	u8
+00007af8	data	g_ble_state_cb	medium	ble_state_set_notify calls (*0x7AF8)(0) on every state change	ptr
+00007afc	data	g_ble_vendor_write_cb	medium	ble_att_write_callback: writes to ATT handle 0x82 forwarded to (*0x7AFC)(0,data)	ptr
+00007b00	data	g_ble_can_send_now_cb	medium	ble_hci_event_handler event 0xB7 (ATT_EVENT_CAN_SEND_NOW) calls (*0x7B00)()	ptr
+00007b3c	data	g_flash_uid	high	sys_norflash_read_id reads 16 bytes after SPI cmd 0x4B (read unique ID) into base+0x5DC=0x7B3C; otp_api_verify memcmp/CRC16 against it	u8[16]
+00007b4c	data	g_norflash_inited	high	sys_norflash_dev_init one-time flag (checked 0, set 1 after mutex create)	u8
+00007b4d	data	g_flash_cs_port_sel	high	sys_norflash_dev_init stores JL_IOMAP_CON1 bit5; spi_cs drives PD3 when 0 else the other CS pin	u8
+00007b50	data	g_flash_capacity	medium	sys_norflash_read_id: 1<<(id_byte-0x10) * 64K; overwritten by flash_norflash_ioctl 0x40045601 param[6]	u32
+00007b54	data	g_flash_size	medium	copy of capacity from sys_norflash_read_id; sys_flash_tail_cfg_get reads cfg at size-0x100; norflash_write/erase bound checks	u32
+00007b58	data	g_flash_jedec_id	high	sys_norflash_read_id: 3 bytes after SPI cmd 0x9F; sys_norflash_id_is_5e321x compares with 0x5E3213/4	u32
+00007b60	data	g_flash_unenc_addr	medium	g_flash_info+4: flash_norflash_ioctl 0x40045601 programs JL_SFCENC_UNENC_ADRL from it; sys_norflash_read_id uses it as offset into flash tail table	u32
+00007b6c	data	g_flash_map_flash_base	medium	sys_flash_addr_to_cpu_addr: cpu = addr - 0x7B6C + 0x7B70; set from ioctl param[4]	u32
+00007b70	data	g_flash_map_cpu_base	medium	sys_flash_addr_to_cpu_addr: cpu = addr - 0x7B6C + 0x7B70; set from ioctl param[5]	u32
+00007b74	data	g_rcsp_ble_state	medium	rcsp_ble_state_callback stores state (5 -> transport cb, 4 -> stop timer, 2 -> post msg 7); rcsp_cmd_dispatch sets 0x21 on first command	u32
+00007b78	data	g_rcsp_ble_ops	high	rcsp_init sets ops table 0x1E260D0; rcsp_set_transport_cbs calls +0x10/+0x14/+0x18, FUN_01e16032 calls +0xC (BLE send)	ptr
+00007b7c	data	g_rcsp_spp_connected	medium	FUN_01e1747c requires 0x7B80 ops && 0x7B7C == 1 before calling spp ops +4	u8
+00007b80	data	g_rcsp_spp_ops	medium	transport 1 ops: rcsp_set_transport(1) calls +8/+0xC/+0x10, FUN_01e16082 calls +4 (send); never set in this firmware	ptr
+00007b84	data	g_rcsp_hid_ops	high	rcsp_init sets &PTR_rcsp_hid_send_cmd_0x20; rcsp_set_transport(2) calls +4/+8, FUN_01e160a2 calls +0 (send)	ptr
+00007b90	data	g_rcsp_update_link	medium	rcsp_cmd_dispatch cmd 0xB stores payload byte 0 (then forced to 2); rcsp_update_event_handler branches on 0 (BLE) / 1 (SPP)	u8
+00007bac	data	g_rcsp_inited	high	rcsp_init one-time flag (checked 0, set 1 at end)	u8
+00007bb0	data	g_rcsp_timer	high	rcsp_timer_enable: sys_timer_add id stored/deleted; rcsp_ble_state_callback state 4 deletes it	u16
+00007bb4	data	g_hid_comp_rpt1	medium	kb_process_keys USB: 64-byte composite report, byte0 = 1 (report ID), bytes 3.. from 0x81C8; sent with hid_usb_send_ep3_report(0x40) when it differs from 0x7BF4	u8[64]
+00007bf4	data	g_hid_comp_rpt1_sent	medium	kb_process_keys: last sent copy of report-ID-1 buffer 0x7BB4, compared 64 bytes and refreshed after send	u8[64]
+00007c34	data	g_hid_comp_rpt4	medium	kb_process_keys USB: 64-byte composite report, byte0 = 4 (report ID), bytes 3..60 from 0x8205, last 3 zeroed; sent via hid_usb_send_ep3_report(0x40) on change	u8[64]
+00007c74	data	g_hid_comp_rpt4_sent	medium	kb_process_keys: last sent copy of report-ID-4 buffer 0x7C34, compared 64 bytes and refreshed after send	u8[64]
+00007cb4	data	g_rcsp_sem	high	rcsp_init os_sem_create(&0x7CB4); rcsp_task_wakeup posts it; task_rcsp pends	u8[80]
+00007e44	data	g_adc_occupy_ch	high	SDK adc_queue[ADC_MAX_CH].ch (11th slot after g_adc_queue's 10): adc_scan only scans when it is -1 (occupy mode off)	u32
+00007e4c	data	g_pwr_wakeup_port_cfg	medium	pwr_wakeup_port_config stores 5-byte entries [idx*5] for normal ports; pwr_wakeup_get_pending ORs byte 2 of each of 8 entries for pending P33 0x93 bits	u8[40]
+00007e74	data	g_pwr_wakeup_port_cfg_hi	medium	pwr_wakeup_port_config stores 5-byte entries here instead of 0x7E4C when port is 0x38/0x39	u8[40]
+00007e9c	data	g_pwr_wakeup_reason_chg	medium	pwr_wakeup_get_pending ORs it in on P33 0xA8 bit6 (charge-full wakeup, also starts chg_full_check); sys_app_main sets 2	u8
+00007e9f	data	g_pwr_wakeup_reason_ldo5v	medium	pwr_wakeup_get_pending ORs it in on P33 0xA8 bit3 (LDO5V/VPWR wakeup, starts ldo5v detect); sys_app_main sets 2	u8
+00007ea4	data	device_otg	high	SDK IR global of usb_otg_init (otg.c); usb_otg_init zeroes 0x19 words (100 B) here, mutex at +0 pended by usb_otg_detect_timer_cb	u8[100]
+00007ef4	data	g_usb_otg_state	medium	device_otg+0x50: low nibble current otg state (1 idle,2 host,3/5 slave,6 charge), high nibble last reported; usb_otg_detect_timer_cb switch	u8
+00007ef6	data	g_usb_otg_last_sof	medium	usb_otg_detect_timer_cb state 5: last musb_read_sofframe value, 0xFFFF when line idle	u16
+00007ef8	data	g_usb_otg_slave_cnt	medium	usb_otg_detect_timer_cb: count compared with cfg byte 1 -> enter slave (phy sie init, state 3); state 5 SOF-stable counter	u8
+00007ef9	data	g_usb_otg_host_cnt	medium	usb_otg_detect_timer_cb: DP/DM line-high count compared with cfg byte 3 -> host state 2	u8
+00007efa	data	g_usb_otg_timeout_cnt	medium	usb_otg_detect_timer_cb states 3/6: incremented each tick, timeout 2000/interval or 0x14	u8
+00007efb	data	g_usb_otg_offline_cnt	medium	usb_otg_detect_timer_cb states 0/1: offline counter reset to idle when > max(cfg1,cfg3)	u8
+00007efc	data	g_usb_otg_event_arg	medium	usb_otg_detect_timer_cb sprintf("s:%d"/"h:%d:0") target passed as sys_event arg	char[8]
+00007f04	data	g_usb_otg_active	medium	usb_otg_detect_timer_cb sets 1 in every active state	u8
+00007f05	data	g_usb_otg_suspend	medium	usb_otg_detect_timer_cb skips detection while nonzero	u8
+00007f08	data	g_kb_remap_dst_codes	medium	kb_process_keys: per key index (0x70 entries) the remapped HID code from g_kb_keymap_record when the key is pressed, else the index	u8[112]
+00007f78	data	g_kb_remap_src_codes	medium	kb_process_keys: per key index (0x70) the default HID code (table 0x1E25D90+0x6D4) of a pressed remapped key, else the index	u8[112]
+00007fe8	data	g_rgb_key_press_map	medium	kb_process_keys: bitmap bytes 0x78FD.. expanded to 0x70 per-key bytes (code from 0x1E264EC); new presses vs 0x8058 queued to g_rgb_keypress_queue for effects 6/8	u8[112]

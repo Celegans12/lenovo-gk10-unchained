@@ -1,0 +1,131 @@
+key,keycode,hid_usage,row,col,row_pin,col_pin,also_at,bitmap_index,keymap_slot,fn_function,led_zone,macro_page_offset_bank1
+Space,0x2C,Keyboard 0x2C,0,0,PB11,PA0,,41,40,,3,1:0x3e0
+A,0x04,Keyboard 0x04,0,1,PB11,PA1,,1,0,"[any] OS mode 2 (Mac: swaps Alt/GUI, Mac F-row), saved",2,0:0x0
+Tab,0x2B,Keyboard 0x2B,0,2,PB11,PA2,,40,39,,1,1:0x364
+S,0x16,Keyboard 0x16,0,3,PB11,PA3,,19,18,"[any] OS mode 0 (Windows), saved",2,0:0x8b8
+D,0x07,Keyboard 0x07,0,4,PB11,PA4,,4,3,,2,0:0x174
+W,0x1A,Keyboard 0x1A,0,5,PB11,PA5,,23,22,,2,0:0xaa8
+E,0x08,Keyboard 0x08,0,6,PB11,PA6,,5,4,,2,0:0x1f0
+Q,0x14,Keyboard 0x14,0,7,PB11,PA7,,17,16,,2,0:0x7c0
+B,0x05,Keyboard 0x05,0,8,PB11,PA8,r1c8 r2c8,2,1,,3,0:0x7c
+V,0x19,Keyboard 0x19,0,9,PB11,PA9,,22,21,,3,0:0xa2c
+R,0x15,Keyboard 0x15,0,10,PB11,PA12,,18,17,,3,0:0x83c
+T,0x17,Keyboard 0x17,0,11,PB11,PA13,,20,19,,3,0:0x934
+Application,0x65,Keyboard 0x65,0,12,PB11,PC0,,99,98,,5,3:0x7c
+LCtrl,0xE0,Keyboard 0xE0,0,13,PB11,PA14,,92,91,,1,3:0x554
+LShift,0xE1,Keyboard 0xE1,0,14,PB11,PC1,,93,92,,1,3:0x5d0
+F,0x09,Keyboard 0x09,0,15,PB11,PA15,,6,5,,3,0:0x26c
+C,0x06,Keyboard 0x06,0,16,PB11,PC2,,3,2,,2,0:0xf8
+Z,0x1D,Keyboard 0x1D,0,17,PB11,PC3,,26,25,,2,0:0xc1c
+X,0x1B,Keyboard 0x1B,0,18,PB11,PC4,,24,23,,2,0:0xb24
+CapsLock,0x39,Keyboard 0x39,0,19,PB11,PC5,,53,52,,1,1:0xa2c
+I,0x0C,Keyboard 0x0C,1,0,PB10,PA0,,9,8,[win] PrintScreen | [mac] PrintScreen,4,0:0x3e0
+F4,0x3D,Keyboard 0x3D,1,1,PB10,PA1,,57,56,"[win] [Mute 0x00e2] | [mac, no Fn] LGUI + Space",3,1:0xc1c
+`,0x35,Keyboard 0x35,1,2,PB10,PA2,,49,48,,1,1:0x83c
+-,0x2D,Keyboard 0x2D,1,3,PB10,PA3,,42,41,"[any] effect direction := 0 (ignored in effects 1,4,5,9)",5,1:0x45c
+=,0x2E,Keyboard 0x2E,1,4,PB10,PA4,,43,42,"[any] effect direction := 1 (ignored in effects 1,4,5,9)",5,1:0x4d8
+Backspace,0x2A,Keyboard 0x2A,1,5,PB10,PA5,,39,38,"[any] toggle all lighting off/on (g_rgb_lights_off 0x7589), saved (FLA 7)",6,1:0x2e8
+L,0x0F,Keyboard 0x0F,1,6,PB10,PA6,,12,11,[win] End | [mac] End,4,0:0x554
+J,0x0D,Keyboard 0x0D,1,7,PB10,PA7,,10,9,,4,0:0x45c
+5,0x22,Keyboard 0x22,1,9,PB10,PA9,r2c9,31,30,,3,0:0xe88
+6,0x23,Keyboard 0x23,1,10,PB10,PA12,r2c10,32,31,,3,0:0xf04
+F3,0x3C,Keyboard 0x3C,1,11,PB10,PA13,r2c11,56,55,"[win] [Volume Up 0x00e9] | [mac, no Fn] LGUI + LAlt + D",2,1:0xba0
+G,0x0A,Keyboard 0x0A,1,12,PB10,PC0,,7,6,,3,0:0x2e8
+K,0x0E,Keyboard 0x0E,1,13,PB10,PA14,,11,10,[win] Home | [mac] Home,4,0:0x4d8
+U,0x18,Keyboard 0x18,1,14,PB10,PC1,,21,20,,4,0:0x9b0
+F1,0x3A,Keyboard 0x3A,1,15,PB10,PA15,,54,53,"[win] [AL Consumer Control Config (media player) 0x0183] | [mac, no Fn] [Display Brightness Down 0x0070]",2,1:0xaa8
+3,0x20,Keyboard 0x20,1,16,PB10,PC2,r2c16,29,28,[any (2.4G mode)] 2.4G: reconnect dongle channel on release; hold >= 2001 passes: 2.4G pairing,2,0:0xd90
+1,0x1E,Keyboard 0x1E,1,17,PB10,PC3,r2c17,27,26,[any (BT mode)] Bluetooth: switch to BT channel 1 on release; hold >= 2001 passes: new pairing on BT1,1,0:0xc98
+2,0x1F,Keyboard 0x1F,1,18,PB10,PC4,,28,27,[any (BT mode)] Bluetooth: switch to BT channel 2 on release; hold >= 2001 passes: new pairing on BT2,2,0:0xd14
+Intl1 (Ro),0x87,Keyboard 0x87,2,0,PB9,PA0,r3c1,111,110,,9,3:0x174
+O,0x12,Keyboard 0x12,2,1,PB9,PA1,,15,14,[win] ScrollLock | [mac] ScrollLock,4,0:0x6c8
+F7,0x40,Keyboard 0x40,2,2,PB9,PA2,,60,59,"[win] [Play/Pause 0x00cd] | [mac, no Fn] [Previous Track 0x00b6]",4,1:0xd90
+F8,0x41,Keyboard 0x41,2,3,PB9,PA3,,61,60,"[win] [Next Track 0x00b5] | [mac, no Fn] [Play/Pause 0x00cd]",4,1:0xe0c
+F9,0x42,Keyboard 0x42,2,4,PB9,PA4,r3c4,62,61,"[win] [AL Email Reader 0x018a] | [mac, no Fn] [Next Track 0x00b5]",5,1:0xe88
+F11,0x44,Keyboard 0x44,2,5,PB9,PA5,,64,63,"[win] LGUI + L | [mac, no Fn] [Volume Down 0x00ea]",5,2:0x0
+F12,0x45,Keyboard 0x45,2,6,PB9,PA6,,65,64,"[win] [AL Local Machine Browser (This PC) 0x0194] | [mac, no Fn] [Volume Up 0x00e9]",6,2:0x7c
+F10,0x43,Keyboard 0x43,2,7,PB9,PA7,,63,62,"[win] [AC Home 0x0223] | [mac, no Fn] [Mute 0x00e2]",5,1:0xf04
+Up,0x52,Keyboard 0x52,2,12,PB9,PC0,,74,73,[any] brightness +1 (max 4); in palette-edit mode: cycle colour of selected slot,6,2:0x6c8
+P,0x13,Keyboard 0x13,2,13,PB9,PA14,r3c13 r4c13 r5c13,16,15,[win] Pause | [mac] Pause,5,0:0x744
+F6,0x3F,Keyboard 0x3F,2,14,PB9,PC1,,59,58,"[win] [Previous Track 0x00b6] | [mac, no Fn] LGUI + LShift + 4",4,1:0xd14
+F5,0x3E,Keyboard 0x3E,2,15,PB9,PA15,,58,57,"[win] [Stop 0x00b7] | [mac, no Fn] LGUI + Space (held: repeats after a 300-pass counter)",3,1:0xc98
+[AL Local Machine Browser (This PC) 0x0194],0xF9,Consumer 0x0194,2,18,PB9,PC4,,131,130,,6,
+LGUI,0xE3,Keyboard 0xE3,3,0,PB8,PA0,,95,94,[win] toggle Win-key lock (g_kb_win_lock 0x7587; filters LGUI/RGUI/App),1,3:0x6c8
+Y,0x1C,Keyboard 0x1C,3,2,PB8,PA2,,25,24,,3,0:0xba0
+4,0x21,Keyboard 0x21,3,3,PB8,PA3,,30,29,,2,0:0xe0c
+PrintScreen,0x46,Keyboard 0x46,3,5,PB8,PA5,,100,99,,6,2:0xf8
+ScrollLock,0x47,Keyboard 0x47,3,6,PB8,PA6,,102,101,,6,2:0x174
+Intl3 (Yen),0x89,Keyboard 0x89,3,7,PB8,PA7,,,,,,3:0x26c
+NumLock,0x53,Keyboard 0x53,3,8,PB8,PA8,,75,74,,7,2:0x744
+KP /,0x54,Keyboard 0x54,3,9,PB8,PA9,,76,75,,7,2:0x7c0
+KP *,0x55,Keyboard 0x55,3,10,PB8,PA12,,77,76,,8,2:0x83c
+KP -,0x56,Keyboard 0x56,3,11,PB8,PA13,,78,77,,8,2:0x8b8
+Left,0x50,Keyboard 0x50,3,12,PB8,PC0,,72,71,"[any] speed -1 (min 0, not effect 3); in palette-edit mode: previous slot",6,2:0x5d0
+F2,0x3B,Keyboard 0x3B,3,14,PB8,PC1,r4c14 r6c14 r7c14,55,54,"[win] [Volume Down 0x00ea] | [mac, no Fn] [Display Brightness Up 0x006f]",2,1:0xb24
+[AC Back 0x0224],0xF3,Consumer 0x0224,3,15,PB8,PA15,,114,113,,6,
+[Volume Up 0x00e9],0xEA,Consumer 0x00E9,3,16,PB8,PC2,,124,123,,6,
+[Previous Track 0x00b6],0xED,Consumer 0x00B6,3,17,PB8,PC3,,125,124,,6,
+[Play/Pause 0x00cd],0xEE,Consumer 0x00CD,3,18,PB8,PC4,,127,126,,6,
+[AC Home 0x0223],0xF1,Consumer 0x0223,4,0,PB7,PA0,,120,119,,6,
+NonUS \,0x64,Keyboard 0x64,4,1,PB7,PA1,,110,109,,1,3:0x0
+End,0x4D,Keyboard 0x4D,4,2,PB7,PA2,,69,68,,6,2:0x45c
+[,0x2F,Keyboard 0x2F,4,3,PB7,PA3,,44,43,,5,1:0x554
+],0x30,Keyboard 0x30,4,4,PB7,PA4,,45,44,,5,1:0x5d0
+Home,0x4A,Keyboard 0x4A,4,5,PB7,PA5,,66,65,"[any] select effect 14 (static custom palette); if already 14: toggle palette-edit mode (exit saves palette, FLA 9)",6,2:0x2e8
+Pause,0x48,Keyboard 0x48,4,6,PB7,PA6,,101,100,,7,2:0x1f0
+\,0x31,Keyboard 0x31,4,7,PB7,PA7,,46,45,[any] next colour index 0..7 (not in effect 1),6,1:0x64c
+KP 7,0x5F,Keyboard 0x5F,4,8,PB7,PA8,,87,86,,7,2:0xd14
+KP 8,0x60,Keyboard 0x60,4,9,PB7,PA9,,88,87,,7,2:0xd90
+KP 9,0x61,Keyboard 0x61,4,10,PB7,PA12,,89,88,,8,2:0xe0c
+KP +,0x57,Keyboard 0x57,4,11,PB7,PA13,,79,78,,8,2:0x934
+Down,0x51,Keyboard 0x51,4,12,PB7,PC0,,73,72,[any] brightness -1 (min 0); in palette-edit mode: cycle colour of selected slot (other direction),6,2:0x64c
+Enter,0x28,Keyboard 0x28,4,15,PB7,PA15,r5c14,37,36,"[any] next lighting effect 0..13 (wraps after 13), lights on, saved",6,1:0x1f0
+[Volume Down 0x00ea],0xE9,Consumer 0x00EA,4,16,PB7,PC2,,123,122,,6,
+RAlt,0xE6,Keyboard 0xE6,4,17,PB7,PC3,,98,97,,5,3:0x83c
+[AL Consumer Control Config (media player) 0x0183],0xE8,Consumer 0x0183,4,18,PB7,PC4,,129,128,,6,
+Intl5 (Muhenkan),0x8B,Keyboard 0x8B,5,0,PB6,PA0,r5c1,,,,,3:0x364
+7,0x24,Keyboard 0x24,5,2,PB6,PA2,,33,32,,3,1:0x0
+8,0x25,Keyboard 0x25,5,3,PB6,PA3,,34,33,,4,1:0x7c
+9,0x26,Keyboard 0x26,5,4,PB6,PA4,,35,34,,4,1:0xf8
+Delete,0x4C,Keyboard 0x4C,5,5,PB6,PA5,,68,67,,6,2:0x3e0
+PageUp,0x4B,Keyboard 0x4B,5,6,PB6,PA6,,67,66,,6,2:0x364
+0,0x27,Keyboard 0x27,5,7,PB6,PA7,,36,35,,4,1:0x174
+KP 4,0x5C,Keyboard 0x5C,5,8,PB6,PA8,,84,83,,7,2:0xba0
+KP 5,0x5D,Keyboard 0x5D,5,9,PB6,PA9,,85,84,,7,2:0xc1c
+KP 6,0x5E,Keyboard 0x5E,5,10,PB6,PA12,,86,85,,8,2:0xc98
+"KP ,",0x85,Keyboard 0x85,5,11,PB6,PA13,,,,,,3:0xf8
+M,0x10,Keyboard 0x10,5,12,PB6,PC0,,13,12,,4,0:0x5d0
+[AC Forward 0x0225],0xF4,Consumer 0x0225,5,15,PB6,PA15,,115,114,,6,
+[AC Refresh 0x0227],0xF6,Consumer 0x0227,5,16,PB6,PC2,,117,116,,6,
+[Next Track 0x00b5],0xEF,Consumer 0x00B5,5,17,PB6,PC3,r7c17,128,127,,6,
+RShift,0xE5,Keyboard 0xE5,5,18,PB6,PC4,,97,96,,6,3:0x7c0
+Intl4 (Henkan),0x8A,Keyboard 0x8A,6,0,PB5,PA0,r6c1,,,,,3:0x2e8
+;,0x33,Keyboard 0x33,6,2,PB5,PA2,r7c2,47,46,,5,1:0x744
+Insert,0x49,Keyboard 0x49,6,3,PB5,PA3,,103,102,,6,2:0x26c
+',0x34,Keyboard 0x34,6,4,PB5,PA4,,48,47,,5,1:0x7c0
+H,0x0B,Keyboard 0x0B,6,5,PB5,PA5,,8,7,,3,0:0x364
+NonUS #,0x32,Keyboard 0x32,6,6,PB5,PA6,,,,,,1:0x6c8
+PageDown,0x4E,Keyboard 0x4E,6,7,PB5,PA7,,70,69,,6,2:0x4d8
+KP 1,0x59,Keyboard 0x59,6,8,PB5,PA8,r7c8,81,80,,7,2:0xa2c
+KP 2,0x5A,Keyboard 0x5A,6,9,PB5,PA9,,82,81,,7,2:0xaa8
+KP 3,0x5B,Keyboard 0x5B,6,10,PB5,PA12,,83,82,,8,2:0xb24
+KP Enter,0x58,Keyboard 0x58,6,11,PB5,PA13,r7c11,80,79,,8,2:0x9b0
+LAlt,0xE2,Keyboard 0xE2,6,12,PB5,PC0,,94,93,,2,3:0x64c
+Esc,0x29,Keyboard 0x29,6,13,PB5,PA14,,38,37,[any] hold >= 2001 scan passes: posts CST event 6 = factory reset (proto_cmd_08_factory_reset),1,1:0x26c
+[AC Stop 0x0226],0xF5,Consumer 0x0226,6,15,PB5,PA15,,116,115,,6,
+RCtrl,0xE4,Keyboard 0xE4,6,16,PB5,PC2,,96,95,,6,3:0x744
+[Mute 0x00e2],0xEB,Consumer 0x00E2,6,17,PB5,PC3,r6c18,122,121,,6,
+Intl2 (Kana),0x88,Keyboard 0x88,7,0,PB4,PA0,,,,,,3:0x1f0
+RGUI,0xE7,Keyboard 0xE7,7,1,PB4,PA1,,109,108,,6,3:0x8b8
+N,0x11,Keyboard 0x11,7,3,PB4,PA3,,14,13,,3,0:0x64c
+Fn (internal),0xDF,"none (Fn, handled in firmware)",7,4,PB4,PA4,,104,103,,5,3:0x4d8
+.,0x37,Keyboard 0x37,7,5,PB4,PA5,,51,50,,4,1:0x934
+/,0x38,Keyboard 0x38,7,6,PB4,PA6,,52,51,,5,1:0x9b0
+",",0x36,Keyboard 0x36,7,7,PB4,PA7,,50,49,,4,1:0x8b8
+KP 0,0x62,Keyboard 0x62,7,9,PB4,PA9,,90,89,,7,2:0xe88
+KP .,0x63,Keyboard 0x63,7,10,PB4,PA12,,91,90,,8,2:0xf04
+Right,0x4F,Keyboard 0x4F,7,12,PB4,PC0,,71,70,"[any] speed +1 (max 4, not effect 3); in palette-edit mode: next slot 0..7",6,2:0x554
+[AL Email Reader 0x018a],0xF0,Consumer 0x018A,7,13,PB4,PA14,,121,120,,6,
+[AC Search 0x0221],0xF7,Consumer 0x0221,7,15,PB4,PA15,,118,117,,6,
+[AC Bookmarks 0x022a],0xF8,Consumer 0x022A,7,16,PB4,PC2,,119,118,,6,
+[Stop 0x00b7],0xEC,Consumer 0x00B7,7,18,PB4,PC4,,126,125,,6,

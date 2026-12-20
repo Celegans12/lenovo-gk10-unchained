@@ -1,0 +1,51 @@
+('_lb.z', 2) {'rN = b[rN+N] (u)': 239, 'rN = b[rN++=N] (u)': 5}
+('_lw', 2) {'rN = [rN+N]': 310, 'rN = [sp+N]': 55, 'rN = [sp]': 6}
+('_sb', 2) {'b[rN+N] = rN': 206, 'b[rN++=N] = rN': 1}
+('_sw', 2) {'[sp] = rN': 111, '[rN+N] = rN': 100, '[sp+N] = rN': 84}
+('add', 2) {'rN += N': 1049, 'rN = rN + N': 645, 'rN = sp + N': 622, 'sp += N': 506, 'rN += rN': 493, 'rN = rN + rN': 152}
+('add', 4) {'rN = rN + N': 1550, 'rN = rN + rN': 197, 'rN = sp + N': 97, '[rN+N] += N': 51, '[rN+N] += rN': 18, 'sp += N': 12}
+('addldw', 4) {'rN = [++rN=N]': 22, 'rN = [++rN=rN]': 1}
+('and', 4) {'rN = rN & N': 685, '[rN+N] &= N': 416, 'rN = rN & rN': 66, '[rN+N] &= rN': 49, 'rN = rN & ~rN': 32, '[rN+N] &= ~rN': 12}
+('call', 2) {'call N': 386, 'call rN': 202}
+('clr', 2) {'rN = N': 151, 'rN_rN = N': 76}
+('div', 4) {'rN = rN / rN (u)': 71, 'rN_rN = rN_rN / rN (u)': 8}
+('else', 2) {'rN = N': 46, 'rN = [rN+N]': 6, 'rN = rN': 4, 'rN += N': 3, 'rN |= rN': 3, 'rN = b[rN+N] (u)': 2, 'rN = rN.bN (s)': 2, 'h[rN+N] = rN': 1}
+('else', 4) {'rN = N': 11, 'rN = rN * N': 10, 'rN = rN + N': 4, 'call N': 3, 'rN = rN / rN (u)': 2, 'rN = clz(rN)': 2, 'rN = rN | N': 1, '[rN+N] = N': 1}
+('goto', 2) {'goto N': 2212, 'goto rN': 5}
+('if', 4) {'if (rN != N) goto N': 594, 'if (rN == N) goto N': 536, 'if (rN > N) goto N': 257, 'if (rN != rN) goto N': 217, 'if ((rN & N) != N) goto N': 204, 'if ((rN & N) == N) goto N': 204, 'if (rN == rN) goto N': 138, 'if ((rN & N) != N) {': 129}
+('if', 6) {'if (rN != N) goto N': 114, 'if (rN == N) goto N': 89, 'if (rN > N) goto N': 41, 'if (rN < N) goto N': 34, 'if (rN != rN) goto N': 11, 'if (rN == rN) goto N': 6, 'if (rN >= rN) goto N': 5, 'if (rN >= N) goto N': 4}
+('ifs', 4) {'ifs (rN < N) goto N': 70, 'ifs (rN <= N) goto N': 37, 'ifs (rN > N) goto N': 34, 'ifs (rN <= N) {': 33, 'ifs (rN >= N) {': 32, 'ifs (rN < rN) goto N': 24, 'ifs (rN >= N) goto N': 15, 'ifs (rN <= rN) goto N': 4}
+('ifs', 6) {'ifs (rN < N) goto N': 5, 'ifs (rN <= N) goto N': 2, 'ifs (rN > N) goto N': 2}
+('lb', 4) {'rN = b[sp+N] (u)': 58, 'rN = b[sp] (u)': 8}
+('lb.s', 4) {'rN = b[rN+N] (s)': 29, 'rN = b[rN+rN] (s)': 19, 'rN = b[rN++=N] (s)': 1, 'rN = b[++rN=N] (s)': 1}
+('lb.z', 2) {'rN = b[rN+N] (u)': 1098, 'rN = b[rN++=N] (u)': 206}
+('lb.z', 4) {'rN = b[rN+N] (u)': 782, 'rN = b[rN+rN] (u)': 577, 'rN = b[++rN=N] (u)': 29, 'rN = b[rN++=N] (u)': 10, 'rN = b[++rN=rN] (u)': 7}
+('ldw', 4) {'rN = [rN+N]': 643, 'rN_rN = d[rN+N]': 35, 'rN_rN = d[sp+N]': 12, 'rN_rN = d[sp]': 6}
+('lh', 4) {'rN = h[sp+N] (u)': 56, 'rN = h[sp] (u)': 11}
+('lh.z', 2) {'rN = h[rN+N] (u)': 346, 'rN = h[rN++=N] (u)': 6}
+('lh.z', 4) {'rN = h[rN+N] (u)': 352, 'rN = h[rN+rN<<N] (u)': 57, 'rN = h[rN++=N] (u)': 19, 'rN = h[++rN=N] (u)': 14, 'rN = h[rN+rN] (u)': 4}
+('lsl', 2) {'rN = rN << N': 290, 'rN <<= rN': 23}
+('lsl', 4) {'rN = rN << rN': 45, 'rN = rN << N': 20, 'rN_rN <<= N': 17, 'rN_rN <<= rN': 9}
+('lsr', 2) {'rN = rN >> N': 298, 'rN >>= rN': 2}
+('lsr', 4) {'rN_rN >>= N': 24, 'rN = rN >> N': 19, 'rN = rN >> rN': 13, 'rN_rN >>= rN': 6, '[rN+N] >>= N': 2}
+('lw', 2) {'rN = [rN+N]': 1633, 'rN = [sp+N]': 147, 'rN = [sp]': 73, 'rN = [rN++=N]': 21}
+('lw', 4) {'rN = [rN+rN<<N]': 202, 'rN = [sp+N]': 36, 'rN = [rN+rN]': 25, 'rN = [rN++=N]': 16, '{rN, rN} = [rN+]': 8, 'rN = [sp]': 2}
+('mov', 2) {'rN = N': 6021, 'rN = rN': 4249, 'rN_rN = rN_rN': 105, 'sp = ssp': 2, 'sp = usp': 1, 'usp = sp': 1}
+('mov', 4) {'rN = N': 1460, 'rN = rets': 16, 'rN = psr': 13, 'rN = icfg': 11, 'sp = rN': 4, 'rN = sp': 4, 'rets = rN': 2, 'icfg = rN': 1}
+('mov', 6) {'rN = N': 2049, 'sp = N': 2, 'ssp = N': 2, 'usp = N': 1, 'reti = N': 1}
+('mul', 4) {'rN = rN * N': 113, 'rN = rN * rN': 23}
+('or', 4) {'[rN+N] |= N': 419, 'rN = rN | N': 180, 'rN = rN | rN': 110, '[rN+N] |= rN': 76}
+('pop', 2) {'{pc, rN-rN} = [sp++]': 389, '{pc, rN} = [sp++]': 164, 'pc = [sp++]': 129, '{pc, rN, rN} = [sp++]': 124, '{rets, rN-rN} = [sp++]': 61, '{rets} = [sp++]': 49, '{rets, rN} = [sp++]': 48, '{rets, rN, rN} = [sp++]': 29}
+('pop', 4) {'{rN-rN} = [sp++]': 12, '{pc, rN, rN, rN} = [sp++]': 3}
+('push', 2) {'[--sp] = {rets, rN-rN}': 388, '[--sp] = {rets, rN}': 180, '[--sp] = rets': 159, '[--sp] = {rets, rN, rN}': 135, '[--sp] = {psr, rets, reti}': 12, '[--sp] = {rN, rN}': 8, '[--sp] = {rN}': 4, '[--sp] = {rN-rN}': 3}
+('push', 4) {'[--sp] = {rN-rN}': 11, '[--sp] = {rets, rN, rN, rN}': 2}
+('rep', 2) {'rep N N {': 293, 'rep N rN {': 7}
+('sb', 2) {'b[rN+N] = rN': 851, 'b[rN++=N] = rN': 237}
+('sb', 4) {'b[rN+N] = rN': 820, 'b[rN+rN] = rN': 468, 'b[sp+N] = rN': 229, 'b[++rN=N] = rN': 34, 'b[sp] = rN': 20, 'b[rN++=N] = rN': 18, 'b[++rN=rN] = rN': 3}
+('sdw', 4) {'d[rN+N] = rN_rN': 63, 'd[sp+N] = rN_rN': 54, 'd[sp] = rN_rN': 12}
+('sh', 2) {'h[rN+N] = rN': 295, 'h[rN++=N] = rN': 20}
+('sh', 4) {'h[rN+N] = rN': 326, 'h[sp+N] = rN': 57, 'h[rN+rN<<N] = rN': 48, 'h[sp] = rN': 21, 'h[++rN=N] = rN': 7, 'h[rN+rN] = rN': 4, 'h[rN++=N] = rN': 2}
+('sub', 4) {'rN = N - rN': 79, 'rN = rN - rN': 51, 'rN = rN - N': 14, '[rN+N] -= rN': 2}
+('sw', 2) {'[rN+N] = rN': 727, '[sp+N] = rN': 173, '[sp] = rN': 116, '[rN++=N] = rN': 43}
+('sw', 4) {'[rN+N] = rN': 383, '[rN+N] = N': 209, '[rN+rN<<N] = rN': 66, '[sp+N] = rN': 46, '[sp] = rN': 22, '[rN+] = {rN, rN}': 11, '[rN++=N] = rN': 6, '[rN+rN] = rN': 3}
+('xor', 4) {'rN = rN ^ N': 25, 'rN = rN ^ rN': 24, '[rN+N] ^= rN': 2}

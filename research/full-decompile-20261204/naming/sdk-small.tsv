@@ -1,0 +1,7 @@
+address	kind	name	confidence	evidence
+01e0330c	function	__set_latency_disable	medium	compiled-code similarity 1.00 (next 0.64) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)
+01e03f50	function	__set_adv_random_slot	medium	compiled-code similarity 1.00 (next 0.00) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)
+01e03fb6	function	ble_hw_rx	medium	compiled-code similarity 1.00 (next 0.00) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)
+01e06bf6	function	ll_get_update_handle	medium	compiled-code similarity 0.83 (next 0.00) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)
+020017a8	function	spi_port_sel	medium	compiled-code similarity 1.00 (next 0.00) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)
+020017c2	function	SET_WVDD_LEV	medium	compiled-code similarity 1.00 (next 0.00) to the JieLi SDK function, candidates limited to the SDK objects of its callers/callees (small function)

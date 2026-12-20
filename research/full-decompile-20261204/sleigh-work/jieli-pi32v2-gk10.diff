@@ -1,0 +1,2021 @@
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/JieLi.ldefs sleigh-modified/JieLi.ldefs
+--- sleigh-original/JieLi.ldefs	2026-12-05 00:27:29.863248500 +0100
++++ sleigh-modified/JieLi.ldefs	2026-12-05 01:13:58.503602600 +0100
+@@ -22,6 +22,7 @@
+             id="pi32v2:LE:32:default">
+     <description>JieLi's pi32v2 architecture</description>
+     <compiler name="default" spec="pi32.cspec" id="default" />
++      <external_name tool="DWARF.register.mapping.file" name="pi32v2.dwarf"/>
+   </language>
+ 
+   <language processor="JieLi q32s"
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32.cspec sleigh-modified/pi32.cspec
+--- sleigh-original/pi32.cspec	2026-12-05 00:25:45.488249200 +0100
++++ sleigh-modified/pi32.cspec	2026-12-05 01:13:58.503602600 +0100
+@@ -71,7 +71,7 @@
+           <register name="r0" />
+         </pentry>
+         <pentry minsize="5" maxsize="8">
+-          <addr space="join" piece1="r0" piece2="r1" />
++          <addr space="join" piece1="r1" piece2="r0" /> <!-- GK10 2026-12-05: high word first (r1_r0) -->
+         </pentry>
+       </output>
+     </prototype>
+Only in sleigh-modified: pi32v2.dwarf
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_arithops.sinc sleigh-modified/pi32v2_ins_arithops.sinc
+--- sleigh-original/pi32v2_ins_arithops.sinc	2026-12-04 22:23:57.736980800 +0100
++++ sleigh-modified/pi32v2_ins_arithops.sinc	2026-12-05 01:39:57.689871200 +0100
+@@ -69,7 +69,7 @@
+ # rA = sp + imm12
+ # => add rA, sp, #imm12
+ #
+-:add eregA, sp, #imm1627 is group=7 & ins0011=0x8f8 ; eregA & imm1627 & sp
++:add eregA, sp, #imm1627 is group=7 & ins1112=1 & ins0011=0x8f8 ; eregA & imm1627 & sp
+ {
+     eregA = sp + imm1627;
+ }
+@@ -87,10 +87,7 @@
+ # rA = rB + imm12s
+ # => add rA, rb, #imm12
+ #
+-:add regA, eregA, #imm1627s is group=7 & ins0411=0x13 & regA ; eregA & imm1627s
+-{
+-    regA = eregA + imm1627s;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :add regA, eregA, #imm1627s is group=7 & ins0411=0x13 & regA ; eregA & imm1627s
+ 
+ #
+ # rA = rB + -imm12
+@@ -125,7 +122,7 @@
+ # [rA+#imm5] += #imm16s
+ # add [rA + #imm5], #imm16s
+ #
+-:add [eregA + offset], #imm1627s is group=7 & ins0511=0x5E & imm0004 ; eregA & imm1627s
++:add [eregA + offset], #imm1627s is group=7 & ins1112=1 & ins0511=0x5E & imm0004 ; eregA & imm1627s
+ [ offset = imm0004*4; ]
+ {
+     addr:4 = eregA + offset;
+@@ -136,7 +133,7 @@
+ # [rA+#imm5] += rB
+ # add [rA + #imm5], rB
+ #
+-:add [eregA + offset], eregC is group=7 & ins0011=0x868 ; eregA & eregC & imm1617=0 & imm1823
++:add [eregA + offset], eregC is group=7 & ins1112=1 & ins0011=0x868 ; eregA & eregC & imm1617=0 & imm1823
+ [ offset = (imm1823<<2); ]
+ {
+     addr:4 = eregA + offset;
+@@ -180,7 +177,7 @@
+ # rB_rA += rC * rD (unsigned)
+ # => muladd.s rB_rA, rC, rD
+ #
+-:muladd.s edregA, eregB, eregC is group=7 & ins0011=0x1fc ; edregA & eregB & eregC & imm1619=0 & imm2828=0
++:muladd.z edregA, eregB, eregC is group=7 & ins0011=0x1fc ; edregA & eregB & eregC & imm1619=0 & imm2828=0
+ {
+     # Zero-extend eregC and eregB
+     C:8 = zext(eregC);
+@@ -208,7 +205,7 @@
+ # [rA+#imm5] -= rB
+ # sub [rA + #imm5], rB
+ #
+-:sub [eregA + offset], eregC is group=7 & ins0011=0x868 ; eregA & eregC & imm1617=2 & imm1823
++:sub [eregA + offset], eregC is group=7 & ins1112=1 & ins0011=0x868 ; eregA & eregC & imm1617=2 & imm1823
+ [ offset = (imm1823<<2); ]
+ {
+     addr:4 = eregA + offset;
+@@ -277,30 +274,14 @@
+ # rB_rA = rC * rD (signed)
+ # => mul rB_rA, rC, rD
+ #
+-:mul edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=0
+-{
+-    # Sign-extend eregC and eregB
+-    C:8 = sext(eregC);
+-    B:8 = sext(eregB); 
+-
+-    # Multiply
+-    edregA = C*B;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :mul edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=0
+ 
+ 
+ #
+ # rB_rA = rC * rD (unsigned)
+ # => mul rB_rA, rC, rD
+ #
+-:mul.z edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=1
+-{
+-    # Zero-extend eregC and eregB
+-    C:8 = zext(eregC);
+-    B:8 = zext(eregB); 
+-
+-    # Multiply
+-    edregA = C*B;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :mul.z edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=1
+ 
+ 
+ #
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_bitops.sinc sleigh-modified/pi32v2_ins_bitops.sinc
+--- sleigh-original/pi32v2_ins_bitops.sinc	2026-12-04 22:23:57.737990700 +0100
++++ sleigh-modified/pi32v2_ins_bitops.sinc	2026-12-05 01:39:57.690870700 +0100
+@@ -21,7 +21,7 @@
+ # [rA + imm8] |= (1 << rB)
+ # => bitset [rA + imm8], rB
+ #
+-:bitset "["eregA + imm8"]", eregC is group=7 & ins0011=0x866 ; eregA & eregC & imm1617=0 & imm1623
++:bitset "["eregA + imm8"]", eregC is group=7 & ins1112=1 & ins0011=0x866 ; eregA & eregC & imm1617=0 & imm1623
+ [imm8 = (imm1623 & 0xFC);]
+ {
+     local addr:4 = eregA + imm8;
+@@ -59,7 +59,7 @@
+ # [rA + imm8] |= (1 << rB)
+ # => bitclr [rA + imm8], rB
+ #
+-:bitclr "["eregA + imm8"]", eregC is group=7 & ins0011=0x866 ; eregA & eregC & imm1617=3 & imm1623
++:bitclr "["eregA + imm8"]", eregC is group=7 & ins1112=1 & ins0011=0x866 ; eregA & eregC & imm1617=3 & imm1623
+ [imm8 = (imm1623 & 0xFC);]
+ {
+     local addr:4 = eregA + imm8;
+Only in sleigh-modified: pi32v2_ins_gk10.sinc
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_ifthenelse.sinc sleigh-modified/pi32v2_ins_ifthenelse.sinc
+--- sleigh-original/pi32v2_ins_ifthenelse.sinc	2026-12-04 22:23:57.739000500 +0100
++++ sleigh-modified/pi32v2_ins_ifthenelse.sinc	2026-12-05 01:39:57.692870600 +0100
+@@ -6,525 +6,125 @@
+ #
+ # if (rA == #imm1627s) then { ... } else { ... }
+ #
+-:if (regA == #imm1627s) { is group=7 & ins0411=0x83 & regA ;  imm1627s & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA != imm1627s) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == #imm1627s) { is group=7 & ins0411=0x83 & regA ;  imm1627s & ifcnt & elsecnt
+ 
+ #
+ # if (rA == #packedimm12) then { ... } else { ... }
+ #
+-:if (regA == #packedimm12) { is group=7 & ins0411=0x82 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA != packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == #packedimm12) { is group=7 & ins0411=0x82 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # if (rA != #imm1623) then { ... } else { ... }
+ #
+-:if (regA != #imm1623) { is group=7 & ins0411=0x8B & regA ; imm2427=0 & imm1623 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA == imm1623) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA != #imm1623) { is group=7 & ins0411=0x8B & regA ; imm2427=0 & imm1623 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA <= #packedimm12) { ... } else { ... }
+ #
+-:ifs (regA <= #packedimm12) { is group=7 & ins0411=0xEB & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s> packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA <= #packedimm12) { is group=7 & ins0411=0xEB & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ 
+ #
+ # ifs (rA >= #packedimm12) { ... } else { ... }
+ #
+-:ifs (regA >= #packedimm12) { is group=7 & ins0411=0xD2 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s< packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= #packedimm12) { is group=7 & ins0411=0xD2 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA >= #imm1627) { ... } else { ... }
+ #
+-:ifs (regA >= #imm1627) { is group=7 & ins0411=0xD3 & regA ; imm1627 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s< imm1627) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= #imm1627) { is group=7 & ins0411=0xD3 & regA ; imm1627 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA < #packedimm12) { ... } else { ... } (signed)
+ #
+-:ifs (regA < #packedimm12) { is group=7 & ins0411=0xDA & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s>= packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < #packedimm12) { is group=7 & ins0411=0xDA & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA < #imm12s) { ... } else { ... } (signed)
+ #
+-:ifs (regA < #imm1627s) { is group=7 & ins0411=0xDB & regA ; imm1627s & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s>= imm1627s) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < #imm1627s) { is group=7 & ins0411=0xDB & regA ; imm1627s & ifcnt & elsecnt
+ 
+ #
+ # if (rA <= #packedimm12) { ... } else { ... }
+ #
+-:if (regA <= #packedimm12) { is group=7 & ins0411=0xCB & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA > packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA <= #packedimm12) { is group=7 & ins0411=0xCB & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # if (rA > #packedimm12) { ... } else { ... }
+ #
+-:if (regA > #packedimm12) { is group=7 & ins0411=0xC3 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA <= packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA > #packedimm12) { is group=7 & ins0411=0xC3 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # if ((rA & #packedimm12) != 0) { ... } else { ... }
+ #
+-:if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA3 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if ((regA & packedimm12) == 0) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA3 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # if ((rA & #packedimm12) == 0) { ... } else { ... }
+ #
+-:if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA2 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if ((regA & packedimm12) != 0) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA2 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # if (rA >= imm16) { ... } else { ... }
+ #
+-:if (regA >= imm1627) { is group=7 & ins0411=0x93 & regA ; imm1627 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA < imm1627) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= imm1627) { is group=7 & ins0411=0x93 & regA ; imm1627 & ifcnt & elsecnt
+ 
+ #
+ # if (rA >= #packedimm12) { ... } else { ... }
+ #
+-:if (regA >= #packedimm12) { is group=7 & ins0411=0x92 & regA ; packedimm12 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA < packedimm12) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= #packedimm12) { is group=7 & ins0411=0x92 & regA ; packedimm12 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA >= rB) then { ... } else { ... }
+ #
+-:ifs (regA >= eregC) { is group=7 & ins0411=0xD1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s< eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= eregC) { is group=7 & ins0411=0xD1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA <= rB) then { ... } else { ... }
+ #
+-:ifs (regA <= eregC) { is group=7 & ins0411=0xE9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s> eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA <= eregC) { is group=7 & ins0411=0xE9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ #
+ # ifs (rA < rB) then { ... } else { ... }
+ #
+-:ifs (regA < eregC) { is group=7 & ins0411=0xD9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA s>= eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < eregC) { is group=7 & ins0411=0xD9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB == rA) then { ... } else { ... }
+ #
+-:if (regA == eregC) { is group=7 & ins0411=0x81 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA != eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == eregC) { is group=7 & ins0411=0x81 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB != rA) then { ... } else { ... }
+ #
+-:if (regA != eregC) { is group=7 & ins0411=0x89 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA == eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA != eregC) { is group=7 & ins0411=0x89 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB < rA) then { ... } else { ... }
+ #
+-:if (regA < eregC) { is group=7 & ins0411=0x99 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA >= eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA < eregC) { is group=7 & ins0411=0x99 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB > rA) then { ... } else { ... }
+ #
+-:if (regA > eregC) { is group=7 & ins0411=0xC1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA <= eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA > eregC) { is group=7 & ins0411=0xC1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB >= rA) then { ... } else { ... }
+ #
+-:if (regA >= eregC) { is group=7 & ins0411=0x91 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA < eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= eregC) { is group=7 & ins0411=0x91 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ # 
+ # if (rB >= rA) then { ... } else { ... }
+ #
+-:if (regA <= eregC) { is group=7 & ins0411=0xC9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);
+-]
+-{
+-    if (regA > eregC) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA <= eregC) { is group=7 & ins0411=0xC9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ #
+ # if ((regA & regB) == 0) { ... } else { ... }
+ #
+-:if ((regA & eregC) == 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);    
+-]
+-{
+-    if ((regA & eregC) != 0) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & eregC) == 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+ 
+ #
+ # if ((regA & regB) == 0) { ... } else { ... }
+ #
+-:if ((regA & eregC) != 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+-[
+-    # Save instructions count for then and else branches
+-    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+-    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+-
+-    ifblock=1; globalset(inst_next, ifblock);    
+-]
+-{
+-    if ((regA & eregC) == 0) goto <else>;
+-    cres=1;
+-    goto <end>;
+-
+-<else>
+-    cres=0;
+-<end>
+-}
+\ No newline at end of file
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & eregC) != 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+\ No newline at end of file
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_loadimm.sinc sleigh-modified/pi32v2_ins_loadimm.sinc
+--- sleigh-original/pi32v2_ins_loadimm.sinc	2026-12-04 22:23:57.739990400 +0100
++++ sleigh-modified/pi32v2_ins_loadimm.sinc	2026-12-05 01:39:57.692870600 +0100
+@@ -37,10 +37,7 @@
+ # rA = imm16
+ # => movz rA, #imm16
+ #
+-:movz regA, #imm1631 is group=7 & ins0411=0x004 & regA ; imm1631
+-{
+-	regA = imm1631;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :movz regA, #imm1631 is group=7 & ins0411=0x004 & regA ; imm1631
+ 
+ # ... more to follow ... #
+ 
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_loadstore.sinc sleigh-modified/pi32v2_ins_loadstore.sinc
+--- sleigh-original/pi32v2_ins_loadstore.sinc	2026-12-04 22:23:57.740990000 +0100
++++ sleigh-modified/pi32v2_ins_loadstore.sinc	2026-12-05 01:39:57.693870800 +0100
+@@ -79,7 +79,7 @@
+ # Write a series of registers starting at [reg]
+ # sw {reg, reg, ...}, [reg]
+ #
+-:sw {WriteRegs}, [regA] is group=7 & ins0411=0xB2 & regA ; WriteRegs
++:sw {WriteRegs}, [regA] is group=7 & ins1112=1 & ins0411=0xB2 & regA ; WriteRegs
+ {
+     mult_addr = regA;
+     build WriteRegs;
+@@ -92,7 +92,7 @@
+ # Write a series of registers starting at [reg]
+ # sw {reg, reg, ...}, [reg]
+ #
+-:sw {ReadRegs}, [regA] is group=7 & ins0411=0xB0 & regA ; ReadRegs
++:lw {ReadRegs}, [regA] is group=7 & ins1112=1 & ins0411=0xB0 & regA ; ReadRegs
+ {
+     mult_addr = regA;
+     build ReadRegs;
+@@ -106,18 +106,13 @@
+ # r1_r0 = *:8 [rB + imm24]
+ # => ldw r1_r0, [rB + imm24]
+ #
+-:ldw edregA, [eregB + imm24] is group=7 & ins0411=0xc5 & imm0003 ; edregA & eregB & imm2427 & imm1819 & imm1617=0
+-[ imm24 = (imm0003<<16) | (imm2427 << 8) | (imm1819 << 2); ]
+-{
+-    local addr = eregB + imm24;
+-    edregA = *:8 addr;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ldw edregA, [eregB + imm24] is group=7 & ins0411=0xc5 & imm0003 ; edregA & eregB & imm2427 & imm1819 & imm1617=0
+ 
+ #
+ # rA = [rB+#imm11s]
+ # addldw rA, rB, #imm11s
+ # 
+-:ldw eregA, eregB, #imm11 is group=7 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=0
++:ldw eregA, eregB, #imm11 is group=7 & ins1112=1 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=0
+ [imm11 = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2);]
+ {
+     tmp = eregB + imm11;
+@@ -128,7 +123,7 @@
+ # rA = [++rB=#imm11s]
+ # addldw rA, rB, #imm11s
+ # 
+-:addldw eregA, eregB, #imm11 is group=7 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=2
++:addldw eregA, eregB, #imm11 is group=7 & ins1112=1 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=2
+ [imm11 = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2);]
+ {
+     eregB = eregB + imm11;
+@@ -139,7 +134,7 @@
+ # rA = [++rB=rC]
+ # addldw rA, rB, rC
+ # 
+-:addldw eregA, eregB, eregC is group=7 & ins0411=0xCD & ins0003=0xC ; eregA & eregB & eregC & imm1617=2
++:addldw eregA, eregB, eregC is group=7 & ins1112=1 & ins0411=0xCD & ins0003=0xC ; eregA & eregB & eregC & imm1617=2
+ {
+     eregB = eregB + eregC;
+     eregA = *:4 eregB;
+@@ -188,7 +183,7 @@
+ #
+ # rA = [rB+rC]
+ #
+-:lw eregA, [eregB+eregC] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=2
++:lw eregA, [eregB+eregC] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=2
+ {
+     addr:4 = eregB + eregC;
+     eregA = *:4 addr;
+@@ -197,16 +192,16 @@
+ #
+ # rA = [rB+rC<<2]
+ #
+-:lw eregA, [eregB+eregC<<2] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=0xa
++:lw eregA, [eregB+eregC<<2] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=0xa
+ {
+-    addr:4 = eregB + eregC<<2;
++    addr:4 = eregB + (eregC<<2);
+     eregA = *:4 addr;
+ }
+ 
+ #
+ # rA = [rB++=imm8]
+ #
+-:lw eregA, [eregB++=imm8] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1616=0 & imm1719 & imm2427
++:lw eregA, [eregB++=imm8] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1616=0 & imm1719 & imm2427
+ [ imm8 = (imm2427<<4) | imm1719<<1; ]
+ {
+     eregA = *:4 eregB;
+@@ -252,7 +247,7 @@
+ # rA = h[rB+rC] (u)
+ # => lh.z rA, [rB + rC]
+ #
+-:lh.z eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0
++:lh.z eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0
+ {
+ 	local addr:4 = eregB + eregC;
+ 	eregA = zext(*:2 addr);
+@@ -262,9 +257,9 @@
+ # rA = h[rB+rC<<1] (u)
+ # => lh.z rA, [rB + rC<<1]
+ #
+-:lh.z eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=8
++:lh.z eregA, [eregB + eregC<<1] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=8
+ {
+-	local addr:4 = eregB + eregC;
++	local addr:4 = eregB + (eregC<<1);
+ 	eregA = zext(*:2 addr);
+ }
+ 
+@@ -272,18 +267,13 @@
+ # rA = h[rB++=imm8] (u)
+ # => lh.z rA, [rB++=imm8]
+ #
+-:lh.z eregA, [eregB++=imm8] is group=7 & ins0011=0xdd0 ; eregA & eregB & eregC & imm1619 & imm2427
+-[ imm8 = (imm2427 << 4) | imm1619; ]
+-{
+-	local addr:4 = eregB + imm8;
+-	eregA = zext(*:2 addr);
+-}
++# [GK10 2026-12-05] replaced in pi32v2_ins_gk10.sinc: :lh.z eregA, [eregB++=imm8] is group=7 & ins1112=1 & ins0011=0xdd0 ; eregA & eregB & eregC & imm1619 & imm2427
+ 
+ #
+ # rA = h[rB+imm9] (u)
+ #
+-:lh.z eregA, [eregB + imm9] is group=7 & ins0411=0xd5 & ins0203=0 & imm0000 ; eregA & imm2427 & eregB & imm1619
+-[ imm9 = (imm0000 << 8) | (imm2427 << 4) | imm1619; ]
++:lh.z eregA, [eregB + imm9] is group=7 & ins1112=1 & ins0411=0xd5 & ins0203=0 & imm0001s ; eregA & imm2427 & eregB & imm1619
++[ imm9 = (imm0001s << 8) | (imm2427 << 4) | imm1619; ]  # [GK10 2026-12-04] 10-bit signed
+ {
+     addr:4 = eregB + imm9;
+     eregA = zext(*:2 addr);
+@@ -297,7 +287,7 @@
+ # rA = h[rB+rC] (s)
+ # => lh.s rA, [rB + rC]
+ #
+-:lh.s eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=2
++:lh.s eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=2
+ {
+ 	local addr:4 = eregB + eregC;
+ 	eregA = sext(*:2 addr);
+@@ -307,7 +297,7 @@
+ # rA = h[rB+rC<<1] (s)
+ # => lh.s rA, [rB + rC<<1]
+ #
+-:lh.s eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0xa
++:lh.s eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0xa
+ {
+ 	local addr:4 = eregB + eregC;
+ 	eregA = sext(*:2 addr);
+@@ -317,19 +307,14 @@
+ # rA = h[rB++=imm8] (s)
+ # => lh.s rA, [rB++=imm8]
+ #
+-:lh.s eregA, [eregB++=imm8] is group=7 & ins0011=0xdd4 ; eregA & eregB & eregC & imm1619 & imm2427
+-[ imm8 = (imm2427 << 4) | imm1619; ]
+-{
+-	local addr:4 = eregB + imm8;
+-	eregA = sext(*:2 addr);
+-}
++# [GK10 2026-12-05] replaced in pi32v2_ins_gk10.sinc: :lh.s eregA, [eregB++=imm8] is group=7 & ins1112=1 & ins0011=0xdd4 ; eregA & eregB & eregC & imm1619 & imm2427
+ 
+ 
+ #
+ # rA = h[rB+imm9] (s)
+ #
+-:lh.s eregA, [eregB + imm9] is group=7 & ins0411=0xd5 & ins0203=1 & imm0000 ; eregA & imm2427 & eregB & imm1619
+-[ imm9 = (imm0000 << 8) | (imm2427 << 4) | imm1619; ]
++:lh.s eregA, [eregB + imm9] is group=7 & ins1112=1 & ins0411=0xd5 & ins0203=1 & imm0001s ; eregA & imm2427 & eregB & imm1619
++[ imm9 = (imm0001s << 8) | (imm2427 << 4) | imm1619; ]  # [GK10 2026-12-04] 10-bit signed
+ {
+     addr:4 = eregB + imm9;
+     eregA = sext(*:2 addr);
+@@ -343,30 +328,18 @@
+ # Load byte pointed by rB+imm8 into rA, and then increment rB by imm8.
+ # rA = b[rB ++= imm8] (signed)
+ #
+-:lb.s eregA, [eregB ++= #imm8] is group=7 & ins0011=0xed4 ; eregA & eregB & imm1619 & imm2427
+-[ imm8 = (imm2427 << 4) | imm1619; ]
+-{
+-    addr:4 = eregB + imm8;
+-    eregA = sext(*:1 addr);
+-    eregB = eregB + imm8;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lb.s eregA, [eregB ++= #imm8] is group=7 & ins0011=0xed4 ; eregA & eregB & imm1619 & imm2427
+ 
+ # Load byte pointed by rB+imm8 into rA, and then increment rB by imm8.
+ # rA = b[rB ++= imm8] (signed)
+ #
+-:lb.s eregA, [eregB+#imm8] is group=7 & ins0011=0xe54 ; eregA & eregB & imm1619 & imm2427
+-[ imm8 = (imm2427 << 4) | imm1619; ]
+-{
+-    addr:4 = eregB + imm8;
+-    eregA = sext(*:1 addr);
+-    eregB = eregB + imm8;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lb.s eregA, [eregB+#imm8] is group=7 & ins0011=0xe54 ; eregA & eregB & imm1619 & imm2427
+ 
+ #
+ # rA = b[rB+rC] (s)
+ # => lb.z rA, [rB + rC]
+ #
+-:lb.z eregA, [eregB + eregC] is group=7 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=2
++:lb.s eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=2
+ {
+ 	local addr:4 = eregB + eregC;
+ 	eregA = sext(*:1 addr);
+@@ -400,23 +373,13 @@
+ # rA = b[++rB=imm8] (u)
+ # => lb.z rA, [++rB=imm8] (positive number)
+ #
+-:lb.z eregA, [++eregB=#imm8] is group=7 & ins0011=0xe58 ; eregA & eregB & imm1619 & imm2427
+-[ imm8 = (imm2427 << 4) | imm1619; ]
+-{
+-    eregB = eregB + imm8;
+-    eregA = *:1 eregB;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lb.z eregA, [++eregB=#imm8] is group=7 & ins0011=0xe58 ; eregA & eregB & imm1619 & imm2427
+ 
+ # 
+ # rA = b[++rB=imm8] (u)
+ # => lb.z rA, [++rB=-imm8] (negative number)
+ #
+-:lb.z eregA, [++eregB=#imm8] is group=7 & ins0011=0xe59 ; eregA & eregB & imm1619 & imm2427
+-[ imm8 = -((((1<<8) | (imm2427 << 4) | imm1619)^0x1ff) + 1); ]
+-{
+-    eregB = eregB + imm8;
+-    eregA = *:1 eregB;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lb.z eregA, [++eregB=#imm8] is group=7 & ins0011=0xe59 ; eregA & eregB & imm1619 & imm2427
+ 
+ #
+ # rA = b[rB+simm5] (u)
+@@ -432,18 +395,13 @@
+ # rA = b[rB+imm16] (u)
+ # => lb.z rA, [rB + imm16]
+ #
+-:lb.z eregA, [eregB + imm16] is group=7 & ins0011=0xe50 ; eregA & eregB & imm1619 & imm2427
+-[ imm16 = (imm2427 << 8) | imm1619; ]
+-{
+-	local addr:4 = eregB + imm16;
+-	eregA = zext(*:1 addr);
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lb.z eregA, [eregB + imm16] is group=7 & ins0011=0xe50 ; eregA & eregB & imm1619 & imm2427
+ 
+ #
+ # rA = b[rB+rC] (u)
+ # => lb.z rA, [rB + rC]
+ #
+-:lb.z eregA, [eregB + eregC] is group=7 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=0
++:lb.z eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=0
+ {
+ 	local addr:4 = eregB + eregC;
+ 	eregA = zext(*:1 addr);
+@@ -453,7 +411,7 @@
+ # rA = b[++rB=rC] (u)
+ # => lb.z rA, [++rB = rC]
+ #
+-:lb.z eregA, [++eregB = eregC] is group=7 & ins0011=0xedc ; eregA & eregB & eregC & imm1619=0
++:lb.z eregA, [++eregB = eregC] is group=7 & ins1112=1 & ins0011=0xedc ; eregA & eregB & eregC & imm1619=0
+ {
+     eregB = eregB + eregC;
+     eregA = zext(*:1 eregB);
+@@ -467,18 +425,13 @@
+ # *:8 [rB + imm10s] = r1_r0
+ # => sdw r1_r0, [rB + imm10s]
+ #
+-:sdw edregA, [eregB + imm10s] is group=7 & ins0411=0xc5 & ins0303=0 & imm0002s ; edregA & eregB & imm2427 & imm1819 & imm1617=1
+-[ imm10s = (imm0002s<<16) | (imm2427 << 4) | (imm1819 << 2); ]
+-{
+-    local addr = eregB + imm10s;
+-    *:8 addr = edregA;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sdw edregA, [eregB + imm10s] is group=7 & ins0411=0xc5 & ins0303=0 & imm0002s ; edregA & eregB & imm2427 & imm1819 & imm1617=1
+ 
+ #
+ # [++rB=#imm11s] = rA
+ # addsdw rA, rB, #imm11s
+ # 
+-:addsdw eregA, [++eregB=imm11] is group=7 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=3
++:addsdw eregA, [++eregB=imm11] is group=7 & ins1112=1 & ins0411=0xCD & imm0002s & ins0303=0 ; eregA & eregB & imm2427 & imm1819 & imm1617=3
+ [imm11 = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2);]
+ {
+     eregB = eregB + imm11;
+@@ -489,7 +442,7 @@
+ # [++rB=rC] = rA
+ # addsdw rA, rB, rC
+ # 
+-:addsdw eregA, eregB, eregC is group=7 & ins0411=0xCD & ins0003=0xC ; eregA & eregB & eregC & imm1617=3
++:addsdw eregA, eregB, eregC is group=7 & ins1112=1 & ins0411=0xCD & ins0003=0xC ; eregA & eregB & eregC & imm1617=3
+ {
+     eregB = eregB + eregC;
+     *:4 eregB = eregA;
+@@ -534,47 +487,27 @@
+ #
+ # [rA + imm5m4] = imm10 (10 bits)
+ #
+-:sw imm1625, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1625 & imm2627=0 & eregA
+-[ offset = imm0004 * 4; ]
+-{
+-    local addr:4 = eregA + offset;
+-    *:4 addr = imm1625;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sw imm1625, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1625 & imm2627=0 & eregA
+ 
+ #
+ # [rA + imm5m4] = imm32 (32 bits)
+ #
+-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=1 & eregA
+-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 24 ) >> imm2325; ]
+-{
+-    local addr:4 = eregA + offset;
+-    *:4 addr = v;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=1 & eregA
+ 
+ #
+ # [rA + imm5m4] = imm24 (24 bits)
+ #
+-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=2 & eregA
+-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 16 ) >> imm2325; ]
+-{
+-    local addr:4 = eregA + offset;
+-    *:4 addr = v;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=2 & eregA
+ 
+ #
+ # [rA + imm5m4] = imm16 (16 bits)
+ #
+-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=3 & eregA
+-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 8 ) >> imm2325; ]
+-{
+-    local addr:4 = eregA + offset;
+-    *:4 addr = v;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=3 & eregA
+ 
+ #
+ # [rA + imm11s] = rB
+ #
+-:sw eregA, [eregB + imm11s] is group=7 & ins0411=0xCD & ins0303=0 & imm0002s ; eregA & eregB & imm1819 & imm2427 & imm1617=1
++:sw eregA, [eregB + imm11s] is group=7 & ins1112=1 & ins0411=0xCD & ins0303=0 & imm0002s ; eregA & eregB & imm1819 & imm2427 & imm1617=1
+ [imm11s = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2);]
+ {
+     addr = eregB + imm11s;
+@@ -584,7 +517,7 @@
+ #
+ # [rA+rB] = rC
+ #
+-:sw eregA, [eregB+eregC] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=3
++:sw eregA, [eregB+eregC] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=3
+ {
+     addr:4 = eregB + eregC;
+     *:4 addr = eregA;
+@@ -593,16 +526,16 @@
+ #
+ # [rA+rB<<2] = rC
+ #
+-:sw eregA, [eregB+eregC<<2] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=0xb
++:sw eregA, [eregB+eregC<<2] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1619=0xb
+ {
+-    addr:4 = eregB + eregC<<2;
++    addr:4 = eregB + (eregC<<2);
+     *:4 addr = eregA;
+ }
+ 
+ #
+ # [rB++=imm8] = rA
+ #
+-:sw eregA, [eregB++=imm8] is group=7 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1617=1 & imm1819 & imm2427
++:sw eregA, [eregB++=imm8] is group=7 & ins1112=1 & ins0011=0xcd8 ; eregA & eregB & eregC & imm1617=1 & imm1819 & imm2427
+ [ imm8 = (imm2427<<4) | imm1819<<2; ]
+ {
+     *:4 eregB = eregA;
+@@ -647,7 +580,7 @@
+ #
+ # h[rB+imm9s] = rAl
+ #
+-:sh eregA, [eregB + imm9s] is group=7 & ins0411=0xd5 & ins0203=0 & imm0002s ; eregA & imm2427 & eregB & imm1719 & imm1616=1
++:sh eregA, [eregB + imm9s] is group=7 & ins1112=1 & ins0411=0xd5 & ins0203=0 & imm0002s ; eregA & imm2427 & eregB & imm1719 & imm1616=1
+ [ imm9s = (imm0002s << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+ {
+     addr:4 = eregB + imm9s;
+@@ -657,7 +590,7 @@
+ #
+ # h[rB + rC] = rAl
+ #
+-:sh eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=1
++:sh eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=1
+ {
+     addr:4 = eregB + eregC;
+     *:2 addr = eregA:2;
+@@ -666,9 +599,9 @@
+ #
+ # h[rB + rC<<1] = rAl
+ #
+-:sh eregA, [eregB + eregC] is group=7 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0x9
++:sh eregA, [eregB + eregC<<1] is group=7 & ins1112=1 & ins0011=0xdd8 ; eregA & eregB & eregC & imm1619=0x9
+ {
+-    addr:4 = eregB + eregC<<1;
++    addr:4 = eregB + (eregC<<1);
+     *:2 addr = eregA:2;
+ }
+ 
+@@ -710,18 +643,13 @@
+ # b[rB+simm8] = rA
+ # => sb rA, [rB + simm5]
+ #
+-:sb eregAl, [eregB + imm8] is group=7 & ins0411=0xe5 & imm0003=2 ; eregAl & imm2427 & eregB & imm1619
+-[ imm8 = imm1619 | (imm2427 << 4); ]
+-{
+-	local addr:4 = eregB + imm8;
+-	*:1 addr = eregAl:1;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sb eregAl, [eregB + imm8] is group=7 & ins0411=0xe5 & imm0003=2 ; eregAl & imm2427 & eregB & imm1619
+ 
+ #
+ # b[rB+rC] = rA
+ # => sb rA, [rB + rC]
+ #
+-:sb eregA, [eregB + eregC] is group=7 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=1
++:sb eregA, [eregB + eregC] is group=7 & ins1112=1 & ins0011=0xed8 ; eregA & eregB & eregC & imm1619=1
+ {
+ 	local addr:4 = eregB + eregC;
+ 	*:1 addr = eregA:1;
+@@ -731,18 +659,13 @@
+ # b[rA++=#imm8] = rB
+ # => sb rB, [rA++=#imm8]
+ #
+-:sb eregA, [eregB++=#imm8] is group=7 & ins0011=0xed2 ; eregA & eregB & imm1619 & imm2427
+-[ imm8 = (imm2427<<4) | imm1619; ]
+-{
+-    *:1 eregB = eregA:1;
+-    eregB = eregB + imm8;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sb eregA, [eregB++=#imm8] is group=7 & ins0011=0xed2 ; eregA & eregB & imm1619 & imm2427
+ 
+ #
+ # b[++rA=rB] = rC
+ # => sb rC, [++rA = rB]
+ #
+-:sb eregC, [++eregB = eregA] is group=7 & ins0011=0xedc ; eregA & eregB & eregC & imm1619=1
++:sb eregC, [++eregB = eregA] is group=7 & ins1112=1 & ins0011=0xedc ; eregA & eregB & eregC & imm1619=1
+ {
+     eregB = eregB + eregA;
+     *:1 eregB = eregC:1;
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_logicops.sinc sleigh-modified/pi32v2_ins_logicops.sinc
+--- sleigh-original/pi32v2_ins_logicops.sinc	2026-12-04 22:23:57.741990100 +0100
++++ sleigh-modified/pi32v2_ins_logicops.sinc	2026-12-05 01:39:57.694871300 +0100
+@@ -29,7 +29,7 @@
+ #
+ # [rA+imm8] |= rB
+ #
+-:or [eregA+offset], eregC is group=7 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=0
++:or [eregA+offset], eregC is group=7 & ins1112=1 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=0
+ [ offset = imm1823<<2; ]
+ {
+     addr:4 = eregA + offset;
+@@ -39,7 +39,8 @@
+ #
+ # [rA+imm6] |= packedimm12
+ #
+-:or [eregA+#offset], #packedimm12 is group=7 & ins0611=0x3C  & imm0005; eregA & packedimm12
++# [GK10 2026-12-04] ins1112=1 added: with bit12 set this is the 6-byte compare-branch
++:or [eregA+#offset], #packedimm12 is group=7 & ins1112=1 & ins0611=0x3C  & imm0005; eregA & packedimm12
+ [ offset = imm0005*4; ]
+ {
+     addr:4 = eregA + offset;
+@@ -91,10 +92,7 @@
+ # rA = ~rB
+ # => not rA, rB
+ #
+-:not regAl, regBl is group=0 & ins0712=0x33 & ins0303=0 & regAl & regBl
+-{
+-	regAl = ~regBl;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :not regAl, regBl is group=0 & ins0712=0x33 & ins0303=0 & regAl & regBl
+ 
+ ###########################################################################################
+ # AND
+@@ -104,51 +102,27 @@
+ # rA &= rB
+ # => and rA, rB
+ #
+-:and regAl, regBl is group=0 & ins0712=0x33 & ins0303=1 & regAl & regBl
+-{
+-	regAl = regAl & regBl;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :and regAl, regBl is group=0 & ins0712=0x33 & ins0303=1 & regAl & regBl
+ 
+ #
+ # rA = rB & mask (10 bits)
+ # => and rA, rB, #mask
+-:and regA, eregA, #imm1625 is group=7 & ins0411=0x16 & regA ; imm1625 & imm2627=0 & eregA
+-{
+-    regA = eregA & imm1625;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :and regA, eregA, #imm1625 is group=7 & ins0411=0x16 & regA ; imm1625 & imm2627=0 & eregA
+ 
+ #
+ # rA = rB & mask (32 bits)
+ # => and rA, rB, #mask
+-:and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=1 & eregA
+-[
+-    mask = ( (0x80 | imm1622) << 24 ) >> imm2325;
+-]
+-{
+-    regA = eregA & mask;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=1 & eregA
+ 
+ #
+ # rA = rB & mask (24 bits)
+ # => and rA, rB, #mask
+-:and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=2 & eregA
+-[
+-    mask = ( (0x80 | imm1622) << 16 ) >> imm2325;
+-]
+-{
+-    regA = eregA & mask;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=2 & eregA
+ 
+ #
+ # rA = rB & mask (16 bits)
+ # => and rA, rB, #mask
+-:and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=3 & eregA
+-[
+-    mask = ( (0x80 | imm1622) << 8 ) >> imm2325;
+-]
+-{
+-    regA = eregA & mask;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :and regA, eregA, #mask is group=7 & ins0411=0x16 & regA ; imm1622 & imm2325 & imm2627=3 & eregA
+ 
+ 
+ #
+@@ -212,7 +186,7 @@
+ #
+ # [rA+imm8] &= rB
+ #
+-:and [eregA+offset], eregC is group=7 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=2
++:and [eregA+offset], eregC is group=7 & ins1112=1 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=2
+ [ offset = imm1823<<2; ]
+ {
+     addr:4 = eregA + offset;
+@@ -222,7 +196,7 @@
+ #
+ # [rA+imm8] &= not(rB)
+ #
+-:and [eregA+offset], ~eregC is group=7 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=3
++:and [eregA+offset], ~eregC is group=7 & ins1112=1 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=3
+ [ offset = imm1823<<2; ]
+ {
+     addr:4 = eregA + offset;
+@@ -331,7 +305,7 @@
+ # And [reg+imm5] with bitmask
+ # [rA+imm5] &= bitmask
+ # and [rA + offset], bitmask
+-:and [eregA+offset], #notpackedimm12 is group=7 & ins0511=0x7e & imm0004 ; eregA & notpackedimm12
++:and [eregA+offset], #notpackedimm12 is group=7 & ins1112=1 & ins0511=0x7e & imm0004 ; eregA & notpackedimm12
+ [ offset = imm0004*4;]
+ {
+     addr:4 = eregA + offset;
+@@ -341,7 +315,7 @@
+ # Or [reg+imm8] |= bitmask
+ # [rA+imm8] |= bitmask
+ # or [rA+offset], bitmask
+-:or [eregA+offset], #packedimm12 is group=7 & ins0411=0xf0 & imm0003 ; eregA & packedimm12
++:or [eregA+offset], #packedimm12 is group=7 & ins1112=1 & ins0411=0xf0 & imm0003 ; eregA & packedimm12
+ [ offset = imm0003*4; ]
+ {
+     addr:4 = eregA + offset;
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_progflow.sinc sleigh-modified/pi32v2_ins_progflow.sinc
+--- sleigh-original/pi32v2_ins_progflow.sinc	2026-12-04 22:23:57.745989700 +0100
++++ sleigh-modified/pi32v2_ins_progflow.sinc	2026-12-05 01:39:57.697467700 +0100
+@@ -173,11 +173,7 @@
+ # => jne rA, #imm7, reladdr9
+ #
+ 
+-:jne regA, #imm2531, jaddr9e is group=7 & ins0812=0x18 & ins0407=8 & regA ; imm2531 & jaddr9e
+-{
+-	if (regA != imm2531)
+-		goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne regA, #imm2531, jaddr9e is group=7 & ins0812=0x18 & ins0407=8 & regA ; imm2531 & jaddr9e
+ 
+ ##
+ # Unsigned conditional jumps (reg/imm10/pcrel9m2)
+@@ -187,12 +183,7 @@
+ # if (rA == imm10) goto pcrel9m2
+ #
+ 
+-:je regA, imm10, jaddr9e is group=7 & ins0712=0x30 & imm0406 & regA ; imm2531 & jaddr9e
+-[ imm10 = (imm0406 << 7) | imm2531; ]
+-{
+-    if (regA == imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :je regA, imm10, jaddr9e is group=7 & ins0712=0x30 & imm0406 & regA ; imm2531 & jaddr9e
+ 
+ 
+ #
+@@ -200,46 +191,26 @@
+ #
+ 
+ 
+-:ja regA, imm10, jaddr9e is group=7 & ins0712=0x38 & imm0406 & regA ; imm2531 & jaddr9e
+-[ imm10 = (imm0406 << 7) | imm2531; ]
+-{
+-    if (regA > imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ja regA, imm10, jaddr9e is group=7 & ins0712=0x38 & imm0406 & regA ; imm2531 & jaddr9e
+ 
+ #
+ # if (rA >= imm10) goto pcrel9m2
+ #
+ 
+ 
+-:jae regA, imm10, jaddr9e is group=7 & ins0712=0x32 & imm0406 & regA ; imm2531 & jaddr9e
+-[ imm10 = (imm0406 << 7) | imm2531; ]
+-{
+-    if (regA >= imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jae regA, imm10, jaddr9e is group=7 & ins0712=0x32 & imm0406 & regA ; imm2531 & jaddr9e
+ 
+ #
+ # if (rA < imm10) goto pcrel9m2
+ #
+ 
+ 
+-:jb regA, imm10, jaddr9e is group=7 & ins0712=0x33 & imm0406 & regA ; imm2531 & jaddr9e
+-[ imm10 = (imm0406 << 7) | imm2531; ]
+-{
+-    if (regA < imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb regA, imm10, jaddr9e is group=7 & ins0712=0x33 & imm0406 & regA ; imm2531 & jaddr9e
+ 
+ #
+ # if (rA >= imm10) goto pcrel9m2
+ #
+-:jbe regA, imm10, jaddr9e is group=7 & ins0712=0x39 & imm0406 & regA ; imm2531 & jaddr9e
+-[ imm10 = (imm0406 << 7) | imm2531; ]
+-{
+-    if (regA >= imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jbe regA, imm10, jaddr9e is group=7 & ins0712=0x39 & imm0406 & regA ; imm2531 & jaddr9e
+ 
+ ##
+ # Unsigned conditional jumps (reg/imm10/pcrel9m2)
+@@ -248,12 +219,7 @@
+ #
+ # if (rA != #imm10s) goto pcrel9m2
+ #
+-:jne regA, #imm10s is group=7 & ins0712=0x31 & imm0406s & regA ; imm2531 & jaddr9e
+-[ imm10s = (imm0406s << 7) | imm2531; ]
+-{
+-    if (regA != imm10s)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne regA, #imm10s is group=7 & ins0712=0x31
+ 
+ ##
+ # Signed conditional jumps (reg/reg/imm10)
+@@ -263,41 +229,25 @@
+ # ifs (rB < rA) goto reladdr9
+ # => jl rB, rA, reladdr9
+ #
+-:jl eregA, regA, jaddr9e is group=7 & ins0412=0xd8 & regA; eregA & jaddr9e
+-{
+-    if (eregA s< regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jl eregA, regA, jaddr9e is group=7 & ins0412=0xd8 & regA; eregA & jaddr9e
+ 
+ #
+ # ifs (rB > rA) goto reladdr9
+ # => jg rB, rA, reladdr9
+ #
+-:jg eregA, regA, jaddr9e is group=7 & ins0412=0xe0 & regA; eregA & jaddr9e
+-{
+-    if (eregA s> regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg eregA, regA, jaddr9e is group=7 & ins0412=0xe0 & regA; eregA & jaddr9e
+ 
+ #
+ # ifs (rB <= rA) goto reladdr9
+ # => jle rB, rA, reladdr9
+ #
+-:jle eregA, regA, jaddr9e is group=7 & ins0412=0xe8 & regA; eregA & jaddr9e
+-{
+-    if ((eregA s< regA) || (eregA == regA))
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jle eregA, regA, jaddr9e is group=7 & ins0412=0xe8 & regA; eregA & jaddr9e
+ 
+ #
+ # ifs (rB >= rA) goto reladdr9
+ # => jge rB, rA, reladdr9
+ #
+-:jge eregA, regA, jaddr9e is group=7 & ins0412=0xd0 & regA; eregA & jaddr9e
+-{
+-    if ((eregA s> regA) || (eregA == regA))
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jge eregA, regA, jaddr9e is group=7 & ins0412=0xd0 & regA; eregA & jaddr9e
+ 
+ ##
+ # Unsigned conditional jumps (reg/reg/imm10)
+@@ -328,61 +278,37 @@
+ # if (rB < rA) goto reladdr9
+ # => jb rB, rA, reladdr9
+ #
+-:jb eregA, regA, jaddr9e is group=7 & ins0412=0x98 & regA; eregA & jaddr9e
+-{
+-    if (eregA < regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb eregA, regA, jaddr9e is group=7 & ins0412=0x98 & regA; eregA & jaddr9e
+ 
+ # 
+ # if (rB > rA) goto reladdr9
+ # => ja rB, rA, reladdr9
+ #
+-:ja eregA, regA, jaddr9e is group=7 & ins0412=0xC0 & regA; eregA & jaddr9e
+-{
+-    if (eregA > regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ja eregA, regA, jaddr9e is group=7 & ins0412=0xC0 & regA; eregA & jaddr9e
+ 
+ #
+ # if (rB >= rA) goto reladdr9
+ # => jge rB, rA, reladdr9
+ #
+-:jae eregA, regA, jaddr9e is group=7 & ins0412=0x90 & regA; eregA & jaddr9e
+-{
+-    if (eregA >= regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jae eregA, regA, jaddr9e is group=7 & ins0412=0x90 & regA; eregA & jaddr9e
+ 
+ # Jump to jaddr9e if unsigned value of rB <= rA
+ # if (rB <= rA) goto reladdr9
+ # => jbe rB, rA, reladdr9
+ #
+-:jbe eregA, regA, jaddr9e is group=7 & ins0412=0xC8 & regA; eregA & jaddr9e
+-{
+-    if (eregA <= regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jbe eregA, regA, jaddr9e is group=7 & ins0412=0xC8 & regA; eregA & jaddr9e
+ 
+ # Jump to jaddr9e if unsigned value of rB <= rA
+ # if (rB != rA) goto reladdr9
+ # => jne rB, rA, reladdr9
+ #
+-:jne eregA, regA, jaddr9e is group=7 & ins0412=0x88 & regA; eregA & jaddr9e
+-{
+-    if (eregA != regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne eregA, regA, jaddr9e is group=7 & ins0412=0x88 & regA; eregA & jaddr9e
+ 
+ # Jump to jaddr9e if unsigned value of rB <= rA
+ # if (rB = rA) goto reladdr9
+ # => je rB, rA, reladdr9
+ #
+-:je eregA, regA, jaddr9e is group=7 & ins0412=0x80 & regA; eregA & jaddr9e
+-{
+-    if (eregA == regA)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :je eregA, regA, jaddr9e is group=7 & ins0412=0x80 & regA; eregA & jaddr9e
+ 
+ ##
+ # Signed conditional jumps (register/imm10)
+@@ -391,43 +317,23 @@
+ # jump to jaddr9e if signed value of rA is lower than #imm10
+ # ifs (rA < #imm10) goto jaddr9e
+ # => jl rA, #imm10, jaddr9e
+-:jl regA, #imm10, jaddr9e is group=7 & ins0712=0x3b & imm0406s & regA; imm2531 & jaddr9e
+-[imm10 = (imm0406s << 7) | imm2531;]
+-{
+-    if (regA s< imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jl regA, #imm10, jaddr9e is group=7 & ins0712=0x3b & imm0406s & regA; imm2531 & jaddr9e
+ 
+ # jump to jaddr9e if signed value of rA is greater than #imm10
+ # ifs (rA > #imm10) goto jaddr9e
+ # => jg rA, #imm10, jaddr9e
+-:jg regA, #imm10, jaddr9e is group=7 & ins0712=0x3c & imm0406s & regA; imm2531 & jaddr9e
+-[imm10 = (imm0406s << 7) | imm2531;]
+-{
+-    if (regA s> imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg regA, #imm10, jaddr9e is group=7 & ins0712=0x3c & imm0406s & regA; imm2531 & jaddr9e
+ 
+ # jump to jaddr9e if signed value of rA is lower or equal to #imm10
+ # ifs (rA <= #imm10) goto jaddr9e
+ # => jle rA, #imm10, jaddr9e
+-:jle regA, #imm10, jaddr9e is group=7 & ins0712=0x3d & imm0406s & regA; imm2531 & jaddr9e
+-[imm10 = (imm0406s << 7) | imm2531;]
+-{
+-    if (regA s<= imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jle regA, #imm10, jaddr9e is group=7 & ins0712=0x3d & imm0406s & regA; imm2531 & jaddr9e
+ 
+ 
+ # jump to jaddr9e if signed value of rA is greater or equal to #imm10
+ # ifs (rA >= #imm10) goto jaddr9e
+ # => jge rA, #imm10, jaddr9e
+-:jge regA, #imm10, jaddr9e is group=7 & ins0712=0x3a & imm0406s & regA; imm2531 & jaddr9e
+-[imm10 = (imm0406s << 7) | imm2531;]
+-{
+-    if (regA s>= imm10)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jge regA, #imm10, jaddr9e is group=7 & ins0712=0x3a & imm0406s & regA; imm2531 & jaddr9e
+ 
+ ##
+ # Signed conditional jumps (register/register/pcrel16sm2)
+@@ -437,38 +343,22 @@
+ #
+ # ifs (rA > rB) goto pcrel16sm2
+ # 
+-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4c ; eregA & eregB & imm1623=0 ; jaddr16e
+-{
+-    if (eregA s> eregB)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4c ; eregA & eregB & imm1623=0 ; jaddr16e
+ 
+ #
+ # ifs (rA >= rB) goto pcrel16sm2
+ # 
+-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4a ; eregA & eregB & imm1623=0 ; jaddr16e
+-{
+-    if (eregA s>= eregB)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4a ; eregA & eregB & imm1623=0 ; jaddr16e
+ 
+ #
+ # ifs (rA < rB) goto pcrel16sm2
+ # 
+-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4b ; eregA & eregB & imm1623=0 ; jaddr16e
+-{
+-    if (eregA s< eregB)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4b ; eregA & eregB & imm1623=0 ; jaddr16e
+ 
+ #
+ # ifs (rA <= rB) goto pcrel16sm2
+ # 
+-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4d ; eregA & eregB & imm1623=0 ; jaddr16e
+-{
+-    if (eregA s<= eregB)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4d ; eregA & eregB & imm1623=0 ; jaddr16e
+ 
+ 
+ ##
+@@ -478,11 +368,7 @@
+ #
+ # ifs (rA < imm12) goto pcrel16sm2
+ #
+-:jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f0b ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA s< imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f0b ; eregA & imm1627 ; jaddr16e
+ 
+ 
+ ##
+@@ -492,56 +378,32 @@
+ #
+ # if (rA == rB) goto pcrel16sm2
+ #
+-:je eregA, eregC, jaddr16e is group=7 & ins0012=0x1f40 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA == eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :je eregA, eregC, jaddr16e is group=7 & ins0012=0x1f40 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ #
+ # if (rA != rB) goto pcrel16sm2
+ #
+-:jne eregA, eregC, jaddr16e is group=7 & ins0012=0x1f41 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA != eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne eregA, eregC, jaddr16e is group=7 & ins0012=0x1f41 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ #
+ # if (rA >= rB) goto pcrel16sm2
+ #
+-:jge eregA, eregC, jaddr16e is group=7 & ins0012=0x1f42 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA >= eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jge eregA, eregC, jaddr16e is group=7 & ins0012=0x1f42 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ #
+ # if (rA < rB) goto pcrel16sm2
+ #
+-:jl eregA, eregC, jaddr16e is group=7 & ins0012=0x1f43 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA < eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jl eregA, eregC, jaddr16e is group=7 & ins0012=0x1f43 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ #
+ # if (rA > rB) goto pcrel16sm2
+ #
+-:jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f48 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA > eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f48 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ #
+ # if (rA <= rB) goto pcrel16sm2
+ #
+-:jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f49 ; eregA & eregC & imm1623=0 ; jaddr16e
+-{
+-    if (eregA <= eregC)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f49 ; eregA & eregC & imm1623=0 ; jaddr16e
+ 
+ ##
+ # Unsigned conditional jumps (register/imm12/pcrel16sm2)
+@@ -550,20 +412,12 @@
+ #
+ # if (rA == #imm12) goto pcrel16sm2
+ #
+-:je eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f00 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA == imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :je eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f00 ; eregA & imm1627 ; jaddr16e
+ 
+ #
+ # if (rA != #imm12) goto pcrel16sm2
+ #
+-:jne eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f01 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA != imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f01 ; eregA & imm1627 ; jaddr16e
+ 
+ # Decrement register and jump if not zero
+ # if (--rA != 0) goto pcrel16sm2
+@@ -577,38 +431,22 @@
+ #
+ # if (rA >= #imm12) goto pcrel16sm2
+ #
+-:jae eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f02 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA >= imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jae eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f02 ; eregA & imm1627 ; jaddr16e
+ 
+ #
+ # if (rA < #imm12) goto pcrel16sm2
+ #
+-:jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f03 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA < imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f03 ; eregA & imm1627 ; jaddr16e
+ 
+ #
+ # if (rA > #imm12) goto pcrel16sm2
+ #
+-:ja eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f08 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA > imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ja eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f08 ; eregA & imm1627 ; jaddr16e
+ 
+ #
+ # if (rA <= #imm12) goto pcrel16sm2
+ #
+-:jbe eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f09 ; eregA & imm1627 ; jaddr16e
+-{
+-    if (eregA <= imm1627)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jbe eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f09 ; eregA & imm1627 ; jaddr16e
+ 
+ ##
+ # Unsigned conditional jumps (register/packedimm32/pcrel16sm2)
+@@ -617,66 +455,38 @@
+ #
+ # if (rA == #packedimm32) goto pcrel16sm2
+ #
+-:je eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f20 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA == packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :je eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f20 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if (rA != #packedimm32) goto pcrel16sm2
+ #
+-:jne eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f21 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA != packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jne eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f21 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if (rA >= #packedimm32) goto pcrel16sm2
+ #
+-:jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f22 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA >= packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f22 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if (rA < #packedimm32) goto packedimm12
+ #
+-:jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f23 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA < packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f23 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if (rA > #packedimm32) goto pcrel16sm2
+ #
+-:ja eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f28 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA > packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ja eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f28 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if (rA <= #packedimm32) goto pcrel16sm2
+ #
+-:jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f29 ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA <= packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f29 ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # if ((rA & imm7) != 0) goto pcrel9m2
+ # => jmnz: jump if mask not zero
+ #
+-:jmnz regA, #imm2531, jaddr9e is group=7 & ins0412=0x85 & regA ; imm2531 & jaddr9e
+-{
+-    if ((regA & imm2531) != 0)
+-        goto jaddr9e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jmnz regA, #imm2531, jaddr9e is group=7 & ins0412=0x85 & regA ; imm2531 & jaddr9e
+ 
+ #
+ # if ((rA & mask) == 0) goto pcrel16sm2
+@@ -701,29 +511,17 @@
+ #
+ # ifs (rA < #packedimm32) goto pcrel16sm2
+ #
+-:jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2b ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA s< packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2b ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # ifs (rA <= #packedimm32) goto pcrel16sm2
+ #
+-:jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f0d ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA s<= packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f0d ; eregA & packedimm12 ; jaddr16e
+ 
+ #
+ # ifs (rA >= #packedimm32) goto pcrel16sm2
+ #
+-:jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2a ; eregA & packedimm12 ; jaddr16e
+-{
+-    if (eregA s>= packedimm12)
+-        goto jaddr16e;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2a ; eregA & packedimm12 ; jaddr16e
+ 
+ ###########################################################################################
+ # Code repeat     ( Impossible to implement? )
+@@ -732,14 +530,7 @@
+ #
+ # rep nwords, rA { <nwords> instruction words }
+ #
+-:rep nwords, regA is group=0 & ins0812=0x03 & regA & imm0407
+-[ nwords = (imm0407 << 1) + 2; ]
+-{
+-    # Skip instructions if counter is zero
+-    if (regA == 0) goto inst_next;
+-        regA = regA - 1;
+-    delayslot(nwords);
+-}
++# [GK10 2026-12-05] replaced in pi32v2_ins_gk10.sinc: :rep nwords, regA is group=0 & ins0812=0x03 & regA & imm0407
+ 
+ #
+ # rep nwords, uimm5  { <nwords> instruction words }
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_shiftrot.sinc sleigh-modified/pi32v2_ins_shiftrot.sinc
+--- sleigh-original/pi32v2_ins_shiftrot.sinc	2026-12-04 22:23:57.746990300 +0100
++++ sleigh-modified/pi32v2_ins_shiftrot.sinc	2026-12-05 01:39:57.697467700 +0100
+@@ -86,7 +86,7 @@
+ #
+ # rA = rB >> imm6
+ # => lsl rA, rB, imm6
+-:lsl eregA, eregB, imm6 is group=7 & ins0011=0x1c0 ; eregA & eregB & imm2627=2 & imm2425 & imm1619
++:lsr eregA, eregB, imm6 is group=7 & ins0011=0x1c0 ; eregA & eregB & imm2627=2 & imm2425 & imm1619
+ [imm6 = (imm2425 << 4) | imm1619;]
+ {
+     eregA = eregB >> imm6;
+@@ -95,20 +95,12 @@
+ #
+ # rA_rB >>= #imm6
+ #
+-:lsr edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2627=0 & eregB=0 & imm1619 & imm2425
+-[ imm6 = (imm2425 << 4) | imm1619; ]
+-{
+-    edregA = edregA >> imm6;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lsr edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2627=0 & eregB=0 & imm1619 & imm2425
+ 
+ #
+ # rA_rB <<= #imm6
+ #
+-:lsl edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2627=2 & eregB=0 & imm1619 & imm2425
+-[ imm6 = (imm2425 << 4) | imm1619; ]
+-{
+-    edregA = edregA << imm6;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lsl edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2627=2 & eregB=0 & imm1619 & imm2425
+ 
+ ###########################################################################################
+ # (Q) Arithmetic shift left
+diff -ru --strip-trailing-cr -x '*.sla*' sleigh-original/pi32v2_ins_stack.sinc sleigh-modified/pi32v2_ins_stack.sinc
+--- sleigh-original/pi32v2_ins_stack.sinc	2026-12-04 22:23:57.749067400 +0100
++++ sleigh-modified/pi32v2_ins_stack.sinc	2026-12-05 01:39:57.697467700 +0100
+@@ -273,7 +273,7 @@
+ # [--sp] = {...regs, r3}
+ # => push {...regs, r3}
+ #
+-:push {pushreglist3} is group=0 & ins0412=0x046 & ins0003>0 & ins0003 & pushreglist3
++:push {pushreglist3} is group=0 & ins0412=0x046 & ins0003 & pushreglist3
+ [ counter = ins0003 & 0xf; ]
+ {
+     mult_addr = sp;
+@@ -296,7 +296,7 @@
+ # [--sp] = {reg, ...}
+ # => push {reg, ...}
+ #
+-:push {pshmap} is group=7 & ins0011=0x8D8 ; pshmap
++:push {pshmap} is group=7 & ins1112=1 & ins0011=0x8D8 ; pshmap
+ {
+     mult_addr = sp;
+     build pshmap;
+@@ -307,7 +307,7 @@
+ # {reg, ...} = [sp++]
+ # => pop {reg, ...}
+ #
+-:pop {popmap} is group=7 & ins0011=0x8D4 ; popmap
++:pop {popmap} is group=7 & ins1112=1 & ins0011=0x8D4 ; popmap
+ {
+     mult_addr = sp;
+     build popmap;
+@@ -318,7 +318,7 @@
+ # [--sp] = {rets, reg, ...}
+ # => push {rets, reg, ...}
+ #
+-:push {rets, pshmap} is group=7 & ins0011=0x8D9 & rets ; pshmap
++:push {rets, pshmap} is group=7 & ins1112=1 & ins0011=0x8D9 & rets ; pshmap
+ {
+     mult_addr = sp;
+     pushreg(rets);
+@@ -330,7 +330,7 @@
+ # {rets, reg, ...} = [sp++]
+ # => pop {rets, reg, ...}
+ #
+-:pop {pc, popmap} is group=7 & ins0011=0x8D5 & pc ; popmap
++:pop {pc, popmap} is group=7 & ins1112=1 & ins0011=0x8D5 & pc ; popmap
+ {
+     mult_addr = sp;
+     build popmap;
+@@ -363,12 +363,7 @@
+ # [sp+imm8] = rA
+ # => sw rA, [sp+imm8]
+ #
+-:sw eregA, [sp+imm8] is group=7 & ins0011=0x9d4 & sp ; eregA & imm1616=1 & imm1719 & imm2427
+-[ imm8 = (imm1719 << 1) | (imm2427 << 4); ]
+-{
+-    addr:4 = sp + imm8;
+-    *:4 addr = eregA;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :sw eregA, [sp+imm8] is group=7 & ins0011=0x9d4 & sp ; eregA & imm1616=1 & imm1719 & imm2427
+ 
+ #
+ # rA = [sp+#imm5]
+@@ -385,18 +380,13 @@
+ # rA = [sp+imm8]
+ # => lw rA, [sp+imm8]
+ #
+-:lw eregA, [sp+imm8] is group=7 & ins0011=0x9d4 & sp ; eregA & imm1616=0 & imm1719 & imm2427
+-[ imm8 = (imm1719 << 1) | (imm2427 << 4); ]
+-{
+-    addr:4 = sp + imm8;
+-    eregA = *:4 addr;
+-}
++# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :lw eregA, [sp+imm8] is group=7 & ins0011=0x9d4 & sp ; eregA & imm1616=0 & imm1719 & imm2427
+ 
+ #
+ # d[sp+imm12] = rB_rA
+ # => sdw rB_rA, [sp+imm12]
+ #
+-:sdw edregA, [sp+imm12] is group=7 & ins0011=0x9d0 & sp; edregA & imm1616=1 & imm1627
++:sdw edregA, [sp+imm12] is group=7 & ins1112=1 & ins0011=0x9d0 & sp; edregA & imm1616=1 & imm1627
+ [ imm12 = (imm1627 & 0xffe); ]
+ {
+     addr:4 = sp + imm12;
+@@ -407,7 +397,7 @@
+ # h[sp+imm12] = rA
+ # => sh rA, [sp+imm12]
+ #
+-:sh eregA, [sp+imm12] is group=7 & ins0011=0x9d8 & sp; eregA & imm1616=1 & imm1627
++:sh eregA, [sp+imm12] is group=7 & ins1112=1 & ins0011=0x9d8 & sp; eregA & imm1616=1 & imm1627
+ [ imm12 = (imm1627 & 0xffe); ]
+ {
+     addr:4 = sp + imm12;
+@@ -418,7 +408,7 @@
+ # b[sp+imm12] = rA
+ # => sb rA, [sp+imm12]
+ #
+-:sb eregA, [sp+imm1627] is group=7 & ins0011=0x9de & sp; eregA & imm1627
++:sb eregA, [sp+imm1627] is group=7 & ins1112=1 & ins0011=0x9de & sp; eregA & imm1627
+ {
+     addr:4 = sp + imm1627;
+     *:1 addr = eregA:1;
+@@ -428,7 +418,7 @@
+ # rA = b[sp+imm12] (s)
+ # => lb.s rA, [sp+imm12] (signed)
+ #
+-:lb.s eregA, [sp+imm1627] is group=7 & ins0011=0x9dd & sp ; eregA & imm1627
++:lb.s eregA, [sp+imm1627] is group=7 & ins1112=1 & ins0011=0x9dd & sp ; eregA & imm1627
+ {
+     addr:4 = sp + imm1627;
+     eregA = sext(*:1 addr);
+@@ -439,7 +429,7 @@
+ # rB_rA = d[sp+imm12]
+ # => ldw rB_rA, [sp+imm12]
+ #
+-:ldw edregA, [sp+imm12] is group=7 & ins0011=0x9d0 & sp; edregA & imm1616=0 & imm1627
++:ldw edregA, [sp+imm12] is group=7 & ins1112=1 & ins0011=0x9d0 & sp; edregA & imm1616=0 & imm1627
+ [ imm12 = (imm1627 & 0xffe); ]
+ {
+     addr:4 = sp + imm12;
+@@ -460,7 +450,7 @@
+ # rA = h[sp+imm12] (u)
+ # => lh rA, [sp+imm12]
+ #
+-:lh eregA, [sp+imm12] is group=7 & ins0011=0x9d8 & sp; eregA & imm1616=0 & imm1627
++:lh eregA, [sp+imm12] is group=7 & ins1112=1 & ins0011=0x9d8 & sp; eregA & imm1616=0 & imm1627
+ [ imm12 = (imm1627 & 0xffe); ]
+ {
+     addr:4 = sp + imm12;
+@@ -471,7 +461,7 @@
+ # rA = [sp+imm12] (unsigned)
+ # => lb rA, [sp+imm12]
+ #
+-:lb eregA, [sp+imm1627] is group=7 & ins0011=0x9dc & sp; eregA & imm1627
++:lb eregA, [sp+imm1627] is group=7 & ins1112=1 & ins0011=0x9dc & sp; eregA & imm1627
+ {
+     addr:4 = sp + imm1627;
+     eregA = *:1 addr;

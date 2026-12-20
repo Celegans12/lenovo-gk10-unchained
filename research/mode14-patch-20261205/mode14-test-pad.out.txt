@@ -1,0 +1,102 @@
+
+=================================================================== test mode14_copies_palette
+--- mode fixed
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 112 instructions: r0=0x0 r1=0x0
+RAM writes outside the stack (5 ranges; final values):
+    000075bb 0x75bb                     = 00
+    000075fc 0x75fc                     = 00 00
+    00007624 0x7624                     = 00 00
+    00007700 0x7700                     = 00 00 00 00
+    00007964 0x7964                     = 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83
+stack bytes written: 0
+expect 0x1E1E80E returns : FAIL
+expect mem 0x7964 = 111213212223313233414243515253616263717273818283 : PASS (got 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83)
+--- mode raw
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 112 instructions: r0=0x0 r1=0x0
+RAM writes outside the stack (5 ranges; final values):
+    000075bb 0x75bb                     = 00
+    000075fc 0x75fc                     = 00 00
+    00007624 0x7624                     = 00 00
+    00007700 0x7700                     = 00 00 00 00
+    00007964 0x7964                     = 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83
+stack bytes written: 0
+[raw] expect 0x1E1E80E returns : FAIL
+[raw] expect mem 0x7964 = 111213212223313233414243515253616263717273818283 : PASS (got 11 12 13 21 22 23 31 32 33 41 42 43 51 52 53 61 62 63 71 72 73 81 82 83)
+RAW vs FIXED: identical results
+
+=================================================================== test mode15_leaves_frame
+--- mode fixed
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 6 instructions: r0=0x0 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 0
+trace:
+    01e1e80e  lb.z r0,[r8 + 0x1a]                          | r0=0 r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e80e: lb.z r0,[r8 + 0x1a]
+    01e1e812  if (r0 > #0xd) goto 0x01e2cd24               | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e812: if (r0 > #0xd) goto 0x01e2cd24
+    01e2cd24  if (r0 != #0xe) goto 0x01e1fd66              | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e2cd24: if (r0 != #0xe) goto 0x01e1fd66
+    01e1fd66  lb.z r1,[r8 + 0x12]                          | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fd66: lb.z r1,[r8 + 0x12]
+    01e1fd6a  jz r1,0x01e1fdb6                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fd6a: jz r1,0x01e1fdb6
+    01e1fdb6  mov r0,#0x0                                  | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fdb6: mov r0,#0x0
+expect 0x1E1E80E returns : FAIL
+expect mem 0x7964 = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA : PASS (got aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa)
+--- mode raw
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 6 instructions: r0=0x0 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 0
+trace:
+    01e1e80e  (not in listing)                             | r0=0 r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e80e: lb.z r0,[r8 + 0x1a]
+    01e1e812  (not in listing)                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e812: if (r0 > #0xd) goto 0x01e2cd24
+    01e2cd24  (not in listing)                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e2cd24: if (r0 != #0xe) goto 0x01e1fd66
+    01e1fd66  (not in listing)                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fd66: lb.z r1,[r8 + 0x12]
+    01e1fd6a  (not in listing)                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fd6a: jz r1,0x01e1fdb6
+    01e1fdb6  (not in listing)                             | r0=f r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1fdb6: mov r0,#0x0
+[raw] expect 0x1E1E80E returns : FAIL
+[raw] expect mem 0x7964 = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA : PASS (got aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa)
+RAW vs FIXED: identical results
+
+=================================================================== test mode13_still_uses_table
+--- mode fixed
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 5 instructions: r0=0xd r1=0x1a
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 0
+trace:
+    01e1e80e  lb.z r0,[r8 + 0x1a]                          | r0=0 r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e80e: lb.z r0,[r8 + 0x1a]
+    01e1e812  if (r0 > #0xd) goto 0x01e2cd24               | r0=d r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e812: if (r0 > #0xd) goto 0x01e2cd24
+    01e1e818  lsl r1,r0,0x1                                | r0=d r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e818: lsl r1,r0,0x1
+    01e1e81a  mov r9,#0x1e25d90                            | r0=d r1=1a r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e81a: mov r9,#0x1e25d90
+    01e1e820  mov r10,#0x52a4                              | r0=d r1=1a r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e820: mov r10,#0x52a4
+expect 0x1E1E80E returns : FAIL
+--- mode raw
+call 0x1E1E80E(r8=0x7560) -> max steps reached after 5 instructions: r0=0xd r1=0x1a
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 0
+trace:
+    01e1e80e  (not in listing)                             | r0=0 r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e80e: lb.z r0,[r8 + 0x1a]
+    01e1e812  (not in listing)                             | r0=d r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e812: if (r0 > #0xd) goto 0x01e2cd24
+    01e1e818  (not in listing)                             | r0=d r1=0 r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e818: lsl r1,r0,0x1
+    01e1e81a  (not in listing)                             | r0=d r1=1a r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e81a: mov r9,#0x1e25d90
+    01e1e820  (not in listing)                             | r0=d r1=1a r2=0 r3=0 r4=0 r5=0 r6=0 r7=0 sp=2b000
+          emu decoded 01e1e820: mov r10,#0x52a4
+[raw] expect 0x1E1E80E returns : FAIL
+RAW vs FIXED: identical results
+SUMMARY mode14-test.txt: 3 tests, expectations 2 pass / 3 fail, raw-vs-fixed differences in 0 tests

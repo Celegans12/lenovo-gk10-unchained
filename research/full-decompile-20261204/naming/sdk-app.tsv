@@ -1,0 +1,3 @@
+address	kind	name	confidence	evidence
+01e209bc	function	ble_gatt_server_characteristic_ccc_set	medium	same compiled code (ratio 1.0, next best 0.0) as the JieLi SDK app function of that name (sdkmatch/app_match.py)
+01e20dc4	function	board_set_soft_poweroff	medium	compiled-code similarity 0.83 to the SDK app board_set_soft_poweroff (sdkmatch/app_match.py); was pwr_poweroff_gpio_config

@@ -1,0 +1,164 @@
+address	kind	name	confidence	evidence
+01e080f4	function	btcrypt_safer_key_schedule	high	SAFER+ key schedule: 17-byte key with XOR parity byte, per-round rotl3, bias bytes from 0x1e08003, 0x110-byte round-key buffer
+01e081ac	function	btcrypt_safer_pht_layer	high	8x pseudo-Hadamard transform on byte pairs (b'=a+b, a'=2a+b), called between SAFER+ rounds
+01e081cc	function	btcrypt_safer_armenian_shuffle	high	fixed 16-byte permutation applied between PHT layers in SAFER+ round
+01e08246	function	btcrypt_safer_ar	high	SAFER+ Ar/Ar': 8 rounds, xor/add mask 0x9999, exp table 0x1e07de4 (01 2d e2 93 = 45^i mod 257) and log table; flag re-adds input at round 3 (Ar')
+01e08410	function	btcrypt_e1_hash	high	Bluetooth E1/E3 hash: Ar then Ar' with key-offset constants +233 ^229 +223 ^193 +179 ^167 +149 ^131 (K~), cyclic-expanded address input
+01e08562	function	btcrypt_e1_hash_addr6	medium	wrapper calling btcrypt_e1_hash with L=6 (BD_ADDR length); only caller FUN_01e15dcc in RCSP code
+01e08734	function	lib_noop_1e08734	high	empty function body (just return), called from task_sys_event
+01e0889a	function	lib_le_read_16	high	returns *(u16*)(buf+pos); used to parse HCI event fields
+01e088a8	function	lib_list_iter_has_next	high	btstack linked_list_iterator has_next on {advance_on_next,prev,curr}
+01e088c4	function	lib_list_iter_next	high	btstack linked_list_iterator next: sets advance flag, steps prev/curr
+01e088e4	function	hci_conn_for_handle	high	iterates connection list 0xa540 and returns entry whose u16 at +4 equals the handle
+01e08912	function	att_ccc_get	medium	scans 0x18-entry table {att_handle, conn<<4 or cfg} at g_att_send_ctrl, returns cfg nibble; called from ble_att_read_callback
+01e08942	function	att_get_valid_send_len	medium	ble_user_cmd_prepare cmd 9 (ATT_VAILD_LEN): per-conn payload size (default 20) limited by send-fifo free space
+01e089cc	function	att_send_data_to_fifo	medium	ble_user_cmd_prepare cmd 10/0x1a/0x22: writes 6-byte header (conn,att_handle,type<<12 or len) plus payload chunks into send fifo
+01e08ae0	function	att_get_first_conn_handle	medium	returns first nonzero conn handle (u16>>6) from att send control block slots
+01e08b02	function	att_send_init	medium	ble_user_cmd_prepare cmd 7 (ATT_SEND_INIT): 0xbc-byte control block, 8 conn slots default payload 0x14, fifo init on rest of buffer
+01e08bb0	function	btstack_task_wakeup	high	os_taskq_post_type("btstack",0xff,0)
+01e08bbe	function	lib_list_remove	high	singly linked list remove item (btstack_linked_list_remove)
+01e08bd0	function	btstack_process_list_remove	medium	removes item from list 0x3928 whose callbacks task_btstack runs after every message
+01e08bda	function	ble_stack_exit	medium	ble_user_cmd_prepare cmd 14 (STACK_EXIT): disconnects all conns with reason 0x13, wakes btstack, waits for state flag to clear
+01e08c44	function	ble_user_cmd_prepare	high	JieLi BLE command API: argc<=5, ADV_DATA/RSP_DATA (3/4) len<=31, ATT_SEND_INIT 7, ATT_VAILD_LEN 9, STACK_EXIT 14; posts to btstack task
+01e08ebc	function	lib_le_store_32	high	stores u32 little-endian at buf+pos (btstack little_endian_store_32)
+01e08ee2	function	lib_be_store_32_at_12	high	stores u32 big-endian at bytes 12..15 of buffer (passkey into SM TK)
+01e08ef2	function	lib_le_store_16	high	stores u16 little-endian at buf+pos (btstack little_endian_store_16)
+01e08f02	function	att_ccc_clear_conn	medium	zeroes every CCC table entry whose conn field matches
+01e08f2a	function	ble_conn_tx_idle	medium	true when no conn or the conn's in-flight ACL packet count (+0x4d6) is zero
+01e08f64	function	ble_is_disconnected	medium	returns 1 unless a conn handle from att slots resolves via hci_conn_for_handle
+01e08f96	function	lib_crc16_ccitt_nibble	high	nibble-table CRC16 with table 0x1e0887a = 0000 1021 2042 3063 (poly 0x1021)
+01e08fce	function	btctl_derive_bd_addr_crc16	medium	builds 6-byte address from bytes at 0x4380 plus CRC16 of them; result passed to address setter during BT init
+01e0900c	function	btstack_task_start	high	waits until controller ready then task_create(task_btstack,0,"btstack")
+01e09046	function	lib_reverse_48	high	copies 6 bytes in reverse order (btstack reverse_bd_addr)
+01e09056	function	smp_bonddb_read_entry	high	cfg_syscfg_read(0x76+index, 0x3b bytes); valid only when tag nibble at +0x26 is 0xa0
+01e0908e	function	smp_bonddb_delete_entry	high	writes 0x3b bytes of 0xff to syscfg 0x76+index and renumbers/rewrites index record 0x75
+01e090fe	function	smp_bonddb_delete_matching	medium	deletes bond entries whose stored address matches; called from link_switch_channel
+01e09232	function	smp_addr_matches_rpa_or_identity	high	if (addr[0]&0xc0)==0x40 runs ah(irk,prand) and compares 3-byte hash, else memcmp 6
+01e09284	function	smp_bonddb_find_addr	medium	loops bond entries, matches by identity addr or RPA via smp_addr_matches_rpa_or_identity
+01e092fc	function	smp_bonddb_get_identity_addr	medium	looks up peer in bond db and copies stored identity address when flag bit set
+01e0937e	function	bt_post_sys_event	medium	fills sys event type 0x10 (BT) with 6-byte addr and args, calls sys_event_notify
+01e093a6	function	bt_post_con_status_event	medium	posts BT sys event with type 0x434f4e00 ('CON\0') when status nonzero
+01e093c6	function	btstack_shutdown	medium	stack exit, polls exit-check table 0x1e08780 up to 16x, posts 0x400004 with semaphore, task_kill("btstack")
+01e09464	function	att_ccc_set	medium	updates or inserts {att_handle, conn<<4 or cfg} in 0x18-entry CCC table, clears on cfg 0
+01e094f4	function	lib_list_add_tail	high	appends item to singly linked list if not already present (btstack_linked_list_add_tail)
+01e09508	function	hci_add_event_handler	high	adds handler item to list 0xa544 iterated by hci_emit_event
+01e09526	function	smp_bonddb_clear_all	high	erases every syscfg 0x76+i bond record and resets index record 0x75
+01e09588	function	smp_bonddb_init	high	loads index record syscfg 0x75 (14 bytes, magic 8, max 10 entries), validates/repairs entries
+01e096ee	function	l2cap_register_fixed_channel	high	maps CID 4->slot0, 6->slot1, 2->slot2 in handler table 0xa788 (btstack fixed channel index)
+01e09712	function	hci_register_app_event_handler	medium	sets callback FUN_01e15394 in item 0xa76c and adds it to HCI event handler list 0xa544
+01e09728	function	l2cap_register_app_packet_handler	medium	sets 0xa77c to FUN_01e15394; l2cap packet handler forwards conn-param events to it
+01e09738	function	l2cap_set_max_le_mtu	high	clamps MTU to 23..517 (0x17..0x205) and stores in 0x392c
+01e09756	function	att_ccc_clear_all	medium	zeroes all 0x18 CCC table words
+01e09768	function	hci_init	high	memset hci stack 0xa540 (0x22c), malloc 0x4d8 conn pool, l2cap/att init, registers ble_user_cmd_handler in process list
+01e0989a	function	hci_emit_event	high	iterates handler list 0xa544 calling handler(4=HCI_EVENT_PACKET,0,event,len)
+01e098d8	function	hci_conn_free	medium	returns connection struct to free pool list
+01e098fa	function	hci_conn_for_bd_addr	medium	finds conn by peer address (+0x10) and matching local identity (+0x22)
+01e09970	function	lib_list_add_head	high	prepends item to singly linked list if absent (btstack_linked_list_add)
+01e09984	function	hci_conn_create	high	takes struct from pool, memset 0x4d8, copies addr and type, handle 0xffff, adds to conn list 0xa540
+01e099da	function	hci_free_acl_slots_for_type	medium	computes free ACL slots from controller limit 0xa75a minus in-flight counts (+0x4d6)
+01e09a26	function	hci_free_acl_slots_for_handle	medium	conn lookup then same free ACL slot computation as hci_free_acl_slots_for_type
+01e09a3a	function	lib_le_store_16_b	high	second copy of little-endian u16 store at buf+pos
+01e09a4a	function	hci_send_acl_fragments	medium	splits ACL buffer 0xa548 into controller-sized fragments, sets PB flag 0x1000, counts in-flight per conn
+01e09b0c	function	hci_run	medium	continues pending ACL fragments, then issues LE connection update for conns in state 3
+01e09b96	function	l2cap_create_signaling_packet	high	builds L2CAP signaling PDU from format strings table 0x1e087e4 ("1"/"2"/"D" fields), CID 5
+01e09c52	function	l2cap_send_classic_signaling	medium	classic (BR/EDR) signaling send path; contains sys_cpu_reset (unsupported in this LE-only build)
+01e09caa	function	hci_can_send_acl_now	high	true when packet buffer 0xa755 free and free ACL slots > 0
+01e09cd2	function	hci_reserve_packet_buffer	high	sets 0xa755 busy flag if free, returns success
+01e09cec	function	hci_send_acl_packet_buffer	high	sends reserved ACL buffer 0xa548 (returns 0x57 if not reserved), starts fragmentation
+01e09d54	function	l2cap_send_le_signaling	high	reserves buffer, builds signaling PDU on CID 5 via l2cap_create_signaling_packet and sends it
+01e09d8a	function	lib_list_iter_init	high	iterator {0, list, *list}
+01e09d96	function	hci_conn_iter_init	high	iterator init over connection list 0xa540
+01e09d9e	function	l2cap_run	medium	drains queued signaling responses (reject, info rsp, conn param update rsp 0x13) and pending conn param requests 0x12
+01e09f0c	function	l2cap_dispatch_to_channel	medium	calls channel packet handler or falls back to l2cap global handler
+01e09f34	function	l2cap_emit_credits	medium	emits event 0x74 with local cid and credits to channel handler
+01e09f60	function	l2cap_queue_signaling_reject	medium	queues (handle, sig_id, code 0x1f) response for l2cap_run, max 3 entries
+01e09fa0	function	l2cap_channel_for_local_cid	high	walks channel list matching u16 local cid at +0x1e under irq lock
+01e09fce	function	l2cap_packet_handler	high	ACL: CID 4 ATT, 5 LE signaling (0x12 conn param update req -> event 0x76, 0x13 rsp -> 0x77), 6 SM; HCI events 0x13/0x0e
+01e0a200	function	hci_event_handler	high	handles HCI 0x05 disconnect, 0x13 NOCP, LE meta 0x3e sub 1/2/3/7/10 (conn complete, adv report -> 0xe2, update, data length)
+01e0a6bc	function	hci_can_send_acl_le_now	medium	buffer free and free LE ACL slots > 0
+01e0a6e0	function	l2cap_notify_can_send_now	high	for pending fixed channels emits event 0x78 (CAN_SEND_NOW) with CID 4/6/2
+01e0a74e	function	l2cap_hci_event_handler	medium	on HCI 0x0f/0x13 runs l2cap_run and can-send-now notification
+01e0a794	function	btstack_timer_remove	medium	one-call wrapper around sys_timer_del_alias1
+01e0a79a	function	btstack_exit_check_a81c	medium	entry in btstack exit-check table 0x1e08780: returns busy, else removes 0xa81c from process list and deletes its timer
+01e0a81e	function	hci_vendor_event_handler	medium	handles vendor HCI events 0xf5..0xfe, posts sys events with type 0x48434900 ('HCI\0')
+01e0a898	function	att_set_conn_mtu	medium	ATT_MTU cmd (8/0x1b): stores min(mtu, max at +0xb0) in conn slot
+01e0a8de	function	l2cap_request_can_send_now	high	marks fixed channel (CID 4/6/2) pending, then l2cap_notify_can_send_now
+01e0a90a	function	lib_be_store_16	high	stores u16 big-endian at buf+pos
+01e0a91a	function	lib_reverse_128	high	copies 16 bytes in reverse order
+01e0a92a	function	lib_reverse_48_b	high	second copy of 6-byte reverse copy
+01e0a93a	function	lib_is_null	high	returns param == 0
+01e0a944	function	hci_can_send_acl_now_thunk	high	4-byte thunk into hci_can_send_acl_now body
+01e0a948	function	l2cap_send_prepared_connectionless	high	writes ACL header (handle, len+4) and L2CAP header (len, cid) into 0xa548, sends buffer
+01e0a99a	function	l2cap_send_connectionless	high	reserves buffer, memcpy payload to 0xa550, sends on given CID
+01e0a9c4	function	gap_le_get_own_conn_addr	medium	returns own addr type/addr from conn +0x18/+0x1c, else local public address
+01e0aa08	function	btstack_timer_start	medium	sets unit nibble (1=10ms,2=ms,3=s) and sys_timer_add with scaled period
+01e0aa40	function	lib_be_read_32	high	reads u32 big-endian at buf+pos
+01e0aa58	function	lib_reverse_56	high	copies 7 bytes in reverse order (used for preq/pres in c1)
+01e0aa68	function	smp_bonddb_find_with_key	medium	matches bond entry by addr type, address/RPA and 16-byte key compare
+01e0ab28	function	lib_reverse_64	high	copies 8 bytes in reverse order
+01e0ab38	function	gap_own_addr_kind	medium	classifies conn own random address: 3 resolvable (0x40), 1 static (>=0xc0), 2 non-resolvable
+01e0ab62	function	gap_conn_local_identity_addr	medium	copies local identity address stored at conn +0x22 (reversed)
+01e0aba4	function	smp_bonddb_store	medium	builds 0x3b-byte bond record (addr, IRK, LTK, EDIV/RAND, tag 0xa0), replaces matching entry, writes syscfg 0x76+i and index 0x75
+01e0adfe	function	smp_bonddb_find_addr_wrap	medium	argument-swapping wrapper around smp_bonddb_find_addr
+01e0ae0c	function	hci_reserve_packet_buffer_thunk	high	4-byte thunk into hci_reserve_packet_buffer body
+01e0ae10	function	att_send_queued_pdu	medium	sends one fifo item as notify (type 1) or indicate (type 2), maps 0x57 busy to retry flag +0xb2
+01e0aeb0	function	att_send_fifo_drain	medium	reads 6-byte headers and payloads from ATT send fifo and sends via att_send_queued_pdu until busy
+01e0af26	function	hci_remove_event_handler	high	removes item from HCI event handler list 0xa544
+01e0af32	function	ble_user_cmd_handler	medium	btstack process-list callback: reads commands from fifo 0xa930 (adv enable, data, disconnect 0x13, conn param update...) then drains ATT fifo
+01e0b25c	function	l2cap_max_le_mtu	high	returns MTU stored by l2cap_set_max_le_mtu (0x392c)
+01e0b266	function	hci_release_packet_buffer	high	clears packet buffer busy flag 0xa755
+01e0b278	function	smp_bonddb_delete_addr	medium	finds bond by identity addr or RPA and deletes it via smp_bonddb_delete_entry
+01e0b2f4	function	lib_reverse_24	high	copies 3 bytes in reverse order
+01e0b304	function	lib_be_read_16	high	reads u16 big-endian at buf+pos
+01e0b310	function	lib_le_read_32	high	returns *(u32*)(buf+pos)
+01e0b328	function	smp_bonddb_pairing_allowed	medium	checks bond-db flags/limit; when full only allows peers already bonded
+01e0b366	function	btstack_exit_check_noop	high	returns 0; third word of an entry in btstack exit-check table 0x1e08780
+01e0b3be	function	hci_transport_to_host	high	controller->host: posts HCI event (type 4) as msg 0x400001 or ACL (type 2) as 0x400002 to "btstack" queue, retries when full
+01e0b430	function	smp_le_device_db_init	high	malloc(0x38) single-entry device db, slot marked 0xff (empty)
+01e0b44e	function	smp_le_device_db_has_entry	medium	returns db slot addr_type != 0xff
+01e0b462	function	smp_le_device_db_info	high	returns addr type, 6-byte addr and 16-byte IRK for index (btstack le_device_db_info)
+01e0b4b0	function	smp_le_device_db_encryption_get	high	returns EDIV, 8-byte RAND, 16-byte LTK, key size, authenticated, authorized
+01e0b4fa	function	smp_le_device_db_add	high	fills empty slot with addr type, addr and IRK, returns index 0 or -1
+01e0b524	function	smp_le_device_db_encryption_set	high	stores EDIV, RAND, LTK, key size, authenticated, authorized
+01e0b55e	function	smp_le_device_db_free	high	frees the 0x38-byte device db
+01e0b574	function	smp_le_device_db_remove	high	marks slot addr_type 0xff
+01e0b5fc	function	smp_just_works_confirm	medium	called from app SM handler: user response state 2, then ble_user_cmd_prepare(0x1d) to run SM
+01e0b63c	function	smp_passkey_input	medium	zeroes TK and stores passkey big-endian at TK[12..15], state 3, triggers SM run
+01e0b6bc	function	smp_set_io_capabilities	medium	sets both IO-capability nibbles in sm +0x13a (copied into pairing req/rsp byte 1); init passes 3 (NoInputNoOutput)
+01e0b6de	function	smp_init	high	malloc 0x1e0 SM state, bond db init, ER/IR from syscfg 0x6d (magic 0x55a1), key size 7..16, registers SM HCI handler and L2CAP CID 6
+01e0b7f8	function	smp_set_auth_req	medium	stores auth-req byte with bit 3 (SC) cleared at sm +0x138/+0x139
+01e0b812	function	smp_set_key_size_range	high	stores min (+0x137) and max (+0x136) encryption key size; init uses 7 and 16
+01e0b866	function	smp_add_event_handler	high	appends handler to SM event handler list sm+0x18c
+01e0b878	function	smp_register_app_event_handler	medium	registers app SM handler FUN_01e14fbc via smp_add_event_handler
+01e0b8a6	function	smp_d1_d_prime	high	16 zero bytes then big-endian r at 12 and d at 14 (btstack sm_d1_d_prime)
+01e0b8c8	function	smp_aes128_start	high	reverses key and plaintext (128-bit) and starts controller AES (FUN_01e079ac)
+01e0b8fa	function	smp_dispatch_event	high	calls every SM event handler with (4, 0, event, len)
+01e0b936	function	smp_notify_client_base	high	builds SM event {type, 0x0e, handle, addr_type, addr} and dispatches
+01e0b968	function	smp_notify_identity_resolved	medium	SM event len 0x11 with handle, addr, identity addr type/addr and db index (0xda/0xde)
+01e0b9c2	function	smp_address_resolution_done	medium	address resolution result: emits 0xd9 (failed) or 0xda (succeeded) and updates conn state
+01e0baac	function	smp_notify_pairing_status	medium	emits SM event 0xdf (len 0x0e) with handle, addr and 32-bit status; called with 0x10/0x11 after bond save
+01e0baea	function	smp_timeout_stop	high	removes SM timer and clears its id
+01e0bb04	function	smp_done_for_handle	high	if active SM handle matches: stop timeout, set handle 0xffff
+01e0bb26	function	smp_init_setup	high	records peer addr, own addr, builds pairing req/rsp fields (IO cap, OOB, auth req, max key size)
+01e0bbf2	function	smp_stk_generation_init	high	checks key size (reason 6) and picks method from IO-cap matrix 0x1e0b588 (5x5), filters accepted methods, else reason 3
+01e0bce4	function	smp_timeout_start	high	stop old timer, start 30-second (0x1e, unit s) SM timeout with callback FUN_01e0cd74
+01e0bd12	function	smp_notify_client_passkey	high	SM event {type,0x0e,handle,addr_type,addr,u32 passkey}; used for 0xd2/0xd6
+01e0bd4e	function	smp_trigger_user_response	high	by method: 0xd0 just works, 0xd2 passkey display, 0xd4 passkey input, 0xd6 numeric compare
+01e0bdee	function	smp_c1_t1	high	p1 = reverse(pres) or reverse(preq) or rat or iat, XOR with r (btstack sm_c1_t1)
+01e0be30	function	smp_key_distribution_all_received	medium	expands key-dist flags to received-key bitmap and compares with received keys +0x19
+01e0be74	function	smp_key_distribution_handle_all	medium	matches IRK/addr in device db, adds entry, emits 0xde, stores LTK/EDIV/RAND via encryption_set
+01e0bfbc	function	smp_pairing_complete_save_bond	medium	if bonding flag set builds bond record and calls smp_bonddb_store, emits 0xdf status 0x10/0x11
+00003928	data	g_btstack_process_list	high	list iterated by task_btstack after every message, calling item[1](item)
+00003954	data	g_smp_bonddb_index	high	14-byte bond index record read/written to syscfg id 0x75
+00003964	data	g_smp	high	0x1e0-byte SM state allocated by smp_init
+0000a540	data	g_hci_conn_list	high	head of HCI connection list (start of 0x22c hci stack block)
+0000a544	data	g_hci_event_handlers	high	HCI event handler list used by hci_emit_event / hci_add_event_handler
+0000a788	data	g_l2cap_fixed_channels	high	3 x {handler, can_send_pending} for CID 4/6/2
+0000a8c0	data	g_att_send_ctrl	medium	ATT send control block pointer (CCC table, conn slots, fifo) set by att_send_init
+0000a9dc	data	g_smp_le_device_db	high	pointer to 0x38-byte single-entry device db
+01e07de4	data	btcrypt_safer_exp_table	high	01 2d e2 93 be 45 ... = 45^i mod 257 table used by SAFER+
+01e07ee4	data	btcrypt_safer_log_table	high	inverse (log45) table used by SAFER+ odd bytes
+01e0887a	data	lib_crc16_ccitt_nibble_table	high	0000 1021 2042 3063 ... 16-entry CRC16 table
+01e087e4	data	l2cap_signaling_formats	high	pointer table to format strings "2D","22","2222","22D"... indexed by signaling code
+01e08780	data	btstack_exit_check_table	medium	8 x 12-byte entries, word at +8 is a busy-check fn polled by btstack_shutdown
+01e0b588	data	smp_stk_method_table	high	5x5 u32 IO-capability matrix of STK generation methods used by smp_stk_generation_init

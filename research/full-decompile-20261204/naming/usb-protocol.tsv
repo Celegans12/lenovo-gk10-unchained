@@ -1,0 +1,107 @@
+address	kind	name	confidence	evidence
+01e13044	function	usb_write_reg	high	writes indexed MUSB core reg via SIE data port 0x1E1804 ((reg<<8)|val), polls bit15 ready
+01e13074	function	usb_read_reg	high	reads MUSB core reg via 0x1E1804 ((reg|0x40)<<8), polls ready, returns low byte
+01e1306e	function	usb_select_ep_index	high	usb_write_reg(0x0E INDEX, ep) before every indexed CSR access
+01e130a8	function	usb_read_txcsr	high	select ep, read regs 0x11/0x12 (TXCSR1/2)
+01e130da	function	usb_write_txcsr	high	select ep, write regs 0x11/0x12 (TXCSR1/2)
+01e136c4	function	usb_read_rxcsr	high	select ep, read regs 0x14/0x15 (RXCSR1/2); used by vendor OUT rx
+01e1340c	function	usb_write_rxcsr	high	select ep, write regs 0x14/0x15 (RXCSR1/2)
+01e130ce	function	usb_set_tx_len	medium	stores length to 0x1E1808[ep] just before TxPktRdy is set in usb_ep_tx_start
+01e130fc	function	usb_ep_tx_start	medium	usb_set_tx_len then usb_write_txcsr(ep, csr|1 TxPktRdy)
+01e1310a	function	usb_set_dma_tx_addr	medium	ep0 -> 0x1E181C, ep n -> 0x1E1820+(n-1)*8, mirrors into g_usb_ep_bufs table
+01e133d2	function	usb_set_dma_rx_addr	medium	ep0 -> 0x1E181C, ep n -> 0x1E1824+(n-1)*8, mirrors into g_usb_ep_bufs table
+01e1313c	function	usb_ep_intr_write	high	(usb_id, ep, buf, len): copies <=maxpkt chunks into ep DMA buffer and kicks TX, timeout on tick 0x4400
+01e1335a	function	usb_tx_ep_intr_enable	high	read-modify-write MUSB INTRTXE regs 7/8 |= 1<<ep
+01e13392	function	usb_tx_ep_intr_disable	high	INTRTXE regs 7/8 &= ~(1<<ep); -1 clears all (startup)
+01e13434	function	usb_rx_ep_intr_enable	high	INTRRXE regs 9/10 |= 1<<ep
+01e1346c	function	usb_rx_ep_intr_disable	high	INTRRXE regs 9/10 &= ~(1<<ep); -1 clears all
+01e134ac	function	usb_ep_config	high	(usb_id, ep|dir, type, ie, dma_buf): IN (0x80) path sets TX DMA/TXCSR+INTRTXE, OUT path RX DMA/RXCSR+INTRRXE
+01e135a2	function	usb_ep_clear_halt	medium	clears SIE bit (ep+19) in 0x1E1800; called by CLEAR_FEATURE(halt) and after each HID endpoint init
+01e144b0	function	usb_ep_set_halt	medium	sets SIE bit (ep+19) in 0x1E1800; called by SET_FEATURE(halt); GET_STATUS reports this bit
+01e13286	function	usb_set_interface_handler	medium	stores class-request handler at usb_device+0x20+itf*4 (itf<6); ISR calls it for recipient=interface
+01e132a6	function	usb_set_reset_handler	medium	stores per-interface reset callback at usb_device+0x38+itf*4 (itf<7)
+01e13318	function	usb_set_data_payload	high	ep0 IN data stage setup: clamps len to wLength, copies into ep0 buffer, state=1
+01e14814	function	usb_read_ep0	high	copies received ep0 OUT data from DMA buffer; used by SET_REPORT data handlers
+01e14676	function	usb_read_power	high	usb_read_reg(1) POWER register
+01e1468e	function	usb_write_power	high	usb_write_reg(1) POWER register; startup writes 0x40
+01e146c4	function	usb_send_resume_signal	high	POWER |= 4 (RESUME) for 2 ms then restore; scheduled by usb_request_remote_wakeup
+01e1463c	function	usb_request_remote_wakeup	medium	if remote-wakeup enabled flag (dev+0x17 bit0, set by SET_FEATURE dev) schedules usb_send_resume_signal; called from key path
+01e146fa	function	usb_read_frame_number	high	reads regs 0x0C/0x0D (FRAME1/2)
+01e146a4	function	usb_sof_intr_enable	medium	sets bit 0x400 in SIE con 0x1E1800; paired with SOF irq registration
+01e146ee	function	usb_sof_pending_clear	medium	sets bit 0x1000 in 0x1E1800 at start of usb_sof_isr
+01e146b0	function	usb_sof_irq_init	medium	request_irq(8, prio 3, usb_sof_isr) then usb_sof_intr_enable
+01e1471e	function	usb_sof_isr	medium	clears SOF pending, counts frames 0x7660, latches frame number into 0x75f4
+01e1476a	function	usb_write_faddr	high	select index 0 then usb_write_reg(0 FADDR); used after SET_ADDRESS status stage
+01e147a2	function	usb_read_csr0	high	index 0, read reg 0x11 (CSR0)
+01e147dc	function	usb_write_csr0	high	index 0, write reg 0x11 (CSR0)
+01e14886	function	usb_ep0_ack_data_end	high	CSR0 = 0x48 (ServicedRxPktRdy|DataEnd)
+01e1488a	function	usb_ep0_ack_rx	high	CSR0 = 0x40 (ServicedRxPktRdy)
+01e1488e	function	usb_ep0_stall	high	CSR0 = 0x60 (ServicedRxPktRdy|SendStall); used for unsupported requests
+01e14892	function	usb_ep0_tx_last	high	CSR0 = 0x0A (TxPktRdy|DataEnd) after final IN chunk
+01e14896	function	usb_ep0_send_chunk	high	sends next <=64 bytes of control IN data stage, CSR0 TxPktRdy or tx_last
+01e1482e	function	usb_build_config_desc	high	copies 9-byte config header 0x1E257BC (09 02 .. A0 32) then calls 6 interface builders at 0x797C, patches wTotalLength/bNumInterfaces
+01e148ec	function	usb_isr	high	reads INTRUSB/INTRTX/INTRRX, handles reset, ep0 setup (GET_STATUS..SET_CONFIGURATION, GET_DESCRIPTOR dev/config/string), dispatches ep tx/rx callbacks
+01e14f38	function	usb_irq_entry	high	registered by request_irq(9, ...) at startup; saves regs and calls usb_isr
+01e144be	function	usb_setup_hook	medium	installed at usb_device+0xC; handles endpoint GET_STATUS/CLEAR/SET_FEATURE halt, notes enumeration flags 0x7650/0x7654
+01e17d72	function	usb_phy_sie_init	medium	programs USB IO/PHY con 0x1E5100 and SIE con 0x1E1800 at startup before interrupts are enabled
+01e17db0	function	usb_write_intr_usbe	high	usb_write_reg(0x0B INTRUSBE)
+01e132c2	function	hid_vendor_desc_config	high	config builder slot 0: copies 32-byte itf desc 0x1E2608E (class 3, EP 0x84/0x04, 64 B), report len 0x22, registers itf handler
+01e135ee	function	hid_vendor_itf_handler	high	vendor HID class requests: GET_IDLE, SET_IDLE (calls ep init, sets ready 0x7870), GET_DESCRIPTOR 0x22 -> report desc 0x1E26110 (usage page FF02)
+01e135b0	function	hid_vendor_endpoint_init	high	usb_ep_config EP 0x84 IN and EP 0x04 OUT (64 B), installs hid_vendor_rx_data as EP4 OUT callback 0x78E4
+01e140ee	function	hid_vendor_rx_data	high	EP4 OUT callback: reads RXCOUNT/FIFO (64 B), calls rx hook, magic FF EE DD CC, FE DC BA 98, and AA 55 CC 33 -> stages cmd 0x7592/payload 0x7B04, calls proto_cmd_ingest
+01e13234	function	hid_vendor_tx_data	high	(usb_id, buf, len<=64) -> usb_ep_intr_write(usb_id, 4, ...) only if vendor itf ready 0x7870; sends AA55CC33 0E battery reply over USB
+01e17dc6	function	hid_vendor_set_rx_hook	high	stores (arg, fn) at 0x7874; hid_vendor_rx_data calls it with each OUT packet; startup installs hid_vendor_jl_frame_rx
+01e20250	function	hid_vendor_jl_frame_rx	medium	vendor OUT rx hook: reassembles 64-byte frames with 'JL' (4A 4C) header and 0xED end marker into 0x89F8, queues them, posts PC/OTG event
+01e201c8	function	hid_vendor_jl_frame_enqueue	medium	writes length-prefixed JL frame (<=0x240 B) into cbuf 0x7AA4 under irq lock
+01e15876	function	hid_vendor_jl_frame_send	medium	builds frame with payload + 0xED terminator and sends ceil((len+8)/64) 64-byte packets via hid_vendor_tx_data
+01e2034a	function	hid_kbd_desc_config	high	config builder slot 1: copies 25-byte itf desc 0x1E25C14 (boot keyboard, EP 0x81, 8 B), registers hid_kbd_itf_handler
+01e203e0	function	hid_kbd_itf_handler	high	boot-kbd class/std requests: GET_DESCRIPTOR 0x21/0x22 (desc 0x1E2630A), GET/SET_IDLE, GET/SET_PROTOCOL, SET_REPORT
+01e203a6	function	hid_kbd_endpoint_init	high	usb_ep_config EP 0x81 IN, clears halt; called when report descriptor is fetched
+01e20334	function	hid_kbd_report_desc_len	medium	returns 0x7730 (=0x41) with assert; used for HID desc wDescriptorLength
+01e20502	function	hid_kbd_set_report_rx	high	USB SET_REPORT data stage (not display): ptr passed at 0x1E204A8 by hid_kbd_itf_handler; reads <=8 B from ep0, LED bits &7 -> 0x75BD
+01e203cc	function	usb_set_setup_recv	medium	stores data-stage OUT callback at usb_device+0x10 and sets ep0 state 2; used by both HID SET_REPORT paths
+01e20576	function	hid_composite_desc_config	high	config builder slot 2: copies 25-byte itf desc 0x1E25C2D (EP 0x83, 64 B), report desc 0x1E26574 (IDs 1 kbd,2 system,3 consumer,4 kbd,6 FF01)
+01e205f8	function	hid_composite_itf_handler	high	class/std requests for the EP3 composite HID interface (report desc 0x9E bytes, GET/SET_IDLE, SET_REPORT)
+01e205d2	function	hid_composite_endpoint_init	high	usb_ep_config EP 0x83 IN, clears halt
+01e20560	function	hid_composite_report_desc_len	medium	returns 0x7740 (=0x9E) with assert
+01e206ee	function	hid_composite_set_report_rx	high	SET_REPORT data handler for composite itf (pointer at 0x1E20684); reads and discards up to 8 bytes
+01e2053a	function	hid_composite_alloc_ep_buf	medium	allocates 64-byte DMA buffer into 0x7748 used by hid_composite_endpoint_init
+01e2076c	function	ble_att_read_callback	high	ATT read switch on handle: 0x03 device name, 0x0E "SHINETEK", 0x10 "hid_keyboard", 0x21 battery level 0x4340, 0x5F AE10 (4 B at 0x1E25DA3)
+01e209fe	function	ble_att_write_callback	high	ATT write switch: CCCD writes, 0x2F HID output report -> LED bits 0x75BD and hook 0x7758, 0x5F AE10, 0x82 -> hook 0x7AFC, 0x85 enable notify 0x84
+01e06c00	function	ble_acl_rx_vendor_intercept	medium	controls.md second ingress 0x6B46: ACL handle 0x50, L2CAP CID 4, len 0x4C, then AA 55 CC 33 at +0x1B -> stages cmd/payload, proto_cmd_ingest
+01e14078	function	proto_cmd_ingest	high	controls.md 0x13F58: F0 -> RGB frame 0x7964 + hold 0x7620, F6 -> palette 0x794C, other cmds set pending 0x7720 for deferred dispatch in kb_app_event_handler case 3
+01e1ce4e	function	proto_cmd_08_factory_reset	high	dispatcher cmd 08 (also event 6): clears keymap 0x8804 and lighting table 0x8610, loads defaults, saves syscfg items 4,5,2,3, resets palettes
+01e0f81e	function	cfg_syscfg_write	high	(id, buf, len) dispatches to VM/btif backends by id range; called for items 2,3,4,5 by all config commands
+01e0f750	function	cfg_syscfg_read	high	(id, buf, len) same id dispatch; startup reads items 5 (500 B), 2 (500 B), 3 (32 B), 4 (1 B)
+01e0f726	function	cfg_syscfg_backend_read	medium	calls backend check fn (+4) then read fn (+8) of a syscfg backend descriptor
+01e17dea	function	cfg_userif_open	high	fopen("mnt/sdfile/app/USERIF"); handle stored to 0x772C at startup
+01e17fdc	function	cfg_userif_page_read	high	controls.md 0x17EBC: clears 0x5318 and reads one 4 KB USERIF page (fseek, fread 0x1000)
+01e180ac	function	cfg_userif_page_write	high	controls.md 0x17F8C: erases then writes 4 KB from 0x6318 to USERIF page (fseek, fwrite 0x1000)
+01e17f42	function	cfg_load_factory_defaults	medium	factory defaults beyond RGB: keymap header 12 34 56 78 66 in 0x8804, settings block 0x7A2A (profile 1, sleep 1, debounce 1, Fn policy 0), table 0x8610
+01e0ea92	function	cfg_fs_fopen	medium	walks mounted fs list 0x43F8 by path prefix and calls driver open (+0x18); used by cfg_userif_open
+01e0ebca	function	cfg_fs_fread	medium	vfs op +0x1C under fs mutex; used by cfg_userif_page_read for 0x1000 bytes
+01e0ed12	function	cfg_fs_fwrite	medium	vfs op +0x24 under fs mutex; used by cfg_userif_page_write for 0x1000 bytes
+01e0ec06	function	cfg_fs_fseek	medium	vfs op +0x28 under fs mutex; called with offset 0 before page read/write
+00007798	data	g_usb_device	medium	usb_device struct ptr (=0x4714+0x268): ep0 state +1, setup packet +0x18, setup hook +0xC, itf handlers +0x20
+00007770	data	g_usb_ep_bufs	medium	per-usb_id endpoint DMA buffer table used by usb_set_dma_*_addr and usb_ep_intr_write
+0000797c	data	g_usb_config_desc_builders	high	6 interface descriptor builder slots called by usb_build_config_desc; init writes hid_vendor/hid_kbd/hid_composite
+000078d8	data	g_usb_ep_rx_handlers	medium	4 OUT-endpoint callbacks (ep1..4) called by usb_isr on INTRRX; slot 0x78E4 = hid_vendor_rx_data
+000078ec	data	g_usb_ep_tx_handlers	medium	4 IN-endpoint callbacks (ep1..4) called by usb_isr on INTRTX
+00007870	data	g_hid_vendor_ready	high	set to 1 by vendor SET_IDLE; hid_vendor_tx_data refuses to send while 0
+00007874	data	g_hid_vendor_rx_hook	high	(arg, fn) pair set by hid_vendor_set_rx_hook, called for every vendor OUT packet
+00007566	data	g_hid_vendor_idle_rate	medium	returned by vendor GET_IDLE, written by SET_IDLE wValue high byte
+000075d2	data	g_hid_kbd_boot_protocol	medium	SET_PROTOCOL stores (wValue!=1); GET_PROTOCOL returns its inverse
+00007734	data	g_hid_kbd_report_desc	high	set to 0x1E2630A (65-byte boot keyboard report descriptor) at init
+00007744	data	g_hid_composite_report_desc	high	set to 0x1E26574 (158-byte composite report descriptor) at init
+01e25fb5	data	usb_device_descriptor	high	18 bytes 12 01 10 01 .. 40 2C 1A 01 B0 22 00: VID 1A2C PID B001 bcdDevice 0x0022
+01e260ae	data	usb_string_product	high	string descriptor "Gaming keyboard" returned for string index 2
+01e26110	data	hid_vendor_report_desc	high	34 bytes: usage page FF02, usage 2, 64-byte input and output reports
+01e2608e	data	hid_vendor_itf_desc	high	32-byte interface+HID+EP 0x84/0x04 descriptor block copied by hid_vendor_desc_config
+00007720	data	g_proto_cmd_pending	high	controls.md state+448: set by proto_cmd_ingest, consumed by timer IRQ which posts app event type 3
+00007594	data	g_proto_sel_bank	high	payload[0]&3 key bank 1..3 for cmds 02-05
+00007595	data	g_proto_sel_hid	high	payload[1] source HID for cmds 02-05
+00008610	data	g_cfg_lighting_table	medium	syscfg item 2, 500 bytes; per-profile lighting settings saved by cmd 07, cleared by factory reset
+00007a2a	data	g_cfg_settings	high	start of syscfg item 3 32-byte settings block (state+1226) written by cmds 06/07/0B/0C/0D/10; sleep at +0x15, debounce +0x14, Fn policy +0x16
+0000772c	data	g_cfg_userif_file	high	USERIF file handle from cfg_userif_open, used by page read/write
+00005318	data	g_cfg_page_rd_buf	high	generic 4 KB USERIF page read buffer (cfg_userif_page_read); used for macro slots (cmd 02/03) as well as palettes at page 0xC000
+00006318	data	g_cfg_page_wr_buf	high	4 KB buffer written by cfg_userif_page_write

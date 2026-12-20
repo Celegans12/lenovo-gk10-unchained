@@ -1,0 +1,172 @@
+
+=================================================================== test memset_aligned_64
+--- mode fixed
+call memset(r0=0x28000 r1=0x0 r2=0x40) -> returned after 31 instructions: r0=0x28000 r1=0x0
+RAM writes outside the stack (1 ranges; final values):
+    00028000 0x28000                    = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+stack bytes written: 8
+semantic corrections applied (fixed mode):
+    rep@0211013c: count r4, 2 bytes
+    rep@02110146: count r2, 2 bytes (count 0: block skipped)
+expect mem 0x28000 = 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff : PASS (got 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff ff ff ff)
+--- mode raw
+call memset(r0=0x28000 r1=0x0 r2=0x40) -> returned after 15 instructions: r0=0x28000 r1=0x0
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 8
+[raw] expect mem 0x28000 = 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff : FAIL (got 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 ff ff ff ff)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 64 addresses (addr:fixed/raw) 28000:00/-- 28001:00/-- 28002:00/-- 28003:00/-- 28004:00/-- 28005:00/-- 28006:00/-- 28007:00/-- 28008:00/-- 28009:00/-- 2800a:00/-- 2800b:00/-- 2800c:00/-- 2800d:00/-- 2800e:00/-- 2800f:00/--
+
+=================================================================== test memset_unaligned_19
+--- mode fixed
+call memset(r0=0x28001 r1=0xab r2=0x13) -> returned after 31 instructions: r0=0x28001 r1=0xabababab
+RAM writes outside the stack (1 ranges; final values):
+    00028001 0x28001                    = ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab
+stack bytes written: 8
+semantic corrections applied (fixed mode):
+    rep@0211013c: count r4, 2 bytes
+    rep@02110146: count r2, 2 bytes (count 0: block skipped)
+expect mem 0x28000 = 11ababababababababababababababababababab1111 : PASS (got 11 ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab 11 11)
+--- mode raw
+call memset(r0=0x28001 r1=0xab r2=0x13) -> max steps reached after 200000 instructions: r0=0x28001 r1=0xab
+RAM writes outside the stack (1 ranges; final values):
+    00028001 0x28001                    = ab ab ab
+stack bytes written: 8
+[raw] expect memset returns : FAIL
+[raw] expect mem 0x28000 = 11ababababababababababababababababababab1111 : FAIL (got 11 ab ab ab 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11)
+RAW vs FIXED: DIFFERENT
+   memset.ok fixed=0x1 raw=0x0
+   RAM bytes differ at 16 addresses (addr:fixed/raw) 28004:ab/-- 28005:ab/-- 28006:ab/-- 28007:ab/-- 28008:ab/-- 28009:ab/-- 2800a:ab/-- 2800b:ab/-- 2800c:ab/-- 2800d:ab/-- 2800e:ab/-- 2800f:ab/-- 28010:ab/-- 28011:ab/-- 28012:ab/-- 28013:ab/--
+
+=================================================================== test memset_len0
+--- mode fixed
+call memset(r0=0x28000 r1=0xab r2=0x0) -> returned after 5 instructions: r0=0x28000 r1=0xab
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 8
+expect mem 0x28000 = 11111111 : PASS (got 11 11 11 11)
+--- mode raw
+call memset(r0=0x28000 r1=0xab r2=0x0) -> returned after 5 instructions: r0=0x28000 r1=0xab
+RAM writes outside the stack (0 ranges; final values)
+stack bytes written: 8
+[raw] expect mem 0x28000 = 11111111 : PASS (got 11 11 11 11)
+RAW vs FIXED: identical results
+
+=================================================================== test memcpy_aligned_23
+--- mode fixed
+call memcpy(r0=0x28200 r1=0x28100 r2=0x17) -> returned after 34 instructions: r0=0x28200 r1=0x28117
+RAM writes outside the stack (1 ranges; final values):
+    00028200 0x28200                    = 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16
+stack bytes written: 16
+semantic corrections applied (fixed mode):
+    rep@0211008c: count r5, 4 bytes
+    rep@02110098: count r2, 4 bytes
+expect mem 0x28200 = 000102030405060708090a0b0c0d0e0f10111213141516eeeeeeeeeeeeeeeeee : PASS (got 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 ee ee ee ee ee ee ee ee ee)
+--- mode raw
+call memcpy(r0=0x28200 r1=0x28100 r2=0x17) -> returned after 22 instructions: r0=0x28200 r1=0x28105
+RAM writes outside the stack (1 ranges; final values):
+    00028200 0x28200                    = 00 01 02 03 04
+stack bytes written: 16
+[raw] expect mem 0x28200 = 000102030405060708090a0b0c0d0e0f10111213141516eeeeeeeeeeeeeeeeee : FAIL (got 00 01 02 03 04 ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 18 addresses (addr:fixed/raw) 28205:05/-- 28206:06/-- 28207:07/-- 28208:08/-- 28209:09/-- 2820a:0a/-- 2820b:0b/-- 2820c:0c/-- 2820d:0d/-- 2820e:0e/-- 2820f:0f/-- 28210:10/-- 28211:11/-- 28212:12/-- 28213:13/-- 28214:14/--
+
+=================================================================== test memcpy_src_unaligned_21
+--- mode fixed
+call memcpy(r0=0x28200 r1=0x28101 r2=0x15) -> returned after 51 instructions: r0=0x28200 r1=0x28116
+RAM writes outside the stack (1 ranges; final values):
+    00028200 0x28200                    = 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15
+stack bytes written: 16
+semantic corrections applied (fixed mode):
+    rep@021100a0: count r5, 22 bytes
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x2->0x3 (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x3->0x4 (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x6->0x7 (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x7->0x8 (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xa->0xb (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xb->0xc (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xe->0xf (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xf->0x10 (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x12->0x13 (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x13->0x14 (SLEIGH order gives X the new value)
+    rep@02110098: count r2, 4 bytes
+expect mem 0x28200 = 0102030405060708090a0b0c0d0e0f101112131415eeeeeeeeeeeeeeeeeeeeee : PASS (got 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 ee ee ee ee ee ee ee ee ee ee ee)
+--- mode raw
+call memcpy(r0=0x28200 r1=0x28101 r2=0x15) -> returned after 27 instructions: r0=0x28200 r1=0x28106
+RAM writes outside the stack (1 ranges; final values):
+    00028200 0x28200                    = 01 03 04 04 05
+stack bytes written: 16
+[raw] expect mem 0x28200 = 0102030405060708090a0b0c0d0e0f101112131415eeeeeeeeeeeeeeeeeeeeee : FAIL (got 01 03 04 04 05 ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 18 addresses (addr:fixed/raw) 28201:02/03 28202:03/04 28205:06/-- 28206:07/-- 28207:08/-- 28208:09/-- 28209:0a/-- 2820a:0b/-- 2820b:0c/-- 2820c:0d/-- 2820d:0e/-- 2820e:0f/-- 2820f:10/-- 28210:11/-- 28211:12/-- 28212:13/--
+
+=================================================================== test memcpy_dst_unaligned_13
+--- mode fixed
+call memcpy(r0=0x28203 r1=0x28100 r2=0xd) -> returned after 42 instructions: r0=0x28203 r1=0x2810d
+RAM writes outside the stack (1 ranges; final values):
+    00028203 0x28203                    = 00 01 02 03 04 05 06 07 08 09 0a 0b 0c
+stack bytes written: 16
+semantic corrections applied (fixed mode):
+    rep@02110080: count r6, 4 bytes
+    rep@021100a0: count r5, 22 bytes
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x2->0x3 (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x3->0x4 (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x6->0x7 (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0x7->0x8 (SLEIGH order gives X the new value)
+    parallel@021100a6 [insert r6,r4,0x8,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xa->0xb (SLEIGH order gives X the new value)
+    parallel@021100ac [insert r6,r4,0x10,0x8 || lb.z r4,[r1 ++= 1]]: X reads r4, which Y changes 0xb->0xc (SLEIGH order gives X the new value)
+    rep@02110098: count r2, 4 bytes (count 0: block skipped)
+expect mem 0x28200 = eeeeee000102030405060708090a0b0ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee : PASS (got ee ee ee 00 01 02 03 04 05 06 07 08 09 0a 0b 0c ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee)
+--- mode raw
+call memcpy(r0=0x28203 r1=0x28100 r2=0xd) -> returned after 30 instructions: r0=0x28203 r1=0x28105
+RAM writes outside the stack (1 ranges; final values):
+    00028203 0x28203                    = 00 01 03 04 04
+stack bytes written: 16
+[raw] expect mem 0x28200 = eeeeee000102030405060708090a0b0ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee : FAIL (got ee ee ee 00 01 03 04 04 ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee ee)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 10 addresses (addr:fixed/raw) 28205:02/03 28206:03/04 28208:05/-- 28209:06/-- 2820a:07/-- 2820b:08/-- 2820c:09/-- 2820d:0a/-- 2820e:0b/-- 2820f:0c/--
+
+=================================================================== test memmove_overlap_backward
+--- mode fixed
+call memcpy(r0=0x28104 r1=0x28100 r2=0x10) -> returned after 27 instructions: r0=0x28104 r1=0x28100
+RAM writes outside the stack (1 ranges; final values):
+    00028104 0x28104                    = 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+stack bytes written: 16
+semantic corrections applied (fixed mode):
+    rep@021100e2: count r5, 8 bytes
+    rep@021100f2: count r2, 8 bytes (count 0: block skipped)
+expect mem 0x28100 = 00010203000102030405060708090a0b0c0d0e0f1415161718191a1b1c1d1e1f : PASS (got 00 01 02 03 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f)
+--- mode raw
+call memcpy(r0=0x28104 r1=0x28100 r2=0x10) -> returned after 21 instructions: r0=0x28104 r1=0x2810c
+RAM writes outside the stack (1 ranges; final values):
+    00028110 0x28110                    = 0c 0d 0e 0f
+stack bytes written: 16
+[raw] expect mem 0x28100 = 00010203000102030405060708090a0b0c0d0e0f1415161718191a1b1c1d1e1f : FAIL (got 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 0c 0d 0e 0f 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 12 addresses (addr:fixed/raw) 28104:00/-- 28105:01/-- 28106:02/-- 28107:03/-- 28108:04/-- 28109:05/-- 2810a:06/-- 2810b:07/-- 2810c:08/-- 2810d:09/-- 2810e:0a/-- 2810f:0b/--
+
+=================================================================== test memmove_overlap_backward_unaligned
+--- mode fixed
+call memcpy(r0=0x28105 r1=0x28102 r2=0x11) -> returned after 56 instructions: r0=0x28105 r1=0x28102
+RAM writes outside the stack (1 ranges; final values):
+    00028105 0x28105                    = 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12
+stack bytes written: 16
+semantic corrections applied (fixed mode):
+    rep@021100d2: count r6, 8 bytes
+    rep@02110100: count r5, 24 bytes
+    parallel@02110108 [insert r6,r4,0x10,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0xf->0xe (SLEIGH order gives X the new value)
+    parallel@0211010e [insert r6,r4,0x8,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0xe->0xd (SLEIGH order gives X the new value)
+    parallel@02110108 [insert r6,r4,0x10,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0xb->0xa (SLEIGH order gives X the new value)
+    parallel@0211010e [insert r6,r4,0x8,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0xa->0x9 (SLEIGH order gives X the new value)
+    parallel@02110108 [insert r6,r4,0x10,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0x7->0x6 (SLEIGH order gives X the new value)
+    parallel@0211010e [insert r6,r4,0x8,0x8 || lb.z r4,[r1 --= 1]]: X reads r4, which Y changes 0x6->0x5 (SLEIGH order gives X the new value)
+    rep@021100f2: count r2, 8 bytes
+expect mem 0x28100 = 000102030402030405060708090a0b0c0d0e0f101112161718 : PASS (got 00 01 02 03 04 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 16 17 18)
+--- mode raw
+call memcpy(r0=0x28105 r1=0x28102 r2=0x11) -> returned after 36 instructions: r0=0x28105 r1=0x2810d
+RAM writes outside the stack (1 ranges; final values):
+    00028110 0x28110                    = 0d 0e 0e 0f 11 12
+stack bytes written: 16
+[raw] expect mem 0x28100 = 000102030402030405060708090a0b0c0d0e0f101112161718 : FAIL (got 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 0d 0e 0e 0f 11 12 16 17 18)
+RAW vs FIXED: DIFFERENT
+   RAM bytes differ at 13 addresses (addr:fixed/raw) 28105:02/-- 28106:03/-- 28107:04/-- 28108:05/-- 28109:06/-- 2810a:07/-- 2810b:08/-- 2810c:09/-- 2810d:0a/-- 2810e:0b/-- 2810f:0c/-- 28112:0f/0e 28113:10/0f
+SUMMARY libc.txt: 8 tests, expectations 8 pass / 0 fail, raw-vs-fixed differences in 7 tests

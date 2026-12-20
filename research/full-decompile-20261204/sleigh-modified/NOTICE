@@ -1,0 +1,10 @@
+JieLi pi32v2 Ghidra processor module (modified)
+
+Based on kagaimiq/ghidra-jieli (https://github.com/kagaimiq/ghidra-jieli), via the Quarkslab fork
+(https://github.com/quarkslab/ghidra-jieli), licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
+Changes in this copy (2026-12): encoding fixes collected in pi32v2_ins_gk10.sinc, the replaced rules marked
+"[GK10 2026-12-0x]" in the other .sinc files, a DWARF register map (pi32v2.dwarf, registered in JieLi.ldefs) and a
+fixed 64-bit return join in pi32.cspec. The unmodified upstream files are in ../sleigh-original/, and
+../sleigh-work/jieli-pi32v2-gk10.diff is the full diff. What was fixed and how it was verified: wiki/jieli-isa.md.

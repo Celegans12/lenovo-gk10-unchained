@@ -1,0 +1,52 @@
+trigger,os_mode,layer,source_hid,bitmap_byte_bit,action,emitted_codes,code_sites,confidence
+Fn+Esc,any,Fn,0x29,4.5,hold >= 2001 scan passes: posts CST event 6 = factory reset (proto_cmd_08_factory_reset),,0x1e1a5c6,high
+Fn+Backspace,any,Fn,0x2A,4.6,"toggle all lighting off/on (g_rgb_lights_off 0x7589), saved (FLA 7)",,0x1e1a62e,high
+Fn+Enter,any,Fn,0x28,4.4,"next lighting effect 0..13 (wraps after 13), lights on, saved",,0x1e1a68a,high
+Fn+-,any,Fn,0x2D,5.1,"effect direction := 0 (ignored in effects 1,4,5,9)",,0x1e1a710,medium
+Fn+=,any,Fn,0x2E,5.2,"effect direction := 1 (ignored in effects 1,4,5,9)",,0x1e1a73e,medium
+Fn+\,any,Fn,0x31,5.5,next colour index 0..7 (not in effect 1),,0x1e1a770,high
+Fn+Up,any,Fn,0x52,9.1,brightness +1 (max 4); in palette-edit mode: cycle colour of selected slot,,0x1e1a7c4,high
+Fn+Down,any,Fn,0x51,9.0,brightness -1 (min 0); in palette-edit mode: cycle colour of selected slot (other direction),,0x1e1a850,high
+Fn+Right,any,Fn,0x4F,8.6,"speed +1 (max 4, not effect 3); in palette-edit mode: next slot 0..7",,0x1e1a8ce,high
+Fn+Left,any,Fn,0x50,8.7,"speed -1 (min 0, not effect 3); in palette-edit mode: previous slot",,0x1e1a920,high
+Fn+LGUI,win,Fn,0xE3,11.6,toggle Win-key lock (g_kb_win_lock 0x7587; filters LGUI/RGUI/App),,0x1e1aa7c,high
+Fn+S,any,Fn,0x16,2.2,"OS mode 0 (Windows), saved",,0x1e1aab6,high
+Fn+A,any,Fn,0x04,0.0,"OS mode 2 (Mac: swaps Alt/GUI, Mac F-row), saved",,0x1e1ab06,high
+Fn+Home,any,Fn,0x4A,8.1,"select effect 14 (static custom palette); if already 14: toggle palette-edit mode (exit saves palette, FLA 9)",,0x1e1ab5c,medium
+Fn+1,any (BT mode),Fn,0x1E,3.2,Bluetooth: switch to BT channel 1 on release; hold >= 2001 passes: new pairing on BT1,,0x1e1abf0,medium
+Fn+2,any (BT mode),Fn,0x1F,3.3,Bluetooth: switch to BT channel 2 on release; hold >= 2001 passes: new pairing on BT2,,0x1e1ac4e,medium
+Fn+3,any (2.4G mode),Fn,0x20,3.4,2.4G: reconnect dongle channel on release; hold >= 2001 passes: 2.4G pairing,,0x1e1ae48,medium
+Fn+L,win,Fn,0x0F,1.3,End,4D,0x1e1b99e,high
+Fn+F1,win,Fn,0x3A,6.5,[AL Consumer Control Config (media player) 0x0183],E8,0x1e1b9ca,high
+Fn+F2,win,Fn,0x3B,6.6,[Volume Down 0x00ea],E9,0x1e1b9f4,high
+Fn+F3,win,Fn,0x3C,6.7,[Volume Up 0x00e9],EA,0x1e1be18,high
+Fn+F4,win,Fn,0x3D,7.0,[Mute 0x00e2],EB,0x1e1be46,high
+Fn+F5,win,Fn,0x3E,7.1,[Stop 0x00b7],EC,0x1e1be70,high
+Fn+F6,win,Fn,0x3F,7.2,[Previous Track 0x00b6],ED,0x1e1be9a,high
+Fn+F7,win,Fn,0x40,7.3,[Play/Pause 0x00cd],EE,0x1e1bec4,high
+Fn+F8,win,Fn,0x41,7.4,[Next Track 0x00b5],EF,0x1e1beee,high
+Fn+F9,win,Fn,0x42,7.5,[AL Email Reader 0x018a],F0,0x1e1bf18,high
+Fn+F10,win,Fn,0x43,7.6,[AC Home 0x0223],F1,0x1e1bf42,high
+Fn+F11,win,Fn,0x44,7.7,LGUI + L,E3 0F,0x1e1bf6e 0x1e1bf76,high
+Fn+F12,win,Fn,0x45,8.0,[AL Local Machine Browser (This PC) 0x0194],F9,0x1e1bfa4,high
+Fn+I,win,Fn,0x0C,1.0,PrintScreen,46,0x1e1bfce,high
+Fn+O,win,Fn,0x12,1.6,ScrollLock,47,0x1e1bff4,high
+Fn+P,win,Fn,0x13,1.7,Pause,48,0x1e1c01a,high
+Fn+K,win,Fn,0x0E,1.2,Home,4A,0x1e1c042,high
+F1,mac,no Fn,0x3A,6.5,[Display Brightness Down 0x0070],FC,0x1e1b542,high
+F2,mac,no Fn,0x3B,6.6,[Display Brightness Up 0x006f],FA,0x1e1b698,high
+F3,mac,no Fn,0x3C,6.7,LGUI + LAlt + D,E3 E2 07,0x1e1b6c8 0x1e1b6d0 0x1e1b6d8,high
+F4,mac,no Fn,0x3D,7.0,LGUI + Space,E3 2C,0x1e1b706 0x1e1b70e,high
+F5,mac,no Fn,0x3E,7.1,LGUI + Space (held: repeats after a 300-pass counter),E3 2C,0x1e1b740 0x1e1b748,high
+F6,mac,no Fn,0x3F,7.2,LGUI + LShift + 4,E3 E1 21,0x1e1b77e 0x1e1b786 0x1e1b78e,high
+F7,mac,no Fn,0x40,7.3,[Previous Track 0x00b6],ED,0x1e1b7bc,high
+F8,mac,no Fn,0x41,7.4,[Play/Pause 0x00cd],EE,0x1e1b7ea,high
+F9,mac,no Fn,0x42,7.5,[Next Track 0x00b5],EF,0x1e1b818,high
+F10,mac,no Fn,0x43,7.6,[Mute 0x00e2],EB,0x1e1b846,high
+F11,mac,no Fn,0x44,7.7,[Volume Down 0x00ea],E9,0x1e1b874,high
+F12,mac,no Fn,0x45,8.0,[Volume Up 0x00e9],EA,0x1e1b8a2,high
+Fn+I,mac,Fn,0x0C,1.0,PrintScreen,46,0x1e1b94c,high
+Fn+O,mac,Fn,0x12,1.6,ScrollLock,47,0x1e1b976,high
+Fn+P,mac,Fn,0x13,1.7,Pause,48,0x1e1bc4a,high
+Fn+K,mac,Fn,0x0E,1.2,Home,4A,0x1e1bc74,high
+Fn+L,mac,Fn,0x0F,1.3,End,4D,0x1e1bc9e,high

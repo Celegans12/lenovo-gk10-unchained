@@ -1,0 +1,107 @@
+address	kind	name	confidence	evidence	type
+00111278	function	rom_timer0_delay	high	boot ROM: JL_TIMER0 CON=0x4000, CNT=0, PRD=n*20, CON=0xD, spins until CON bit15 (overflow), stops timer: busy-wait delay	
+01e025f8	function	low_power_trace_drift	medium	uses lrc.0 enable flag and 64-bit lrc.5/lrc.6 Hz pair with 1000000000 divisor as SDK lrc_hw.c low_power_trace_drift(1 arg); called from LE __power_resume path	
+01e02714	function	btctrler_testbox_update_msg_handle_register	high	stores handler into bt_testbox_update_msg_handle; SDK btctrler_task.c, called by app_update_init via testbox_update_init (constant arg update_start_on_event)	
+01e027ee	function	set_bt_version	medium	stores 0x0C into LL and HCI version bytes 0x3D94/0x3D98; SDK btcontroller_modules.h set_bt_version(u8) constant-propagated to 0x0C	
+01e02a74	function	__set_anchor_cnt_disable_01e02a74	high	RF_ble.c static __set_anchor_cnt_disable: only call __set_ble_anchor_con(hw,14,0); callee of ble_hw_disable as in SDK IR (DUT copy named at 0x1E13CAC)	
+01e02de2	function	btctl_hw_host_busy_bit_set	medium	set/clear bit n of byte hw+0x161 for the link's hw; hci_send_acl_fragments sets bit1 while fragments pend, SMP code toggles bit0; hw from btctl_ll_hw_for_handle	
+01e032d4	function	__set_latency_hold_cnt	high	SDK RF_ble.c: h[hw+350] = cnt if larger (same offset 0x15E and compare as SDK disasm); callee of ble_event_irq_handler	
+01e03562	function	btctl_bb_set_anchor_us	medium	splits time arg into 625 us slots + remainder vs clock reg 0x1C8048, calls __set_anchor_cnt and bit-offset reg write; used by connect ioctl in custom proto mode	
+01e03604	function	__set_widen	high	SDK RF_ble.c __set_widen: h[+72]=us/625, h[+74]=rem OR 0x5000, [+328]=us (identical offsets to SDK disasm); 2.4G mode variant writes 0xF014	
+01e043ca	function	btctl_bb_24g_set_phy_regs	medium	writes radio fields +0x5C (0x8295/0x7A95/0x8395) and +0x10C/+0x10E per (phy,mode) pair; only called on first event when g_link_24g_active	
+01e044e4	function	btctl_bb_24g_set_phy_window	medium	per phy: __set_winsize(400/0x50) + __set_widen in state 7 else clears WINCNTL0/1 and sets WINCNTL2; only called on 2.4G first event	
+01e04632	function	ble_slot_schedule	high	matches SDK RF_ble.c ble_slot_schedule disasm: sche_lock test/set, number<2 exit, 0x1C8038 bit1, check_event_pending, __get_ble_anchor_con(0)/(14), le_hw_suspend/resume	
+01e05248	function	__power_suspend_probe	high	LE low-power ops table 0x1E02A00 slot 2; body = SDK le_low_power __power_suspend_probe: 0x1C8038 OR= 1, assert unless bit8 clear or value&~0x3FF==0x1800	
+01e05276	function	__power_suspend_post_01e05276	high	LE low-power ops table slot 3; waits 0x1C8038 bit3 and 0x1CFC6C bit11, __get_clkn/latency/interval/instant/conn_event_count as SDK le_low_power __power_suspend_post	
+01e054e8	function	master_setup_connection_updatea_first_data_location	medium	empty function called by le_hw_ioctrl connect path; SDK multilink_schedule.c version is a 1-instruction stub	
+01e07da8	function	lmp_update_rx_handler_register	medium	stores update_cha_rx_data into lmp_update_rx_handler; SDK lmp.c lmp_update_rx_handler_register constant-propagated; called by update_cha_init	
+01e07db8	function	lmp_update_init	medium	if update_conn set g_lmp_update_start_flag=1, as SDK lmp.c lmp_update_init (logs stripped); called by update_cha_init	
+01e091b0	function	bt_remote_record_erase_by_addr	medium	reads 32-byte records via ops table, memcmp 6-byte addr at +10 (or any if NULL), overwrites match with 0xFF; called by link_save_peer_bond	
+01e094c2	function	ble_list_get_remote_type	medium	looks up bond entry (smp_bonddb_find_addr = get_conn_addr_item, 0xFF) and returns bits 2-3 of byte +0x26 through 3rd arg; SDK remote_device_list.c (3 args)	
+01e09512	function	ble_stack_gatt_role	high	clears btstack_global_info gatt_role; first call in ble_profile_init (SDK le_gatt_common.c ble_stack_gatt_role(0), server-only)	
+01e0b688	function	sm_test_set_irk	high	copies 16-byte IRK into sm_global_info and sets low nibble =1, same code as SDK sm.c sm_test_set_irk; called from link_switch_channel	
+01e0b6aa	function	sm_allow_ltk_reconstruction_without_le_device_db_entry	high	single byte store to sm_global_info+0x140 (SDK +324 with this build's -4 field shift, as sm_set_io_capabilities); called by smp_bonddb_init	
+01e0b82c	function	sm_set_master_request_pair	high	sets bit14 of sm_global_info halfword (SDK h[+318] <<14 &0x4000); called by ble_profile_init with sm_cfg bit0 like le_gatt_common.c	
+01e0b848	function	sm_set_request_security	high	sets bits 8-11 of the same halfword (SDK <<8 &0xF00); called by ble_profile_init right after sm_set_master_request_pair	
+01e0b890	function	reset_PK_cb_register_ext	high	if sm_global_info set store callback 0x1E1505A at +480; ble_profile_init calls it only for io cap DISPLAY_ONLY/KEYBOARD_DISPLAY as le_gatt_common.c	
+01e0e490	function	cpu_reset_01e0e490	high	4-byte goto p33_soft_reset: per-object static cpu_reset (assert path) used by port/irq code	
+01e0ece4	function	fpos	medium	vfs: pend mount mutex +0x4C, call fs ops slot 13 (+0x34) on file, post (SDK vfs.c fpos const 13); called between fseek and fread in cfg_userif_page_*	
+01e11fce	function	clock_critical_enter	high	q32DSP_TTMR_CON=0, the only store of SDK port.c clock_critical_enter (const 0x10F0EC); pointer pair in clock-critical table 0x1E2827C	
+01e11fda	function	clock_critical_exit	high	TTMR CNT=0, PRD=clk/100, CON=1 (SDK port.c clock_critical_exit consts 0x10F0EC..F4); second pointer of the pair at 0x1E28280	
+01e12304	function	sys_hw_sbc_release	medium	SBC channel op (table 0x1E12768): if hw owner byte (0x42C3) == channel id post mutex, then pend, clear owner, post	
+01e1267c	function	sys_hw_sbc_release_wait	medium	SBC channel op (table 0x1E12760): if owner == channel waits codec sem (+0x54) then clears owner and posts mutex; clears channel busy byte +3	
+01e1276c	function	cpu_reset_01e1276c	high	4-byte goto p33_soft_reset: static cpu_reset used by the hw SBC asserts	
+01e12a16	function	audio_mc_idle_query	high	returns 1; is_idle of LP target "audio_mc_device" in table 0x1E112D4 (SDK app_audio.c REGISTER_LP_TARGET)	
+01e138c4	function	cpu_reset_01e138c4	high	4-byte goto p33_soft_reset: static cpu_reset used by mempool/LL asserts	
+01e16032	function	rcsp_ble_data_send	high	if rcsp_ble ops call ble_server_operation_t.send_data (+0xC) (SDK rcsp_bluetooth.c rcsp_ble_data_send)	
+01e16082	function	rcsp_spp_data_send	high	if rcsp_spp ops call spp_operation_t.send_data (+4) (SDK rcsp_spp_data_send)	
+01e160a2	function	JL_rcsp_hid_data_send	high	if rcsp_hid ops call send_data (+0) (SDK rcsp_bluetooth.c JL_rcsp_hid_data_send)	
+01e160c0	function	JL_rcsp_hid_send	high	send only if hid ops and JL_rcsp_hid_fw_ready (rcsp_hid_vendor_is_ready); fw_send slot of HID transport struct 0x1E26224	
+01e16df8	function	vm_update_defrag	medium	GET_VM_INFO ioctl 0x40045602, cfg_vm_maintain (vm_defrag_for_update), capacity ioctl 0x67, 5 args; SDK flash_fs_api.c vm_update_defrag; called by single_bank_update_loop	
+01e1747c	function	JL_spp_send	high	spp ops && JL_spp_status==1 -> send_data, returns 0/1/-1 (SDK JL_spp_send); fw_send slot of SPP transport struct 0x1E261FC	
+01e174ca	function	JL_ble_send	high	ble ops && state 0x21 (notify enabled) -> send_data, returns 0/1/-1 (SDK JL_ble_send); fw_send slot of BLE transport struct 0x1E261D0	
+01e17702	function	get_rcsp_connect_status	high	returns g_rcsp_connected (SDK rcsp_bluetooth.c get_rcsp_connect_status); called by ble_adv_set_enable	
+01e17cc0	function	app_update_init	high	initcall table entry 0x1E1125C: update_module_init(cb) then testbox register, returns 0 (SDK update.c app_update_init)	
+01e17dd8	function	hid_vendor_jl_cbuf_init	high	cbuf_init(&g_hid_vendor_jl_cbuf, 0x8C38, 0x480); called once from app_keyboard_init	
+01e17fc4	function	cfg_userif_fget_attrs_unused	medium	zeroes a stack vfs_attr and calls fget_attrs(file) with the result discarded (stripped debug code) before USERIF page read/write	
+01e20198	function	hid_vendor_jl_send_ready_status	medium	sys_timeout_add(...,4000 ms) callback set in app_keyboard_init: sends 3-byte JL frame {1,2,hid_vendor_is_ready} via hid_vendor_jl_frame_send	
+01e210d4	function	__power_resume_01e210d4	high	timer.c __power_resume: usr_jiffies += us/1000, timer1 restart, usr_timer_schedule; resume slot of LP ops 0x1E26144	
+01e22c6c	function	chg_reg_get	medium	returns chg_con0 (0x4410) = SDK charge.c chg_reg_get(P3_CHG_CON0) constant-propagated (IS_CHARGE_EN); called twice by __hw_pdown_enter like SDK IR	
+01e231be	function	btstack_hci_init	medium	sets the 8-byte HCI event mask to all-ones halfwords, same tail as SDK btstack_hci_init (classic lmp_hci_* calls compiled out); called by hci_init	
+01e231da	function	ble_profile_init	high	SDK le_gatt_common.c ble_profile_init: assert gatt_control_block, ble_stack_gatt_role, le_device_db/sm init and setters, att_server_init, malloc gatt_ram_buffer, MULTI_ATT_SEND_INIT	
+01e232bc	function	btctl_ll_hw_for_handle	high	returns ll_link_for_handle(h)->hw or NULL for handle 0	
+01e232ce	function	l2cap_connection_update_request_just	high	returns 1 (reject) when interval min > max or min < 6 (min < 2 in 2.4G mode); app override of SDK weak hook, called by l2cap_packet_handler	
+01e24416	function	atomic_set	high	irq off, csync, *p=v, irq on: SDK RF_ble.c atomic_set disasm; callee of __hw_tx_process	
+01e244bc	function	__bt_malloc	high	btctler_nv_memory_malloc (here sys_zalloc_or_reset) then assert on NULL: SDK btcontroller_heap.c __bt_malloc; callers __rx_oneshot_add, ll_adv_init	
+02001af8	function	__BT_UPDATA_JUMP	high	tail of __bt_updata_reset_bt_bredrexm_addr (goto) as SDK IR last call: spi_port_sel, hw_mmu_disable, spi_for_maskrom_init, clears ROM RAM, clk 24 MHz	
+0200303e	function	os_mutex_del	medium	os_queue_delete(&g_btctl_ll_mutex): SDK os_api.c os_mutex_del (vQueueDelete) constant-propagated; called by ll_destroy as in SDK IR	
+00004410	data	chg_con0	high	replaces head_968: shadow of P3_CHG_CON0 0x1A in chg_p33_reg_write_field/sys_app_main p33_tx_1byte(0x1a) (SDK charge.c chg_con0); read by chg_reg_get	u8
+00007561	data	wvdd_lev	high	sys_app_main WLDO06 trim loop P33_CON_SET(0x75,0,3,lev) until ADC ratio >700, max 8, copied to low_power_hdl pd_wdvdd_lev (SDK adc_api.c static wvdd_lev)	u8
+00007562	data	chg_con1	high	chg_p33_reg_write_field case 0x1B shadow, p33_tx_1byte(0x1b) at init (SDK charge.c chg_con1)	u8
+00007563	data	chg_con2	high	chg_p33_reg_write_field case 0x1C shadow, p33_tx_1byte(0x1c) at init (SDK charge.c chg_con2)	u8
+000075a1	data	g_kb_report_byte_idx	medium	kb_build_key_report stores the 1-based bitmap byte index on every loop iteration; write-only	u8
+000075b6	data	g_knob_activity_flags	medium	kb_app_event_handler ORs bit2 when the knob decodes a rotation (with idle reset); no other access found	u8
+00007764	data	g_bat_ble_pct_sum	medium	ble_att_read_callback battery read: adds bat_ble_vbat_percent to it, divides by count 0x7760, resets when sample deviates by >2	u32
+00007760	data	g_bat_ble_pct_sample_cnt	medium	replaces g_bat_ble_vbat_avg: it is the sample count (incremented per read, divisor of sum 0x7764, reset >10), not an average	u32
+000042c3	data	g_sbc_hw_owner	medium	hw codec +3: sys_hw_sbc_release/_wait compare it with channel id before posting mutex 0x42C4; sys_hw_sbc_open clears it	u8
+0000ad20	data	g_sbc_hw_channels	medium	3 x 0x1C-byte HW codec channel slots scanned by sys_hw_sbc_open (busy byte +1, hw ptr +8 = &0x42C0); ends at low_power_hdl 0xAD74	u8[84]
+00007bb3	data	g_rcsp_link_resp_byte	medium	rcsp_cmd_dispatch cmd 0x0B stores payload[1] here and passes &it to rcsp_send_response as the reply payload	u8
+0002ff8e	data	g_update_boot_param_flag_hi	medium	update_read_boot_param: g_update_boot_flag = flag(0x2FF8C) OR (this<<16); inside CRC region 0x2FF8A..	u16
+00007d54	data	app_core_mutex	medium	replaces mutex_967: OS mutex created in sys_app_main, pended/posted by __start_app around the app list (SDK app_core static mutex)	
+00007810	data	p_update_param	medium	replaces g_update_ctx: holds the 0x68-byte block malloc'd by update_module_init (SDK update_main.c p_update_param)	ptr
+01e18b5c	function	btctl_set_public_addr_thunk	high	replaces link_ble_set_local_addr: body is a 4-byte goto btctl_set_public_addr (copies 6 bytes into le_param.public_address)	
+01e16cb0	function	wdt_or_con	high	replaces sys_wdt_con_or: p33 OR into WDT_CON 0x80; SDK wdt.c wdt_or_con	
+01e16cb8	function	wdt_clear	high	replaces sys_wdt_clear: wdt_or_con(0x40), the 2-instruction SDK wdt.c wdt_clear	
+01e16cbc	function	wdt_clear_thunk	high	replaces sys_wdt_clear_thunk: 2-byte goto wdt_clear	
+01e21adc	function	__hw_wakeup_port_init	medium	replaces pwr_wakeup_init: loops the 8+2 wakeup slots through __hw_power_set_wakeup_IO then sets 0x1E3E04 bit4, as SDK power_wakeup.c __hw_wakeup_port_init (const 0x1E3E04)	
+01e217ae	function	__hw_power_set_wakeup_IO	medium	replaces pwr_wakeup_port_config: per-slot port/edge/filter/P33 wkup setup with assert, 2 args; SDK power_wakeup.c __hw_power_set_wakeup_IO	
+01e21b70	function	__hw_wakeup_source	medium	replaces pwr_wakeup_get_pending: reads/clears P33 wakeup pending, dispatches charge/ldo5v/lvd wakeups; SDK power_wakeup.c __hw_wakeup_source, called by wakeup_irq_handler	
+01e27e7a	function	update_module_init	high	replaces update_ctx_alloc: malloc(0x68)+state cb, called first by app_update_init exactly as SDK update.c update_module_init(update_common_state_cbk)	
+01e12d00	function	chg_reg_set	high	replaces chg_p33_reg_write_field: switch on P3_CHG_CON0/1/2/WKUP shadows then p33_tx_1byte, line-for-line SDK charge.c chg_reg_set	
+01e032e0	function	__get_ble_anchor_con_01e032e0	high	replaces btctl_ll_bb_reg_read: RF_ble.c __get_ble_anchor_con (consts 0x1C801C/0x1C8024 as SDK IR); ble_slot_schedule calls it with regs 0 and 14 exactly where SDK disasm calls __get_ble_anchor_con (DUT copy at 0x1E245DE)	
+01e05312	function	__power_resume_01e05312	high	replaces btctl_ll_resync_after_sleep: slot 4 (resume) of LE low-power ops table 0x1E02A00 between __power_suspend_post and __power_resume_post (SDK le_low_power.c __power_resume)	
+01e13926	function	btctler_nv_memory_malloc	medium	replaces sys_zalloc_or_reset: malloc+memset 0+assert(1 arg) as SDK btcontroller_heap.c btctler_nv_memory_malloc; sole callee of __bt_malloc	
+01e0b6bc	function	sm_set_io_capabilities	high	replaces smp_set_io_capabilities: same code as SDK sm.c disasm (h[+318] low byte = cap, <<4 nibble), offset 0x13A with this build's -4 shift	
+01e0b7f8	function	sm_set_authentication_requirements	high	replaces smp_set_auth_req: bitclr 3 then two byte stores at +0x138/+0x139, identical to SDK disasm (+316/+317)	
+01e0b812	function	sm_set_encryption_key_size_range	high	replaces smp_set_key_size_range: b[+0x137]=min, b[+0x136]=max, identical to SDK disasm (+315/+314)	
+01e0b866	function	sm_add_event_handler	high	replaces smp_add_event_handler: list head sm+0x18C then goto btstack_linked_list_add_tail, as SDK disasm	
+01e0b878	function	sm_event_callback_set	high	replaces smp_register_app_event_handler: stores callback at sm+0x188, list +0x184, goto sm_add_event_handler, as SDK disasm (+460/+456)	
+01e0bb04	function	sm_done_for_handle	high	replaces smp_done_for_handle: if h[+0x190]==handle sm_timeout_stop and set 0xFFFF, identical to SDK disasm (+474)	
+01e0bce4	function	sm_timeout_start	high	replaces smp_timeout_start: sm_timeout_stop then timer {0,0,0x1E s,handler,ctx}, identical to SDK disasm	
+01e0b6de	function	sm_init	medium	replaces smp_init: malloc SM state, ER/IR from syscfg, sm_set_io_capabilities(3), key size 7..16, registers SM handlers like SDK sm.c sm_init	
+01e0b8c8	function	sm_aes128_start	medium	replaces smp_aes128_start: reverse_128 key and plaintext then controller encrypt, as SDK IR sm_aes128_start	
+01e0b5fc	function	sm_just_works_confirm	medium	replaces smp_just_works_confirm: user-response state 2 then ble_user_cmd_prepare(0x1D) resume, as SDK sm_just_works_confirm/sm_process_resume_run	
+01e0b63c	function	sm_passkey_input	medium	replaces smp_passkey_input: sm_reset_tk then big_endian_store_32 passkey, resume run, as SDK IR sm_passkey_input	
+01e0b936	function	sm_notify_client_base	medium	replaces smp_notify_client_base: builds {type,len,handle,addr_type,addr} via sm_setup_event_base and sm_dispatch_event (SDK IR)	
+01e0bd12	function	sm_notify_client_passkey	medium	replaces smp_notify_client_passkey: base event plus u32 passkey (little_endian_store_32), SDK IR sm_notify_client_passkey	
+01e0bd4e	function	sm_trigger_user_response	medium	replaces smp_trigger_user_response: per method emits 0xD0/0xD2/0xD4/0xD6 via notify_client_base/passkey (SDK IR)	
+01e0bbf2	function	sm_stk_generation_init	medium	replaces smp_stk_generation_init: key-size check and IO-capability method matrix, SDK sm.c sm_stk_generation_init	
+01e0c076	function	sm_run	medium	replaces smp_run: the SM state machine called after every SM event (SDK sm.c sm_run, largest sm function)	
+01e0d4cc	function	sm_pdu_handler	medium	replaces smp_pdu_handler: SM_DATA packet handler with opcode size table (SDK sm.c sm_pdu_handler, 4 args)	
+01e0cd96	function	sm_event_packet_handler	medium	replaces smp_hci_event_handler: HCI event handler of sm.c (conn complete, LTK request, LE Rand/Encrypt complete) = SDK sm_event_packet_handler	
+01e0cd74	function	sm_timeout_handler	medium	replaces smp_timeout_handler: timer cb of sm_timeout_start; state timeout, sm_run, notify (SDK sm_timeout_handler)	
+01e0cd5c	function	sm_api_request_pairing	medium	replaces smp_request_pairing: posts ble_user_cmd_prepare cmd 0x1D for handle (SDK IR consts 2,29)	
+01e0cd34	function	sm_authorization_state	medium	replaces smp_get_authorization_state: returns conn authorization state if encrypted+authenticated (SDK sm.c sm_authorization_state)	
+01e02d6a	function	ble_agc_normal_set	high	SDK btctrler.a:analog_ble.c.o ble_agc_normal_set(fp,sel,inc): fp->agc_set(+0x1D8) = (RSSI2(+0x13C) >> 8) & 63; LTO dropped the unused return value; callers btctl_ll_link_create, le_test_frame_init (IR match 2026-12-05)	
+01e03540	function	__set_conn_dead_times	medium	SDK btctrler.a:RF_ble.c.o __set_conn_dead_times(hw): unless vendor flag set, if tx_phy==0 then ANCHOR = (ANCHOR & 0x8000) | 4; firmware tests g_link_24g_active and hw+0xE (library version differs slightly) (IR match 2026-12-05)	
+01e02d80	function	ble_txpwr_normal_set	medium	replaces btctl_ll_set_tx_power: SDK analog_ble.c.o ble_txpwr_normal_set specialised for sel=0: pwr_set(+0x1D7)=level, clamp 0..max(4), rf.ble_fix_pwr cap, then tx power table words (IR match 2026-12-05)	

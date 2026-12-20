@@ -1,0 +1,102 @@
+
+=================================================================== test debounce_3_scans_not_yet
+--- mode fixed
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+RAM writes outside the stack (3 ranges; final values):
+    000075b4 g_kb_scan_pos              = 14
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000082c0 g_kb_debounce_counters     = 82 03 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82
+stack bytes written: 52
+expect mem g_kb_matrix_bitmap = 00 : PASS (got 00)
+expect mem 0x82c1 = 03 : PASS (got 03)
+--- mode raw
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+RAM writes outside the stack (3 ranges; final values):
+    000075b4 g_kb_scan_pos              = 14
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000082c0 g_kb_debounce_counters     = 82 03 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82 82
+stack bytes written: 52
+[raw] expect mem g_kb_matrix_bitmap = 00 : PASS (got 00)
+[raw] expect mem 0x82c1 = 03 : PASS (got 03)
+RAW vs FIXED: identical results
+
+=================================================================== test debounce_4_scans_pressed
+--- mode fixed
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+call kb_debounce_scan_row() -> returned after 340 instructions: r0=0x14 r1=0x83
+RAM writes outside the stack (5 ranges; final values):
+    0000759a g_kb_held_key_count        = 01
+    000075b4 g_kb_scan_pos              = 14
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000078fd g_kb_matrix_bitmap         = 01
+    000082c0 g_kb_debounce_counters     = 83 8c 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83
+stack bytes written: 52
+expect mem g_kb_matrix_bitmap = 01 : PASS (got 01)
+expect mem 0x82c1 = 8c : PASS (got 8c)
+--- mode raw
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+call kb_debounce_scan_row() -> returned after 340 instructions: r0=0x14 r1=0x83
+RAM writes outside the stack (5 ranges; final values):
+    0000759a g_kb_held_key_count        = 01
+    000075b4 g_kb_scan_pos              = 14
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000078fd g_kb_matrix_bitmap         = 01
+    000082c0 g_kb_debounce_counters     = 83 8c 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83
+stack bytes written: 52
+[raw] expect mem g_kb_matrix_bitmap = 01 : PASS (got 01)
+[raw] expect mem 0x82c1 = 8c : PASS (got 8c)
+RAW vs FIXED: identical results
+
+=================================================================== test debounce_press_then_release
+--- mode fixed
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+call kb_debounce_scan_row() -> returned after 340 instructions: r0=0x14 r1=0x83
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x84
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x85
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x86
+call kb_debounce_scan_row() -> returned after 352 instructions: r0=0x14 r1=0x87
+RAM writes outside the stack (7 ranges; final values):
+    0000759a g_kb_held_key_count        = 01
+    0000759c g_kb_idle_key_count        = 01
+    000075b4 g_kb_scan_pos              = 14
+    00007704 g_kb_key_released          = 01
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000078fd g_kb_matrix_bitmap         = 00
+    000082c0 g_kb_debounce_counters     = 87 90 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87
+stack bytes written: 52
+expect mem g_kb_matrix_bitmap = 00 : PASS (got 00)
+expect mem 0x82c1 = 90 : PASS (got 90)
+expect mem g_kb_key_released = 01 : PASS (got 01)
+--- mode raw
+call kb_debounce_scan_row() -> returned after 300 instructions: r0=0x14 r1=0x0
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x81
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x82
+call kb_debounce_scan_row() -> returned after 340 instructions: r0=0x14 r1=0x83
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x84
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x85
+call kb_debounce_scan_row() -> returned after 319 instructions: r0=0x14 r1=0x86
+call kb_debounce_scan_row() -> returned after 352 instructions: r0=0x14 r1=0x87
+RAM writes outside the stack (7 ranges; final values):
+    0000759a g_kb_held_key_count        = 01
+    0000759c g_kb_idle_key_count        = 01
+    000075b4 g_kb_scan_pos              = 14
+    00007704 g_kb_key_released          = 01
+    00007708 g_kb_row_columns           = 00 00 00 00
+    000078fd g_kb_matrix_bitmap         = 00
+    000082c0 g_kb_debounce_counters     = 87 90 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87
+stack bytes written: 52
+[raw] expect mem g_kb_matrix_bitmap = 00 : PASS (got 00)
+[raw] expect mem 0x82c1 = 90 : PASS (got 90)
+[raw] expect mem g_kb_key_released = 01 : PASS (got 01)
+RAW vs FIXED: identical results
+SUMMARY scan.txt: 3 tests, expectations 7 pass / 0 fail, raw-vs-fixed differences in 0 tests

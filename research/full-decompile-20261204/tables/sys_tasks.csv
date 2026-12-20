@@ -1,0 +1,9 @@
+entry_address,name,name_ptr,priority,core,stack_size_words,stack_bytes,queue_size
+0x1e2586c,app_core,0x1e25e8c,1,0,640,2560,128
+0x1e25878,sys_event,0x1e256b4,7,0,256,1024,0
+0x1e25884,btctrler,0x1e25700,4,0,512,2048,256
+0x1e25890,btencry,0x1e25666,1,0,512,2048,128
+0x1e2589c,btstack,0x1e256e7,3,0,768,3072,256
+0x1e258a8,systimer,0x1e256c9,7,0,128,512,0
+0x1e258b4,update,0x1e2575e,1,0,512,2048,0
+0x1e258c0,rcsp_task,0x1e25e95,2,0,640,2560,0

@@ -1,0 +1,111 @@
+address	kind	name	confidence	evidence
+01e12800	function	adc_sample	high	SDK adc_sample: returns old g_adc_res (75E2), sets it 0xFFFF, programs ADC CON 0x1E3100 with channel nibble, PMU-mux path for ch&0xFFFF==0xF
+01e128dc	function	adc_scan	high	SDK adc_scan: skips if occupy slot 7E44 used or CON busy; 10000/100(charging) cnt; LDOREF/VBAT 3-step; round-robin queue 7DF4
+01e129be	function	adc_isr	high	SDK adc_isr: g_adc_res=ADC RES (0x1E3104), adc_pmu_ch_select(7), CON=0x40 then 0; registered as IRQ 0x17 in init
+01e1825c	function	adc_add_sample_ch	high	SDK adc_add_sample_ch: finds ch or free (0x3FF) slot in 7DF4 queue, value=1; called with 0xB (PC6) and 0x60000F
+01e12e68	function	adc_get_voltage	high	SDK adc_get_voltage: vbg 75E0, VBAT 16-avg 7A0A or queue lookup, trim 521E>>4, 1168+-trim*3.2; main gauge calls with ch 0xB
+01e127f4	function	adc_pmu_ch_select	medium	P33 reg 4 bits1-3 = arg; adc_isr calls with 7 (AD_CH_WVDD>>20), adc_sample with ch>>20 on PMU path
+01e127d8	function	adc_pmu_detect_en	medium	P33 reg 4 bit4 clr, bit0 set; called before LDOREF/VBAT sampling in adc_sample PMU path and init
+01e12a26	function	chg_get_online_flag	high	returns 7998; adc_scan uses it to pick 100 vs 10000 interval exactly like SDK get_charge_online_flag()
+01e12af6	function	chg_post_event	high	builds event type 4 source 0x43484700 (CHG) subtype=arg and posts via 01e0e4cc
+01e12b1a	function	chg_ldo5v_detect_cb	high	SDK ldo5v_detect: debounces P33 0xA2/0xA1 LDO5V bits, sets online 7998, posts CHG 4 (LDO5V_IN) / 5 (LDO5V_OFF) / 3 (KEEP)
+01e12ad0	function	chg_ldo5v_detect_start	medium	registers usr timer 01e12b1a if 79A0==0; stored in wakeup hook 7790 by init
+01e12cda	function	chg_full_check_start	medium	registers usr timer 01e12de2 (10) if 79A8==0; stored in wakeup hook 7794 by init
+01e12de2	function	chg_full_check_cb	medium	reads full status + LDO5V; starts 10ms full-detect timer 01e12f46 or re-enables charge after 50 tries
+01e12f46	function	chg_full_detect_cb	high	VBAT(0x50000F)*4/10 >= (full_mV-100)/10 with LDO5V>4.5V for 6 passes -> posts CHG event 2 (CHARGE_FULL)
+01e12f10	function	chg_get_full_voltage_mv	high	returns table 0x1E25770[charge_full_V] (3869..4567 mV) from platform data 7994+2
+01e12da6	function	chg_read_full_status	medium	toggles P33 0x18 bit0 around reading P33 0xA8 status, masks result
+01e12d00	function	chg_p33_reg_write_field	medium	bitfield update of shadow bytes for P33 regs 0x18/0x1A/0x1B/0x1C then writes reg (charge control)
+01e19bf8	function	bat_report_level	high	known: rounds 4340 to 10% steps, writes back, builds AA 55 CC 33 0E <level>; guarded by 7606
+01e1cf60	function	bat_update_indicator_state	medium	from direction 76D8 and level: 758D=1 charging, 0 full after 7604 hold reaches 1300 at 100%, 2 if level<21 discharging
+01e1ce2a	function	bat_ble_notify_level	high	ATT notify of 4340 on handle 0x21 (Battery Level, read in att read cb case 0x21); used when mode 7576==2
+01e20712	function	bat_ble_vbat_percent	high	internal VBAT (0x50000F) percent between threshold 7ACC and cached full 762C; installed as 775C, called from Battery Level read
+01e17f0e	function	pwr_set_sleep_level	high	cmd 0C setter: level 1..4 indexes tables 0x1E25F64/0x1E25F74 into 76BC/76C0 (default 120000/900000), modifies timer 75FA
+01e1e26c	function	pwr_sleep_timeout_cb	high	startup sleep timer callback (900000): sets 756E, stops adv, disconnects, tears down btstack, schedules RAM 0x1620 after 300
+01e1e4ac	function	pwr_tick_timer_isr	medium	registered IRQ 7 with timer 0x1E0700 (CON=0x11); mode debounce, idle counter 76E0, posts CST subtype4 battery events
+01e18e18	function	link_switch_channel	medium	76B4=arg; 1=2.4G pair, 2-4 BT1-3 new address (VM 0xD-0x10), 5-8 reconnect from bond VM 0xC/9/0xA/0xB, 0 stop
+01e18d74	function	link_channel_vm_sync	medium	loads (arg 0) or saves (arg 1) channel 76B4 and flags 7573 in VM item 0x1C with magic 0x3AA3
+01e19362	function	link_save_peer_bond	medium	on connect stores peer address for current channel in VM 0xC/9/0xA or 6/7/8
+01e18b1a	function	link_get_conn_handle	high	returns BLE connection handle 762A (set on connect event, 0 on disconnect)
+01e18b02	function	link_disconnect_current	medium	if 762A!=0 calls 01e1576c(handle) (HCI disconnect reason 0x13)
+01e1576c	function	link_ble_disconnect	medium	for a handle not already state 4: marks state 4 and issues stack cmd 0x1F disconnect reason 0x13
+01e17ae0	function	link_ble_adv_enable	medium	arg!=0 sets 7AE7 bit and starts; arg 0 stops, disconnects if connected; called around channel switch and sleep
+01e18b88	function	link_ble_build_adv_data	high	builds adv payload: flags 06, UUID 0x1812 (HID), appearance 4342=0x3C1 keyboard, name JL_BT_BLE
+01e18cce	function	link_bond_record_vm_sync	medium	reads/writes 14-byte bond record 7894 in VM 1 with magics 0xB35C/0x5CB3
+01e18d3c	function	link_bond_record_set	medium	copies 7-byte peer address to 7898, sets magics and flags, saves via link_bond_record_vm_sync
+01e19188	function	link_ble_link_reset	medium	CON event 3 path: clears handle 762A, reloads bond record, renames 'ble 5.0_1', rebuilds adv, adv off
+01e19bbe	function	link_ble_send_report	medium	ATT notify on report-handle table 0x1E25C5C[idx 1..6] for conn 762A; suppressed while 7606!=0
+01e157ba	function	link_ble_att_notify	medium	wraps stack cmd 0x1A (ATT notify) on conn handle; special 3/4-byte consumer payloads
+01e19da0	function	link_send_release_reports	medium	per mode 7576: 2.4G sends 0x0D packet, BT sends zeroed reports 1,3-6, USB 01e19d64; used before channel switch
+01e194d2	function	link_read_mode_switch_pin	medium	reads port register 0x8098 bit arg (0/1); tick ISR stores its bit 1 as bit 0 of mode sample 75C8
+01e20b34	function	link_ble_event_cb	high	ATT event callback (app 0x20A14): case1 connect stores handle 762A clears 7572, case2 disconnect clears 762A
+01e2076c	function	link_ble_att_read_cb	high	ATT read callback (app 0x2064C): handle 0x21 returns 4340, 0x5F (AE10) returns 4 static bytes
+01e209fe	function	link_ble_att_write_cb	high	ATT write callback (app 0x208DE): HID output handle updates 75BD and resets idle 76E0
+01e20160	function	link_reconnect_bt1_cb	medium	channel-switch holdoff expiry callback for 7577==1: link_switch_channel(6) then save config
+01e2016e	function	link_reconnect_bt2_cb	medium	7577==2: link_switch_channel(7) then save config
+01e2017c	function	link_reconnect_bt3_cb	medium	7577==3: link_switch_channel(8) then save config
+01e2018a	function	link_reconnect_24g_cb	medium	7577==4: link_switch_channel(5) then save config
+01e19f4a	function	link_usb_get_bus_state	medium	returns 7568 (USB stack state: 1 set by USB ISR, 2 suspend); polled by battery path in mode 3
+00004340	data	g_bat_level	high	stored battery percent; smoothed +-1, rounded by report, returned by BLE Battery Level read
+00007578	data	g_bat_target_level	high	target from table 0x1E258E0 (or 71 critical) computed every 100 samples
+000076c8	data	g_bat_last_sample	high	latest adc_get_voltage(0xB) PC6 result
+000076cc	data	g_bat_sample_sum	high	accumulates 100 samples; replaced by avg+40 before table lookup
+0000758b	data	g_bat_sample_count	high	0..100 sample counter in CST subtype4 handler
+0000758e	data	g_bat_smooth_counter	high	counts qualifying windows; >35 moves level by 1
+000076d8	data	g_bat_charge_dir	high	1 on CHG LDO5V_IN or any sample <1000, 0 on LDO5V_OFF; selects up vs down smoothing
+000076dc	data	g_bat_dir_latch	high	transition latch: first qualifying window after direction change only clears it
+000076d0	data	g_bat_initialized	high	0 until first window writes target directly to 4340; set at config restore
+00007602	data	g_bat_init_hold	medium	set 2 on critical average; while nonzero target is written directly
+000076d4	data	g_bat_critical_flag	medium	set when adjusted average <1000 (target 71); suppresses report call
+000075fe	data	g_bat_saved_level	high	copy of 4340 persisted as VM item 4; restored to 4340 at startup
+00007604	data	g_bat_full_hold_count	medium	counts to 1300 at 100% while charging before indicator shows full; reset to 1235 on plug-in
+0000758d	data	g_bat_indicator_state	medium	0 full/none, 1 charging, 2 low (<21%); drives indicator bits in tick ISR
+000076e8	data	g_bat_low_flag	medium	set after 100 samples <=2025 (release reports), cleared after 49 samples >=2158
+00007591	data	g_bat_low_debounce	medium	sample counter for g_bat_low_flag hysteresis; cleared on plug-in
+00007622	data	g_bat_report_delay	medium	set 1000 on 2.4G connect; tick ISR calls bat_report_level(1) when it reaches 0
+000075ba	data	g_bat_event_counter	high	tick ISR counter; posts CST subtype4 battery event when > 50 (or 1)
+00004412	data	g_bat_producer_holdoff	medium	halfword countdown in tick ISR; while nonzero no battery event; on expiry refreshes sleep timer
+00004414	data	g_bat_fast_sample_count	medium	while nonzero battery event threshold is 1 instead of 50
+0000761e	data	g_pwr_startup_holdoff	high	set 500 at startup; tick ISR returns early while nonzero
+000076bc	data	g_pwr_idle_threshold	high	first sleep-table value (120000..); idle counter limit for lighting-off
+000076c0	data	g_pwr_sleep_timeout	high	second sleep-table value (900000..); interval of sleep timer 75FA
+000075fa	data	g_pwr_sleep_timer_id	high	sys timer id created at startup with pwr_sleep_timeout_cb, refreshed on activity
+000076e0	data	g_pwr_idle_counter	high	incremented each tick up to 76BC; cleared by key activity and host output
+00007a3f	data	g_pwr_sleep_level_cfg	high	config byte (state+1247) set by command 0C, passed to pwr_set_sleep_level at startup
+00007df4	data	g_adc_queue	high	10 x {u32 ch, u16 value} ADC channel queue (SDK adc_queue), free=0x3FF
+000075e0	data	g_adc_vbg_value	high	LDOREF reference ADC value (SDK vbg_adc_value)
+000075e2	data	g_adc_res	high	last ADC result from adc_isr (SDK _adc_res)
+00007a0a	data	g_adc_vbat_array	high	16 halfword internal VBAT samples (SDK vbat_value_array)
+0000763c	data	g_adc_vbat_pos	medium	write index into g_adc_vbat_array
+000075e4	data	g_adc_scan_step	high	adc_scan LDOREF/VBAT step 0..2 (SDK vbg_vbat_step)
+00004320	data	g_adc_scan_cnt	high	adc_scan counter vs 100/10000 (SDK vbg_vbat_cnt)
+00007560	data	g_adc_cur_ch	medium	byte: adc_scan round-robin index (SDK cur_ch); also used as base of app state block
+00007998	data	g_chg_online	high	LDO5V online flag set by ldo5v detect, returned by chg_get_online_flag
+00007994	data	g_chg_platform_data	high	pointer to charge platform data (0x441C): +2 full_V, +5 pulldown_en, +6 filter
+0000441c	data	g_chg_platform_cfg	medium	charge platform data struct pointed to by 7994
+00007565	data	g_chg_ldo5v_status	medium	ldo5v detect state 1 in / 2 off / 4 keep
+000079a0	data	g_chg_ldo5v_timer	medium	usr timer id of chg_ldo5v_detect_cb
+00007576	data	g_link_mode_switch	high	debounced (151 samples) switch: 1=2.4G, 2=BT (3 channels, BAS notify), 3=wired/off
+000075c8	data	g_link_mode_raw	medium	raw mode-switch sample bits built each tick
+000075ca	data	g_link_mode_debounce	medium	stable-sample counter for mode switch (>150)
+00007572	data	g_link_connecting_ch	medium	channel being paired/reconnected (1-3 BT, 4 2.4G), 0 once connected; drives blinking
+000076b4	data	g_link_channel	high	argument of link_switch_channel (1-8), persisted in VM 0x1C
+0000762a	data	g_link_conn_handle	high	BLE connection handle; set on connect event, 0 on disconnect
+00007577	data	g_link_active_channel	medium	selected wireless channel 1-3 BT / 4 2.4G, selects reconnect callback
+00007a2a	data	g_link_saved_channel	medium	first byte of 32-byte config (VM 3); restored into 7577 at startup
+000075fc	data	g_link_pair_mode	medium	0x78 pairing / 0x3C reconnect: LED blink period and selects 60000/120000-tick connect timeout
+00007700	data	g_link_connect_timeout	medium	ticks while connecting; at limit forces idle and sleep timer 200
+00007654	data	g_link_usb_configured	medium	set by USB setup handler on SET_CONFIGURATION/HID requests, cleared on LDO5V_OFF
+00007568	data	g_link_usb_bus_state	medium	USB stack state (1 active, 2 suspend) read by link_usb_get_bus_state
+0000775c	data	g_bat_ble_level_cb	medium	function pointer set to bat_ble_vbat_percent; called on Battery Level read
+00007760	data	g_bat_ble_vbat_avg	medium	count/sum pair averaging bat_ble_vbat_percent results (result discarded)
+0000762c	data	g_bat_vbat_full_cached	medium	cached (full_mV-100)/10 from chg_get_full_voltage_mv
+00007acc	data	g_bat_vbat_empty_threshold	medium	lower bound for bat_ble_vbat_percent scaling
+00007606	data	g_link_report_holdoff	medium	set 500 on channel switch; blocks reports; on expiry schedules reconnect callback
+01e258e0	data	bat_level_table	high	663-byte target table (10..100), index avg-2044 (app 0x257C0)
+01e25770	data	chg_full_voltage_table	high	16 u16 CHARGE_FULL_V mV values 3869..4567
+01e25f64	data	pwr_idle_threshold_table	high	u32 120000,843000,1800000,360000000 (app 0x25E44)
+01e25f74	data	pwr_sleep_timeout_table	high	u32 900000,1800000,3600000,360000000 (app 0x25E54)
+01e25c5c	data	link_ble_report_handle_table	medium	u16 ATT handles 0x27,0x2B,0x32,0x36,0x3A,0x3E for report idx 1..6
+01e25da3	data	link_ae10_read_value	high	4 static zero bytes returned for AE10 handle 0x5F in original image
+01e26040	data	link_ble_conn_param_table	medium	3 tuples (6,9,100,300),(12,12,30,300),(6,12,30,400) at app 0x25F20; first exposed via 0x2A04

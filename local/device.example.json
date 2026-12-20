@@ -1,0 +1,7 @@
+{
+  "_note": "Copy to local/device.json and fill in your own unit's values. local/device.json is never committed.",
+  "label_serial": "<serial number on the keyboard label>",
+  "bt_address": "<Bluetooth LE address, AA:BB:CC:DD:EE:FF>",
+  "bt_address_hex": "<same address as 12 hex digits, AABBCCDDEEFF>",
+  "receiver_serial": "<2.4G receiver USB serial string>"
+}

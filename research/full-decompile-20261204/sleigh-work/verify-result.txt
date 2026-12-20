@@ -1,0 +1,5 @@
+﻿1 alignment: {'same': 55492, 'not-an-objdump-start': 1}
+2 crosscheck: mismatching mnemonic families: 4 (expected: 4-5 display-only `--=` lines)
+    lb.z                                     ok=2678 bad=1 [('0x1e08188', 'lb.z r1,[r5 --= 1]', 'r1 = b[r5++=-1] (u)')]
+
+(run 2026-12-05 02:05)

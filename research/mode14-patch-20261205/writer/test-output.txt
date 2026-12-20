@@ -1,0 +1,33 @@
+test_bad_status_before_erase_refuses_without_hold (test_writer.WriterTests.test_bad_status_before_erase_refuses_without_hold) ... ok
+test_baseline_evidence_write_failure_refuses_before_mutation (test_writer.WriterTests.test_baseline_evidence_write_failure_refuses_before_mutation) ... ok
+test_baseline_mismatch_below_31000_refuses_before_mutation (test_writer.WriterTests.test_baseline_mismatch_below_31000_refuses_before_mutation) ... ok
+test_busy_beyond_bounds_holds (test_writer.WriterTests.test_busy_beyond_bounds_holds) ... ok
+test_cli_plan_and_refusals_stay_offline (test_writer.WriterTests.test_cli_plan_and_refusals_stay_offline) ... ok
+test_config_snapshots_disagree_refuses_before_jump (test_writer.WriterTests.test_config_snapshots_disagree_refuses_before_jump) ... ok
+test_erase_readback_not_ff_holds_and_salvage_refuses (test_writer.WriterTests.test_erase_readback_not_ff_holds_and_salvage_refuses) ... ok
+test_happy_path_with_normalization (test_writer.WriterTests.test_happy_path_with_normalization) ... ok
+test_happy_path_without_normalization (test_writer.WriterTests.test_happy_path_without_normalization) ... ok
+test_hold_after_first_page_salvage_programs_only_the_blank_page (test_writer.WriterTests.test_hold_after_first_page_salvage_programs_only_the_blank_page) ... ok
+test_hold_after_journal_failure_then_salvage_programs_blank_block (test_writer.WriterTests.test_hold_after_journal_failure_then_salvage_programs_blank_block) ... ok
+test_hold_after_unexpected_status_word_then_salvage_completes_install (test_writer.WriterTests.test_hold_after_unexpected_status_word_then_salvage_completes_install) ... ok
+test_hold_policy_never_erases_or_writes_ram (test_writer.WriterTests.test_hold_policy_never_erases_or_writes_ram) ... ok
+test_hold_with_foreign_bytes_refuses_salvage (test_writer.WriterTests.test_hold_with_foreign_bytes_refuses_salvage) ... ok
+test_identity_mismatch_refuses_before_any_command (test_writer.WriterTests.test_identity_mismatch_refuses_before_any_command) ... ok
+test_incoherent_vm_is_evidence_only (test_writer.WriterTests.test_incoherent_vm_is_evidence_only) ... ok
+test_matches_october_wire_bytes (test_writer.WriterTests.test_matches_october_wire_bytes) ... ok
+test_no_command_after_completion (test_writer.WriterTests.test_no_command_after_completion) ... ok
+test_page_change_during_token_keepalive_refuses (test_writer.WriterTests.test_page_change_during_token_keepalive_refuses) ... ok
+test_pins_cipher_and_lineage (test_writer.WriterTests.test_pins_cipher_and_lineage) ... ok
+test_program_mismatch_holds_and_never_touches_second_block (test_writer.WriterTests.test_program_mismatch_holds_and_never_touches_second_block) ... ok
+test_salvage_file_already_present_at_hold_entry_is_ignored (test_writer.WriterTests.test_salvage_file_already_present_at_hold_entry_is_ignored) ... ok
+test_scsi_sense_on_program_stops_without_hold (test_writer.WriterTests.test_scsi_sense_on_program_stops_without_hold) ... ok
+test_status_02_or_sr2_nonzero_while_polling_enters_hold (test_writer.WriterTests.test_status_02_or_sr2_nonzero_while_polling_enters_hold) ... ok
+test_token_timeout_refuses (test_writer.WriterTests.test_token_timeout_refuses) ... ok
+test_transport_failure_after_erase_stops_without_salvage (test_writer.WriterTests.test_transport_failure_after_erase_stops_without_salvage) ... ok
+test_unexpected_opcodes_cannot_be_sent (test_writer.WriterTests.test_unexpected_opcodes_cannot_be_sent) ... ok
+test_wrong_token_refuses (test_writer.WriterTests.test_wrong_token_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.903s
+
+OK

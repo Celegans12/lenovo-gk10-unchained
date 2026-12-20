@@ -1,0 +1,1 @@
+functions=1375 decompiled=1375 flash_bytes=183340 flash_bytes_as_code=151700 (82.7%)

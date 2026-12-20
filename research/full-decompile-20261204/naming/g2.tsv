@@ -1,0 +1,126 @@
+address	kind	name	confidence	evidence
+01e040b0	function	btctl_ll_adv_hw_setup	medium	sets CRC init 0x555555, interval*625us, builds ADV and SCAN_RSP (type 4) PDUs; called by adv start
+01e0407e	function	btctl_ll_adv_hw_alloc_ctx	medium	malloc(0x10) helper only called from btctl_ll_adv_hw_setup, stores handle at ctx+0x14
+01e04234	function	btctl_ll_tx_pdu_enqueue	high	builds PDU header LLID=(p2&3)<<4 + length, memcpy payload, asserts len<=max tx, appends to ctx+0x1a0 queue
+01e042ae	function	btctl_ll_rx_pdu_decrypt	high	AES-CCM nonce = 39-bit packet counter(+0x1b0, dir bit 0x80) + 8-byte IV, key +0x1bc, len -= 4 (MIC)
+01e04370	function	btctl_ll_rx_dequeue_dispatch	medium	pops RX PDU from ctx+0x190, decrypts, calls handler, frees non-data PDUs
+01e04588	function	btctl_ll_adv_pdu_set_data	high	for PDU types ADV_IND/NONCONN/SCAN_IND (mask 0x45) sets len=data+6 (AdvA) and copies data at +0x1b
+01e045e6	function	btctl_bb_irq_pending_any	medium	returns 1 if any of 8 link slots has pending&enabled bit in 0x1c8028/30 or 0x1c804c/50
+01e047aa	function	btctl_bb_read_slot_counter	medium	combines baseband link reg 0 (low16) and reg 0xe (bits 16-23); compared against 625us slot math
+01e047c8	function	btctl_bb_event_irq_handler	medium	no callers (ISR); walks link slots with 0x1c8028&0x1c8030 status, acks 0x1c802c, per-role event-end handling
+01e04c6a	function	btctl_ll_rx_buf_refill	medium	allocates new RX buffer for slot (ctx+0x180+i*4) and programs its address into hw
+01e04cb4	function	btctl_ll_rx_packet_process	medium	decodes received header (LLID, SN/NESN, MD, RSSI), adv-role addr checks (memcmp 6), CONNECT_IND, trims buffer, queues PDU
+01e04fca	function	btctl_bb_rx_irq_handler	medium	no callers (ISR); status bits 8+ of 0x1c8028/30, acks 0x1c802c, swaps RX buffers and calls rx_packet_process
+01e0511c	function	btctl_bb_read_event_counter_m1	medium	returns baseband link reg 3 - 1; reg 3 is advanced by skipped events in btctl_ll_resync_after_sleep
+01e0513c	function	btctl_bb_read_latency_left	medium	link reg 9 >>7; multiplied by interval to compute sleep length (slave latency countdown)
+01e0514a	function	btctl_ll_slave_latency_active	medium	true if latency enabled (+0x15a) and not suspended (+0x15b) and latency counter nonzero
+01e05176	function	btctl_bb_read_conn_interval_slots	medium	link reg 1 (15 bits) | reg 0xf<<16; used as events*interval in 625us slot calculations
+01e0519a	function	btctl_ll_calc_sleep_time_us	medium	(slots until next required event incl. latency)*625 - 2500us, 0 if irq pending
+01e05312	function	btctl_ll_resync_after_sleep	medium	advances event counter and channel with CSA#1 ((hop*n+unmapped)%37) for events missed while sleeping
+01e05580	function	btctl_adv_stop_and_free	high	frees advertising ctx g_btctl_adv_ctx and its timer; called for HCI LE Set Adv Enable(0)
+01e055bc	function	btctl_conn_stop_llcp_rsp_timer	high	stops/clears timer at conn+0xfc (the 40 s LL response timer from btctl_llcp_start_rsp_timer)
+01e055d0	function	btctl_conn_stop_supervision_timer	high	stops/clears timer at conn+0x100 (supervision timer created with timeout*10ms)
+01e055e4	function	btctl_conn_free	high	drains conn queues, clears handle bit in g_btctl_conn_handle_bitmap, decrements conn count, frees
+01e0569c	function	btctl_conn_teardown	medium	under ll mutex: stops both conn timers, resets fields, btctl_conn_free
+01e056fa	function	btctl_ll_deinit	medium	called by task_btctrler: stops adv, kills link_layer task, frees HCI event pool
+01e0763a	function	btctl_ll_deinit_thunk	medium	thunk to btctl_ll_deinit (0x1e056fa)
+01e0573e	function	btcrypt_ah	high	BLE ah(): zero-pad 3-byte r to 16, AES (FUN_01e191e4) and take 3 bytes of result
+01e0579e	function	btctl_rpa_generate	medium	prand from TRNG reg 0x1e3b00 with top bits 0b01 (|0x40), hash=ah(irk,prand), addr=hash||prand
+01e05772	function	btctl_conn_find_by_handle	high	walks g_btctl_conn_list comparing u16 handle at +0x74, returns conn base (-0x34)
+01e057e4	function	btctl_ll_init	high	creates "link_layer" task (body btctl_ll_task), ll mutex, conn list, default max data len 0xfb
+01e05896	function	btctl_llcp_proc_try_lock	medium	sets conn+0x74=1 only if it was 0 (one LLCP procedure at a time), returns success
+01e058a6	function	btctl_llcp_tx_ctrl_pdu	high	stores LL opcode at conn+0x78, packs params with format string (<=0x2f bytes), sends as LLID 3
+01e058f8	function	btctl_llcp_send_start_enc_req	high	sends LL opcode 5 (LL_START_ENC_REQ) with completion callback
+01e05924	function	btctl_ll_enc_start_session	high	copies SKDm/SKDs, IVm/IVs, LTK from LTK reply; SK=AES(LTK,SKD), programs key, sends LL_START_ENC_REQ
+01e059ac	function	btctl_llcp_tx_ctrl_pdu_ack	medium	same as btctl_llcp_tx_ctrl_pdu but passes an extra ack/callback arg to the TX call
+01e059fa	function	btctl_hci_send_le_meta_event	high	checks event mask + LE event mask (g 0x3e40), allocs pkt, event code 0x3e, subevent, fmt-packed params
+01e05a90	function	btctl_hci_evt_le_conn_update_complete	high	LE meta subevent 3, fmt "1H222" (status, handle, interval, latency, timeout)
+01e05aea	function	btctl_conn_sched_instant_isr	medium	queues (callback, event counter) on conn+0xec; run from btctl_conn_event_cb when counter reached
+01e05b1e	function	btctl_conn_sched_instant_task	medium	queues (callback, event counter) on conn+0xf4; run in link_layer task when counter reached
+01e05b52	function	btctl_hci_evt_le_read_remote_feat_cmpl	high	LE meta subevent 4, fmt "1Hc08" (status, handle, 8-byte features)
+01e05b8c	function	btctl_hci_evt_encryption_change	high	HCI event 0x08 with status, handle, enabled (conn+0x43)
+01e05bf8	function	btctl_hci_evt_enc_key_refresh_complete	high	HCI event 0x30 (Encryption Key Refresh Complete) with status, handle
+01e05c46	function	btctl_hci_evt_disconnection_complete	high	HCI event 0x05, sets conn state 8 (disconnected), stores reason
+01e05c86	function	btctl_llcp_proc_complete	medium	ends current LLCP procedure; per procedure type emits conn-update/features/enc/version/disconnect events
+01e05e04	function	btctl_llcp_proc_handle_rsp	high	matches received LL opcode against procedure script; 0x07 UNKNOWN_RSP, 0x0D REJECT_IND, 0x11 REJECT_EXT_IND map to errors
+01e05ea2	function	btctl_llcp_proc_send_next	high	sends next LL PDU of procedure: 0x02 TERMINATE, 0x08/0x0E FEATURE_REQ, 0x0C VERSION_IND, 0x14 LENGTH_REQ, 0x18 PHY_UPDATE
+01e0603e	function	btctl_llcp_proc_start	medium	stores procedure script in conn ring slot (5 entries), then btctl_llcp_proc_send_next
+01e06066	function	btctl_llcp_start_rsp_timer	high	(re)starts conn+0xfc timer 40000 ms (LL response timeout) with btctl_llcp_rsp_timeout_cb
+01e0609a	function	btctl_hci_le_conn_cmd_exec	high	HCI cmd switch: 0x13 conn update, 0x16 read features, 0x19 start enc, 0x1a/0x1b LTK reply, 0x22 data len, 0x406 disconnect, 0x41d version
+01e062f8	function	btctl_adv_ctx_alloc	medium	allocates 0x28-byte advertising context g_btctl_adv_ctx if missing
+01e06314	function	btctl_adv_set_params	high	HCI 0x2006 handler: copies 15-byte LE Set Advertising Parameters into g_btctl_adv_params
+01e06338	function	btctl_adv_set_data	high	HCI 0x2008 handler: len + 31 bytes into g_btctl_adv_data, pushes to live adv
+01e06376	function	btctl_adv_set_scan_rsp_data	high	HCI 0x2009 handler: len + 31 bytes into g_btctl_scan_rsp_data, pushes to live adv
+01e063b4	function	btctl_adv_set_direct_peer	medium	for adv type 1/4 (directed) copies peer addr type/addr from adv params into adv ctx
+01e06414	function	btctl_get_own_addr_by_type	high	own_addr_type 0/2 -> public addr (0x3e48), 1/3 -> random addr (0x3e4e)
+01e0643c	function	btctl_adv_apply_own_addr	medium	btctl_get_own_addr_by_type then sends it to the hw adv ctx (cmd 2)
+01e06454	function	btctl_adv_start	high	switch on adv type 0-4 (ADV_IND, high-duty direct with 0x500=1.28 s timeout, SCAN, NONCONN, low-duty direct), sets addr/data, hw setup
+01e065a4	function	btctl_adv_enable	high	HCI 0x200a handler (enable=1): allocates adv link, registers callbacks, btctl_adv_start
+01e065f0	function	btctl_acl_tx_from_host	high	finds conn by handle, fragments host ACL data into LL PDUs (LLID 2 start / 1 continue) up to max tx len
+01e066a8	function	btctl_llcp_proc_clear_flag	medium	clears bit n of conn+0x74 procedure flags
+01e066f2	function	btctl_conn_update_apply_instant	high	at instant applies new conn params (hw cmd 7) and restarts supervision timer with timeout*10 ms
+01e06732	function	btctl_chan_map_apply_instant	high	at instant applies channel map stored from LL_CHANNEL_MAP_IND (hw cmd 8, conn+0x24)
+01e06792	function	btctl_conn_on_rx_packet	medium	first packet moves state 6->7 (established), re-runs supervision timer, runs rx callbacks, stores RSSI
+01e06850	function	btctl_conn_on_tx_acked	medium	atomic inc of completed data (LLID 1/2) or control (LLID 3) packet counters; wakes link_layer task
+01e0687e	function	btctl_conn_event_cb	medium	per connection event: stores event counter, runs conn+0xec instant actions whose counter was reached
+01e06932	function	btctl_conn_supervision_timeout_cb	high	supervision timer cb: disconnect reason 0x08 (conn timeout) or 0x3E (failed to establish)
+01e06954	function	btctl_llcp_rsp_timeout_cb	high	LL response timer cb: ends procedure, disconnect reason 0x22 (LL response timeout)
+01e06972	function	btctl_ll_task	high	body of "link_layer" task: dispatches RX PDUs, Number Of Completed Packets (evt 0x13), LLCP, instants
+01e06cc2	function	btctl_ll_calc_window_widening	high	(625|1250)*interval*(SCA ppm table+500)*(latency+1)/1e6 window widening
+01e06d12	function	btctl_conn_update_eff_data_len	high	effective max tx/rx octets and time = min(local, remote) (LL Data Length Update)
+01e06d54	function	btctl_hci_evt_le_data_len_change	high	LE meta subevent 7, fmt "H2222" (handle, max tx/rx octets and time)
+01e06d7e	function	btctl_llcp_rx_ctrl_pdu	high	LLID 3 opcode switch: 0 CONN_UPDATE_IND, 1 CHANNEL_MAP_IND, 2 TERMINATE, 3 ENC_REQ(->ENC_RSP, LTK req), 0x14/0x15 LENGTH, else UNKNOWN_RSP
+01e07276	function	btctl_hci_evt_le_conn_complete	high	LE meta subevent 1, fmt "1H11A2221" (status, handle, role, peer type/addr, interval, latency, timeout, SCA)
+01e072d4	function	btctl_conn_on_connect_ind	high	on CONNECT_IND (PDU type 5): stops adv, allocates handle bit, defaults 27/251 octets 328/2120 us, supervision timer, conn complete event
+01e073c6	function	btctl_adv_direct_timeout_cb	high	high-duty directed adv timer cb: stops adv, LE conn complete with status 0x3C (advertising timeout)
+01e073d8	function	btctl_whitelist_find	medium	walks list at 0x3ed8 comparing 6-byte address and address type
+01e0740a	function	btctl_adv_filter_check	high	filter policy bit0 for SCAN_REQ(3) / bit1 for CONNECT_IND(5) against whitelist, sets reject flag
+01e0746c	function	btctl_ll_task_wakeup	medium	signals the link_layer task object (0xa1fc)
+01e07476	function	btctl_adv_rx_pdu	high	adv-state RX: CONNECT_IND builds 0x150-byte conn (InitA, 22-byte LLData), SCAN_REQ handling, whitelist filter
+01e07598	function	btctl_conn_rx_pdu_data_only	medium	alternate per-conn RX handler (non-peripheral): only passes data PDUs to ble_acl_rx_vendor_intercept
+01e0763e	function	hci_cmd_disconnect	high	sends HCI command opcode 0x0406 (Disconnect) with handle, reason
+01e0765e	function	btctl_set_public_addr	high	copies 6 bytes into public address g_btctl_public_addr (0x3e48)
+01e0766c	function	btctl_get_public_addr	high	copies 6 bytes out of public address g_btctl_public_addr (0x3e48)
+01e0767a	function	btctl_le_event_mask_set_default	medium	writes 64-bit default into 0x3e40, the mask checked per LE subevent in btctl_hci_send_le_meta_event
+01e07692	function	btctl_get_le_acl_max_len	medium	returns 0x3e82 (initialised 0xfb = 251 by btctl_ll_init)
+01e0769e	function	btctl_get_le_acl_buf_count	medium	returns 0x3e80 (initialised 4 by btctl_ll_init)
+01e076aa	function	btctl_get_own_addr	medium	own addr type from 0x3eec&3, copies public or random address
+01e076ce	function	btctl_get_conn_local_addr	medium	by handle returns conn local addr type/addr (+4/+5), else own address
+01e076f2	function	hci_cmd_le_conn_update	high	sends HCI command opcode 0x2013 (LE Connection Update)
+01e07722	function	btctl_acl_rx_buf_free	medium	frees an RX ACL buffer given its payload pointer (ptr-0x10)
+01e07728	function	hci_cmd_le_set_adv_enable	high	sends HCI command opcode 0x200a (LE Set Advertising Enable)
+01e0773a	function	hci_cmd_le_set_adv_params	high	sends HCI command opcode 0x2006 (LE Set Advertising Parameters)
+01e07796	function	hci_cmd_le_set_adv_data	high	sends HCI command opcode 0x2008 (LE Set Advertising Data, 32 bytes)
+01e077e2	function	hci_cmd_le_set_scan_rsp_data	high	sends HCI command opcode 0x2009 (LE Set Scan Response Data)
+01e07860	function	hci_cmd_le_set_scan_enable	high	sends HCI command opcode 0x200c (LE Set Scan Enable)
+01e07880	function	hci_cmd_le_create_conn	high	sends HCI command opcode 0x200d (LE Create Connection), scan interval 0x18 window 8
+01e0793e	function	hci_cmd_le_create_conn_raw	high	copies 25-byte parameter block and sends HCI opcode 0x200d
+01e0795c	function	hci_cmd_le_create_conn_cancel	high	sends HCI command opcode 0x200e (LE Create Connection Cancel)
+01e0796c	function	hci_cmd_vendor_f883	medium	sends vendor HCI command opcode 0xf883 (handled in controller cmd switch case 0x83)
+01e0798c	function	hci_cmd_vendor_f884	medium	sends vendor HCI command opcode 0xf884 (controller case 0x84)
+01e079ac	function	hci_cmd_le_encrypt	high	sends HCI command opcode 0x2017 (LE Encrypt: key + plaintext)
+01e07a1e	function	hci_cmd_le_rand	high	sends HCI command opcode 0x2018 (LE Rand)
+01e07a2e	function	btctl_set_random_addr	high	copies 6 bytes into random address g_btctl_random_addr (0x3e4e)
+01e07ae6	function	btctl_set_random_addr_2	high	second copy of the 6-byte write into random address 0x3e4e
+01e07a3c	function	hci_cmd_le_ltk_neg_reply	high	sends HCI command opcode 0x201b (LE LTK Request Negative Reply)
+01e07a4e	function	hci_cmd_le_start_encryption	high	sends HCI command opcode 0x2019 (handle, rand, ediv, 16-byte LTK)
+01e07a84	function	hci_cmd_le_ltk_req_reply	high	sends HCI command opcode 0x201a (LE LTK Request Reply)
+01e07ac4	function	hci_cmd_le_set_data_length	high	sends HCI command opcode 0x2022 (LE Set Data Length)
+01e07af4	function	btctl_hci_cmd_handler	high	controller HCI command switch: 0x2006/08/09/0a adv, 0x2017 LE Encrypt via AES, 0x2018 LE Rand, Command Status evt 0x0f
+01e07cf8	function	btctl_hci_acl_from_host	high	parses ACL header (handle&0x0fff, PB flags, length) and calls btctl_acl_tx_from_host
+01e07d1c	function	btcrypt_trng_read_bytes	high	fills buffer 4 bytes at a time from TRNG register 0x1e3b00 with delay between reads
+01e07d5c	function	btcrypt_trng_read_16	medium	btcrypt_trng_read_bytes with length 0x10
+01e04570	function	btctl_bb_write_reg7	medium	writes (v & 0xfff) to baseband link register 7 via FUN_01e02a4a
+0000a268	data	g_btctl_conn_list	high	list head searched by btctl_conn_find_by_handle, initialised in btctl_ll_init
+0000a266	data	g_btctl_conn_count	high	incremented in btctl_conn_on_connect_ind, decremented in btctl_conn_free
+0000a264	data	g_btctl_conn_handle_bitmap	high	bit per handle index allocated on connect (handle = idx|0x50), cleared on free
+0000a214	data	g_btctl_ll_mutex	high	os_mutex_create in btctl_ll_init, pend/post around conn teardown and ACL TX
+0000a1fc	data	g_btctl_ll_task	medium	task object created as "link_layer" and signalled by btctl_ll_task_wakeup
+00003e34	data	g_btctl_adv_ctx	high	advertising context allocated by btctl_adv_ctx_alloc, freed by btctl_adv_stop_and_free
+00003e48	data	g_btctl_public_addr	high	6-byte address used for own_addr_type 0/2
+00003e4e	data	g_btctl_random_addr	high	6-byte address used for own_addr_type 1/3
+0000a480	data	g_btctl_adv_params	high	15-byte LE Set Advertising Parameters copy
+0000a48f	data	g_btctl_adv_data	high	length byte + 31-byte advertising data
+0000a4af	data	g_btctl_scan_rsp_data	high	length byte + 31-byte scan response data
+00003e40	data	g_btctl_le_event_mask	medium	bit (subevent-1) tested before sending each LE meta event
+00003ed8	data	g_btctl_whitelist	medium	list walked by btctl_whitelist_find (addr type + 6-byte addr)

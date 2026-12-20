@@ -1,0 +1,57 @@
+# bat_report_level (0x1E19BF8), ORIGINAL firmware (with the 90% bug).
+# r0 = 0: report path; link mode 1 (BLE) -> hid_ble_notify_report(3, buf, 0x14); mode 3 + USB -> hid_vendor_tx_data.
+# Disassembly: 100 -> 100, 81..99 -> 90 (the bug), otherwise rounds UP to the next multiple of 10.
+stub hid_vendor_tx_data dump=r1:8
+stub hid_ble_notify_report dump=r1:8
+
+test bat_91_ble
+mem g_battery_level 5b              # 91
+mem g_link_mode 01
+call bat_report_level r0=0
+expectmem g_battery_level 5a        # 90 (bug: should be 100)
+end
+
+test bat_100_usb
+mem g_battery_level 64
+mem g_link_mode 03
+mem g_link_usb_configured 01
+call bat_report_level r0=1
+expectmem g_battery_level 64
+end
+
+test bat_55
+mem g_battery_level 37
+call bat_report_level r0=0
+expectmem g_battery_level 3c        # 60 per disassembly (rounds up), not 50
+end
+
+test bat_holdoff
+mem g_battery_level 37
+memw g_link_report_holdoff 1        # lh.z [r5+0xa6] != 0 -> return before rounding
+call bat_report_level r0=0
+expectmem g_battery_level 37
+end
+
+test bat_sweep_10
+mem g_battery_level 0a
+call bat_report_level r0=0
+expectmem g_battery_level 0a
+end
+
+test bat_sweep_1
+mem g_battery_level 01
+call bat_report_level r0=0
+expectmem g_battery_level 0a
+end
+
+test bat_sweep_81
+mem g_battery_level 51
+call bat_report_level r0=0
+expectmem g_battery_level 5a
+end
+
+test bat_sweep_80
+mem g_battery_level 50
+call bat_report_level r0=0
+expectmem g_battery_level 50
+end

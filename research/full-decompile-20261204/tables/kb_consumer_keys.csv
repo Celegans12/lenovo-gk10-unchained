@@ -1,0 +1,23 @@
+internal_code,bitmap_index,bitmap_byte_bit,consumer_usage,usage_name
+0xE8,129,16.0,0x0183,AL Consumer Control Config (media player)
+0xE9,123,15.2,0x00EA,Volume Down
+0xEA,124,15.3,0x00E9,Volume Up
+0xEB,122,15.1,0x00E2,Mute
+0xEC,126,15.5,0x00B7,Stop
+0xED,125,15.4,0x00B6,Previous Track
+0xEE,127,15.6,0x00CD,Play/Pause
+0xEF,128,15.7,0x00B5,Next Track
+0xF0,121,15.0,0x018A,AL Email Reader
+0xF1,120,14.7,0x0223,AC Home
+0xF2,130,16.1,0x0192,AL Calculator
+0xF3,114,14.1,0x0224,AC Back
+0xF4,115,14.2,0x0225,AC Forward
+0xF5,116,14.3,0x0226,AC Stop
+0xF6,117,14.4,0x0227,AC Refresh
+0xF7,118,14.5,0x0221,AC Search
+0xF8,119,14.6,0x022A,AC Bookmarks
+0xF9,131,16.2,0x0194,AL Local Machine Browser (This PC)
+0xFA,132,16.3,0x006F,Display Brightness Up
+0xFC,134,16.5,0x0070,Display Brightness Down
+0xFD,135,16.6,0x02A0,AC Desktop Show All Applications
+(none maps here),136,16.7,0x00CF,Voice Command

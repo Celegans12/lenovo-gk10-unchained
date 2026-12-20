@@ -1,0 +1,303 @@
+{
+  "task_table": {
+    "address": "0x1e2586c",
+    "format": "struct task_info {char *name; u8 prio; u8 core; u16 stack_size (words); u16 qsize} + 2 pad = 12 B",
+    "tasks": [
+      {
+        "entry_address": "0x1e2586c",
+        "name": "app_core",
+        "name_ptr": "0x1e25e8c",
+        "priority": 1,
+        "core": 0,
+        "stack_size_words": 640,
+        "stack_bytes": 2560,
+        "queue_size": 128
+      },
+      {
+        "entry_address": "0x1e25878",
+        "name": "sys_event",
+        "name_ptr": "0x1e256b4",
+        "priority": 7,
+        "core": 0,
+        "stack_size_words": 256,
+        "stack_bytes": 1024,
+        "queue_size": 0
+      },
+      {
+        "entry_address": "0x1e25884",
+        "name": "btctrler",
+        "name_ptr": "0x1e25700",
+        "priority": 4,
+        "core": 0,
+        "stack_size_words": 512,
+        "stack_bytes": 2048,
+        "queue_size": 256
+      },
+      {
+        "entry_address": "0x1e25890",
+        "name": "btencry",
+        "name_ptr": "0x1e25666",
+        "priority": 1,
+        "core": 0,
+        "stack_size_words": 512,
+        "stack_bytes": 2048,
+        "queue_size": 128
+      },
+      {
+        "entry_address": "0x1e2589c",
+        "name": "btstack",
+        "name_ptr": "0x1e256e7",
+        "priority": 3,
+        "core": 0,
+        "stack_size_words": 768,
+        "stack_bytes": 3072,
+        "queue_size": 256
+      },
+      {
+        "entry_address": "0x1e258a8",
+        "name": "systimer",
+        "name_ptr": "0x1e256c9",
+        "priority": 7,
+        "core": 0,
+        "stack_size_words": 128,
+        "stack_bytes": 512,
+        "queue_size": 0
+      },
+      {
+        "entry_address": "0x1e258b4",
+        "name": "update",
+        "name_ptr": "0x1e2575e",
+        "priority": 1,
+        "core": 0,
+        "stack_size_words": 512,
+        "stack_bytes": 2048,
+        "queue_size": 0
+      },
+      {
+        "entry_address": "0x1e258c0",
+        "name": "rcsp_task",
+        "name_ptr": "0x1e25e95",
+        "priority": 2,
+        "core": 0,
+        "stack_size_words": 640,
+        "stack_bytes": 2560,
+        "queue_size": 0
+      }
+    ],
+    "confidence": "high (matches SDK apps/hid/app_main.c values)"
+  },
+  "irqs": [
+    {
+      "irq": 0,
+      "sdk_name": "IRQ_EMUEXCPT_IDX",
+      "priority": 2,
+      "handler": "DAT_00001c42",
+      "registered_in": "main 0x1e10424"
+    },
+    {
+      "irq": 1,
+      "sdk_name": "IRQ_EXCEPTION_IDX",
+      "priority": 2,
+      "handler": "DAT_00001c42",
+      "registered_in": "main 0x1e10424"
+    },
+    {
+      "irq": 3,
+      "sdk_name": "IRQ_TICK_TMR_IDX",
+      "priority": 1,
+      "handler": "xPortSysTickHandler",
+      "registered_in": "vPortSetupTimerInterrupt 0x1e121dc"
+    },
+    {
+      "irq": 3,
+      "sdk_name": "IRQ_TICK_TMR_IDX",
+      "priority": 1,
+      "handler": "xPortSysTickHandler",
+      "registered_in": "os_tick_timer_init_thunk 0x1e1220e"
+    },
+    {
+      "irq": 5,
+      "sdk_name": "IRQ_TIME1_IDX",
+      "priority": 1,
+      "handler": "timer1_isr",
+      "registered_in": "timer1_init 0x1e23170"
+    },
+    {
+      "irq": 7,
+      "sdk_name": "IRQ_TIME3_IDX",
+      "priority": 3,
+      "handler": "sys_tick_timer_isr",
+      "registered_in": "app_keyboard_init 0x1e18282"
+    },
+    {
+      "irq": 8,
+      "sdk_name": "IRQ_USB_SOF_IDX",
+      "priority": 3,
+      "handler": "usb_sof_isr",
+      "registered_in": "usb_sof_irq_init 0x1e146b0"
+    },
+    {
+      "irq": 9,
+      "sdk_name": "IRQ_USB_CTRL_IDX",
+      "priority": 3,
+      "handler": "usb_irq_entry",
+      "registered_in": "app_keyboard_init 0x1e18282"
+    },
+    {
+      "irq": 10,
+      "sdk_name": "IRQ_RTC_WDT_IDX",
+      "priority": 1,
+      "handler": "wakeup_irq_handler",
+      "registered_in": "sys_app_main 0x1e10752"
+    },
+    {
+      "irq": 23,
+      "sdk_name": "IRQ_SARADC_IDX",
+      "priority": 0,
+      "handler": "adc_isr",
+      "registered_in": "sys_app_main 0x1e10752"
+    },
+    {
+      "irq": 38,
+      "sdk_name": "IRQ_BLE_RX_IDX",
+      "priority": 2,
+      "handler": "ble_rx_irq_handler",
+      "registered_in": "btctl_bb_init 0x1e02e02"
+    },
+    {
+      "irq": 38,
+      "sdk_name": "IRQ_BLE_RX_IDX",
+      "priority": 2,
+      "handler": "ble_rx_irq_handler_01e245f2",
+      "registered_in": "hid_vendor_rx_data 0x1e140ee"
+    },
+    {
+      "irq": 39,
+      "sdk_name": "IRQ_BLE_EVENT_IDX",
+      "priority": 2,
+      "handler": "btctl_bb_event_irq_handler",
+      "registered_in": "btctl_bb_init 0x1e02e02"
+    },
+    {
+      "irq": 39,
+      "sdk_name": "IRQ_BLE_EVENT_IDX",
+      "priority": 2,
+      "handler": "DAT_01e245aa",
+      "registered_in": "hid_vendor_rx_data 0x1e140ee"
+    },
+    {
+      "irq": 45,
+      "sdk_name": "IRQ_SBC_IDX",
+      "priority": 1,
+      "handler": "sys_hw_sbc_isr",
+      "registered_in": "sys_hw_sbc_open 0x1e1232e"
+    },
+    {
+      "irq": 60,
+      "sdk_name": "IRQ_SOFT0_IDX",
+      "priority": 0,
+      "handler": "LAB_00001ee6",
+      "registered_in": "os_port_start_scheduler 0x1e12210"
+    }
+  ],
+  "vm": {
+    "api": "cfg_syscfg_read/write 0x1E0F750/0x1E0F81E -> cfg_vm_read/write 0x1E213D4/0x1E216B2",
+    "record": "4-byte header (CRC16, id, length<<4) + data; ids < 0x80 indexed at 0x84B8 (u16 offsets)",
+    "area_magics": {
+      "0x55AAAA55 (active area)": "0x55aaaa55",
+      "0xDDEEBB77 (defrag in progress)": "0xddeebb77",
+      "0xDDEEAA55 (defrag copied)": "0xddeeaa55"
+    },
+    "defrag": "when the write pointer passes 80% of the area (0x860C = 80)",
+    "flash": "VM banks at raw flash 0x31000..0x34FFF (wiki/device-and-access.md); app sizes VM <= 0x4000 per area",
+    "item_ranges_sdk": "1..49 user, 50..99 VM only, 100..127 VM/BTIF, 512+ read from the bin config only"
+  },
+  "userif": {
+    "file": "mnt/sdfile/app/USERIF",
+    "pages": {
+      "0x0000..0xB000": "macros: page = (bank-1)*4 + group, 32 x 124-byte slots per 4 KB page (macro_calc_slot_addr 0x1E19E5C; see kb_macro_slots.csv)",
+      "0xC000": "palettes: 3 profiles x 0x60 B (four 24-byte palettes each), rgb_build_default_palettes / rgb_load_profile_palette"
+    },
+    "ram_buffers": "read buffer g_cfg_page_buf 0x5318, write buffer 0x6318 (4 KB each)"
+  },
+  "settings_block_item3": [
+    {
+      "offset": 0,
+      "ram": "0x7a2a",
+      "name": "g_cfg_settings",
+      "note": "32-byte settings block (syscfg item 3); byte 0 = saved wireless channel (restored to 0x7577), +0x14 debounce, +0x15 sleep, +0x16 Fn policy (overrides)"
+    },
+    {
+      "offset": 1,
+      "ram": "0x7a2b",
+      "name": "g_rgb_profile_saved",
+      "note": "g_cfg_settings byte 1: cfg_load_factory_defaults sets 1 together with g_rgb_profile = 1 (data-ram-b)"
+    },
+    {
+      "offset": 2,
+      "ram": "0x7a2c",
+      "name": "g_rgb_saved_mode",
+      "note": "default/profile-1 saved effect mode byte (fallback of rgb_load_profile_mode) (lighting-display)"
+    },
+    {
+      "offset": 3,
+      "ram": "0x7a2d",
+      "name": "g_rgb_saved_mode_p2",
+      "note": "profile-2 saved effect mode: 2nd pointer of g_rgb_profile_mode_ptr_tbl (0x1E25B78 = {0x7A2C,0x7A2D,0x7A2E}); default 0 (data-ram-b)"
+    },
+    {
+      "offset": 4,
+      "ram": "0x7a2e",
+      "name": "g_rgb_saved_mode_p3",
+      "note": "profile-3 saved effect mode: 3rd pointer of g_rgb_profile_mode_ptr_tbl; default 0 (data-ram-b)"
+    },
+    {
+      "offset": 12,
+      "ram": "0x7a36",
+      "name": "g_kb_win_lock_saved",
+      "note": "settings byte 12, zeroed by factory defaults next to g_kb_win_lock (pattern: live var then saved copy, like 0x7A37/0x7A38/0x7A39) (data-ram-b)"
+    },
+    {
+      "offset": 13,
+      "ram": "0x7a37",
+      "name": "g_kb_os_mode_saved",
+      "note": "settings byte 13: app_keyboard_init restores g_kb_os_mode = 0x7A37; factory default 0 (data-ram-b)"
+    },
+    {
+      "offset": 14,
+      "ram": "0x7a38",
+      "name": "g_rgb_lights_off_saved",
+      "note": "persisted copy of 0x7589 (loaded at init, written by key toggle) (lighting-display)"
+    },
+    {
+      "offset": 15,
+      "ram": "0x7a39",
+      "name": "g_knob_mode_saved",
+      "note": "knob-fn-notes S+1241: item 3 byte 15 copy of knob mode, restored at startup (input)"
+    },
+    {
+      "offset": 19,
+      "ram": "0x7a3d",
+      "name": "g_link_mode_saved",
+      "note": "settings byte 19: proto_cmd_08_factory_reset stores current g_link_mode here after reloading defaults (data-ram-b)"
+    },
+    {
+      "offset": 20,
+      "ram": "0x7a3e",
+      "name": "g_kb_debounce_level",
+      "note": "cmd 0D stores 1..3 at S+1246; scan sets press/release thresholds 2n-1 / 2n (input)"
+    },
+    {
+      "offset": 21,
+      "ram": "0x7a3f",
+      "name": "g_pwr_sleep_level_cfg",
+      "note": "config byte (state+1247) set by command 0C, passed to pwr_set_sleep_level at startup (power)"
+    },
+    {
+      "offset": 22,
+      "ram": "0x7a40",
+      "name": "g_fn_toggle_policy",
+      "note": "controls.md S+1248: cmd 10 stores 0/1; nonzero makes Fn latch S+57 select bank instead of physical Fn (input)"
+    }
+  ]
+}

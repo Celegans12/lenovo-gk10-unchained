@@ -1,0 +1,51 @@
+# One small test per SLEIGH emulation gap, each comparing fixed (bench semantics) with raw (Ghidra as-is).
+
+# Gap 1 (immediate rep): get_ldo_trim_res 0x1E00FEA = "r1 = 0xA130; rep #4,#9 { lb.z r2,[r1++=1]; sb r2,[r0++=1] }; rts"
+# copies 9 bytes. Raw: the end-of-block context commit is dropped by the emulator -> 1 byte.
+test rep_immediate_9_bytes
+mem 0xA130 0102030405060708090a0b
+mem 0x28000 eeeeeeeeeeeeeeeeeeeeeeee
+call get_ldo_trim_res r0=0x28000
+expectmem 0x28000 010203040506070809eeeeee
+end
+
+# Gap 2 (parallel pair read-old): jiffies_half_msec 0x2001D8A, pair at 0x2001DAC:
+#   and r4,r0,#0x7ffffff #  ||  lw r0,[r3+0]       (r0 = jiffies before the pair, prev_half_msec after)
+# result = (jiffies & 0x7FFFFFF) * 20 + TTMR_CNT * 20 / TTMR_PRD. Raw/decompile use prev_half_msec instead.
+test parallel_jiffies_half_msec
+memw jiffies 100
+memw prev_half_msec 0
+mmio 0x10F0F0 500      # q32DSP_TTMR_CNT
+mmio 0x10F0F4 1000     # q32DSP_TTMR_PRD
+call jiffies_half_msec
+expect r0=2010
+expectmem prev_half_msec da070000
+end
+
+# Gap 3 (if-block slot counting) + rep: ROM memset 0x2110120 head loop "if ((r3&3)!=0) { sub r2,r2,1 # || sb r1,[r3++=1]; goto top }".
+# Raw: the goto falls outside the block -> endless loop for an unaligned pointer (and the rep cannot run at all).
+test ifblock_memset_unaligned
+maxsteps 5000
+mem 0x28000 1111111111111111
+call memset r0=0x28001 r1=0x5a r2=6
+expectmem 0x28000 115a5a5a5a5a5a11
+end
+
+# Context reset / if-blocks in app code without the ROM: bat_report_level with memset stubbed, so raw can run.
+test bat_91_memset_stubbed
+stub memset
+stub hid_ble_notify_report dump=r1:8
+mem g_battery_level 5b
+mem g_link_mode 01
+call bat_report_level r0=0
+expectmem g_battery_level 5a
+end
+
+test bat_5_memset_stubbed    # exercises the if-block at 0x1E19C50 (then-branch taken)
+stub memset
+stub hid_ble_notify_report dump=r1:8
+mem g_battery_level 05
+mem g_link_mode 01
+call bat_report_level r0=0
+expectmem g_battery_level 0a
+end

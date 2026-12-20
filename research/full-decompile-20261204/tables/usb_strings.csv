@@ -1,0 +1,5 @@
+index,address,bLength,value,note
+0,,,,built in code at 0x1E14DBE: 04 03 09 04 (English US)
+1,0x1e261a2,40,Shinetek Technology,"device_desc + 0x1ED at 0x1E14E0A, 0x28 bytes"
+2,0x1e260ae,32,Gaming keyboard,"device_desc + 0xF9 at 0x1E14E18, 0x20 bytes"
+3,,,,built in code at 0x1E14E26: 16 hex digits of 8 bytes at RAM 0x7B3C (per-device value)

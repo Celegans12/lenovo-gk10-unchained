@@ -1,0 +1,164 @@
+{
+  "battery_level_table": {
+    "address": "0x1e258e0",
+    "file_offset": "0x257c0",
+    "size": 663,
+    "format": "u8 percent per index",
+    "runs": [
+      {
+        "percent": 10,
+        "index_from": 0,
+        "index_to": 65,
+        "sum_div_100_from": 2044,
+        "sum_div_100_to": 2109
+      },
+      {
+        "percent": 20,
+        "index_from": 66,
+        "index_to": 125,
+        "sum_div_100_from": 2110,
+        "sum_div_100_to": 2169
+      },
+      {
+        "percent": 30,
+        "index_from": 126,
+        "index_to": 185,
+        "sum_div_100_from": 2170,
+        "sum_div_100_to": 2229
+      },
+      {
+        "percent": 40,
+        "index_from": 186,
+        "index_to": 245,
+        "sum_div_100_from": 2230,
+        "sum_div_100_to": 2289
+      },
+      {
+        "percent": 50,
+        "index_from": 246,
+        "index_to": 311,
+        "sum_div_100_from": 2290,
+        "sum_div_100_to": 2355
+      },
+      {
+        "percent": 60,
+        "index_from": 312,
+        "index_to": 381,
+        "sum_div_100_from": 2356,
+        "sum_div_100_to": 2425
+      },
+      {
+        "percent": 70,
+        "index_from": 382,
+        "index_to": 451,
+        "sum_div_100_from": 2426,
+        "sum_div_100_to": 2495
+      },
+      {
+        "percent": 80,
+        "index_from": 452,
+        "index_to": 521,
+        "sum_div_100_from": 2496,
+        "sum_div_100_to": 2565
+      },
+      {
+        "percent": 90,
+        "index_from": 522,
+        "index_to": 591,
+        "sum_div_100_from": 2566,
+        "sum_div_100_to": 2635
+      },
+      {
+        "percent": 100,
+        "index_from": 592,
+        "index_to": 662,
+        "sum_div_100_from": 2636,
+        "sum_div_100_to": 2706
+      }
+    ],
+    "lookup": "avg = sum_of_100_samples/100 + 40 (stored at 0x76CC); if avg < 2084 (0x824): target = table[0]; if avg <= 999 as well: target 71, critical flag 0x76D4; else index = sum/100 - 2044 (0xf804 added), clamped to 661 when avg > 0xABA",
+    "code": "kb_app_event_handler 0x1E1D532..0x1E1D5D0",
+    "confidence": "high (values); medium (unit of the averaged ADC value)"
+  },
+  "charge_full_voltage_mv": {
+    "address": "0x1e25770",
+    "size": 32,
+    "format": "u16[16] mV",
+    "values": [
+      3869,
+      3907,
+      3946,
+      3985,
+      4026,
+      4068,
+      4122,
+      4157,
+      4202,
+      4249,
+      4295,
+      4350,
+      4398,
+      4452,
+      4509,
+      4567
+    ],
+    "index": "platform data byte (g_chg_platform_data + 2), 0..15",
+    "confidence": "high"
+  },
+  "sleep_levels": {
+    "idle_threshold_table": {
+      "address": "0x1e25f64",
+      "format": "u32[4]",
+      "values": [
+        120000,
+        843000,
+        1800000,
+        360000000
+      ]
+    },
+    "sleep_timer_ms_table": {
+      "address": "0x1e25f74",
+      "format": "u32[4] ms (sys_timer_modify)",
+      "values": [
+        900000,
+        1800000,
+        3600000,
+        360000000
+      ],
+      "minutes": [
+        15.0,
+        30.0,
+        60.0,
+        6000.0
+      ]
+    },
+    "index": "pwr_set_sleep_level(level), level 1..4 -> entry level-1; other values -> 120000 / 900000",
+    "confidence": "high (values), medium (idle-threshold unit)"
+  },
+  "adc_calibration": {
+    "function": "adc_get_voltage 0x1E12E68",
+    "formula": "mV = raw * (1168 +/- trim5 * 3.2) / vbg_raw; trim5 = (boot_info.trim_value >> 4) & 0x1F, sign = bit 5 of (trim_value >> 4)",
+    "constants": {
+      "vbg_nominal_mV": 1168.0,
+      "trim_step_mV": 3.2,
+      "sites": [
+        "0x1e12ece/0x1e12ed4 (3.2 as double)",
+        "0x1e12ef2 (1168.0 high word)"
+      ]
+    },
+    "vbat_channel": "0x50000F averages 16 samples from 0x7A0A; battery pin PC6 (ADC ch 0xB)",
+    "confidence": "high"
+  },
+  "thresholds": {
+    "low_battery_set_at_or_below": 2025,
+    "low_battery_clear_at_or_above": 2158,
+    "full_hold_count_limit": 1300,
+    "full_hold_reset_on_plug_in": 1235,
+    "sites": {
+      "low set": "0x1e1d76a",
+      "low clear": "0x1e1d688",
+      "full hold": "0x1e1d220/0x1e1d224, 0x1e1cf96"
+    },
+    "note": "counts are in battery-sample units (see wiki/subsystems/power-battery.md)"
+  }
+}

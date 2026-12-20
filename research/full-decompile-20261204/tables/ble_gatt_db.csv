@@ -1,0 +1,102 @@
+handle,service,type,type_name,att_flags,value_in_db,decoded,read_callback_value,entry_address
+0x0001,0x1800 GAP Service,0x2800,Primary Service,0x0002 READ,00 18,0x1800 GAP Service,,0x1e26967
+0x0002,0x1800 GAP Service,0x2803,Characteristic,0x0002 READ,02 03 00 00 2A,"value handle 0x0003, uuid 0x2a00 Device Name, props READ",,0x1e26971
+0x0003,0x1800 GAP Service,0x2a00,Device Name,0x0102 READ|DYNAMIC,,,"RAM 0x4322 (.data image): 4A 4C 5F 42 54 28 42 4C 45 29 = ""JL_BT(BLE)"" [strlen of RAM name buffer (.data default below; link_switch_channel uses ""Lenovo GK10 Lite"")]",0x1e2697e
+0x0004,0x1800 GAP Service,0x2803,Characteristic,0x0002 READ,02 05 00 01 2A,"value handle 0x0005, uuid 0x2a01 Appearance, props READ",,0x1e26986
+0x0005,0x1800 GAP Service,0x2a01,Appearance,0x0102 READ|DYNAMIC,,,RAM 0x4342 (.data image): C0 03 [.data default; app_keyboard_init stores 0x03C1 (keyboard) at 0x1E182D4],0x1e26993
+0x0006,0x1800 GAP Service,0x2803,Characteristic,0x0002 READ,02 07 00 04 2A,"value handle 0x0007, uuid 0x2a04 Peripheral Preferred Connection Parameters, props READ",,0x1e2699b
+0x0007,0x1800 GAP Service,0x2a04,Peripheral Preferred Connection Parameters,0x0102 READ|DYNAMIC,,,flash 0x1e26040: 06 00 09 00 64 00 2C 01 [first tuple of link_ble_conn_param_table],0x1e269a8
+0x0008,0x1801 GATT Service,0x2800,Primary Service,0x0002 READ,01 18,0x1801 GATT Service,,0x1e269b0
+0x0009,0x1801 GATT Service,0x2803,Characteristic,0x0002 READ,20 0A 00 05 2A,"value handle 0x000a, uuid 0x2a05 Service Changed, props INDICATE",,0x1e269ba
+0x000a,0x1801 GATT Service,0x2a05,Service Changed,0x0020 INDICATE,,,,0x1e269c7
+0x000b,0x1801 GATT Service,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e269cf
+0x000c,0x180a Device Information,0x2800,Primary Service,0x0002 READ,0A 18,0x180a Device Information,,0x1e269d9
+0x000d,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 0E 00 29 2A,"value handle 0x000e, uuid 0x2a29 Manufacturer Name String, props READ",,0x1e269e3
+0x000e,0x180a Device Information,0x2a29,Manufacturer Name String,0x0102 READ|DYNAMIC,,,"flash 0x1e25e83: 53 48 49 4E 45 54 45 4B = ""SHINETEK"" [string literal ""SHINETEK""]",0x1e269f0
+0x000f,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 10 00 24 2A,"value handle 0x0010, uuid 0x2a24 Model Number String, props READ",,0x1e269f8
+0x0010,0x180a Device Information,0x2a24,Model Number String,0x0102 READ|DYNAMIC,,,"flash 0x1e25efc: 68 69 64 5F 6B 65 79 62 6F 61 72 64 = ""hid_keyboard"" [string literal ""hid_keyboard""]",0x1e26a05
+0x0011,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 12 00 25 2A,"value handle 0x0012, uuid 0x2a25 Serial Number String, props READ",,0x1e26a0d
+0x0012,0x180a Device Information,0x2a25,Serial Number String,0x0102 READ|DYNAMIC,,,"flash 0x1e25e0c: 30 30 30 30 30 30 = ""000000""",0x1e26a1a
+0x0013,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 14 00 27 2A,"value handle 0x0014, uuid 0x2a27 Hardware Revision String, props READ",,0x1e26a22
+0x0014,0x180a Device Information,0x2a27,Hardware Revision String,0x0102 READ|DYNAMIC,,,"flash 0x1e25dfa: 30 2E 30 2E 31 = ""0.0.1""",0x1e26a2f
+0x0015,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 16 00 26 2A,"value handle 0x0016, uuid 0x2a26 Firmware Revision String, props READ",,0x1e26a37
+0x0016,0x180a Device Information,0x2a26,Firmware Revision String,0x0102 READ|DYNAMIC,,,"flash 0x1e25dfa: 30 2E 30 2E 31 = ""0.0.1""",0x1e26a44
+0x0017,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 18 00 28 2A,"value handle 0x0018, uuid 0x2a28 Software Revision String, props READ",,0x1e26a4c
+0x0018,0x180a Device Information,0x2a28,Software Revision String,0x0102 READ|DYNAMIC,,,"flash 0x1e25dfa: 30 2E 30 2E 31 = ""0.0.1""",0x1e26a59
+0x0019,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 1A 00 23 2A,"value handle 0x001a, uuid 0x2a23 System ID, props READ",,0x1e26a61
+0x001a,0x180a Device Information,0x2a23,System ID,0x0102 READ|DYNAMIC,,,flash 0x1e25e36: 00 00 00 00 00 00 00 00,0x1e26a6e
+0x001b,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 1C 00 2A 2A,"value handle 0x001c, uuid 0x2a2a IEEE 11073-20601 Regulatory, props READ",,0x1e26a76
+0x001c,0x180a Device Information,0x2a2a,IEEE 11073-20601 Regulatory,0x0102 READ|DYNAMIC,,,,0x1e26a83
+0x001d,0x180a Device Information,0x2803,Characteristic,0x0002 READ,02 1E 00 50 2A,"value handle 0x001e, uuid 0x2a50 PnP ID, props READ",,0x1e26a8b
+0x001e,0x180a Device Information,0x2a50,PnP ID,0x0502 READ|DYNAMIC|AUTHENTICATION_REQUIRED,,,flash 0x1e25e13: 02 2C 1A 01 B0 22 00,0x1e26a98
+0x001f,0x180f Battery Service,0x2800,Primary Service,0x0002 READ,0F 18,0x180f Battery Service,,0x1e26aa0
+0x0020,0x180f Battery Service,0x2803,Characteristic,0x0002 READ,12 21 00 19 2A,"value handle 0x0021, uuid 0x2a19 Battery Level, props READ|NOTIFY",,0x1e26aaa
+0x0021,0x180f Battery Service,0x2a19,Battery Level,0x0112 READ|NOTIFY|DYNAMIC,,,RAM 0x4340 (.data image): FF [g_battery_level (live)],0x1e26ab7
+0x0022,0x180f Battery Service,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26abf
+0x0023,0x1812 Human Interface Device,0x2800,Primary Service,0x0002 READ,12 18,0x1812 Human Interface Device,,0x1e26ac9
+0x0024,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,06 25 00 4E 2A,"value handle 0x0025, uuid 0x2a4e Protocol Mode, props READ|WRITE_WITHOUT_RESPONSE",,0x1e26ad3
+0x0025,0x1812 Human Interface Device,0x2a4e,Protocol Mode,0x0006 READ|WRITE_WITHOUT_RESPONSE,01,,,0x1e26ae0
+0x0026,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 27 00 4D 2A,"value handle 0x0027, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26ae9
+0x0027,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26af6
+0x0028,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26afe
+0x0029,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,01 01,"report ID 1, type input",,0x1e26b08
+0x002a,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 2B 00 4D 2A,"value handle 0x002b, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26b12
+0x002b,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26b1f
+0x002c,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26b27
+0x002d,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,02 01,"report ID 2, type input",,0x1e26b31
+0x002e,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,0E 2F 00 4D 2A,"value handle 0x002f, uuid 0x2a4d Report, props READ|WRITE_WITHOUT_RESPONSE|WRITE",,0x1e26b3b
+0x002f,0x1812 Human Interface Device,0x2a4d,Report,0x010e READ|WRITE_WITHOUT_RESPONSE|WRITE|DYNAMIC,,,,0x1e26b48
+0x0030,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,01 02,"report ID 1, type output",,0x1e26b50
+0x0031,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 32 00 4D 2A,"value handle 0x0032, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26b5a
+0x0032,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26b67
+0x0033,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26b6f
+0x0034,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,03 01,"report ID 3, type input",,0x1e26b79
+0x0035,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 36 00 4D 2A,"value handle 0x0036, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26b83
+0x0036,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26b90
+0x0037,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26b98
+0x0038,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,04 01,"report ID 4, type input",,0x1e26ba2
+0x0039,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 3A 00 4D 2A,"value handle 0x003a, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26bac
+0x003a,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26bb9
+0x003b,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26bc1
+0x003c,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,05 01,"report ID 5, type input",,0x1e26bcb
+0x003d,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 3E 00 4D 2A,"value handle 0x003e, uuid 0x2a4d Report, props READ|WRITE|NOTIFY",,0x1e26bd5
+0x003e,0x1812 Human Interface Device,0x2a4d,Report,0x011a READ|WRITE|NOTIFY|DYNAMIC,,,,0x1e26be2
+0x003f,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26bea
+0x0040,0x1812 Human Interface Device,0x2908,Report Reference,0x0002 READ,06 01,"report ID 6, type input",,0x1e26bf4
+0x0041,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,02 42 00 4B 2A,"value handle 0x0042, uuid 0x2a4b Report Map, props READ",,0x1e26bfe
+0x0042,0x1812 Human Interface Device,0x2a4b,Report Map,0x0102 READ|DYNAMIC,,,"flash 0x1e266b2: (183 B report map) [report map, decoded in hid_report_descriptors.txt]",0x1e26c0b
+0x0043,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,1A 44 00 33 2A,"value handle 0x0044, uuid 0x2a33 Boot Mouse Input Report, props READ|WRITE|NOTIFY",,0x1e26c13
+0x0044,0x1812 Human Interface Device,0x2a33,Boot Mouse Input Report,0x001a READ|WRITE|NOTIFY,,,,0x1e26c20
+0x0045,0x1812 Human Interface Device,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,,0x1e26c28
+0x0046,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,02 47 00 4A 2A,"value handle 0x0047, uuid 0x2a4a HID Information, props READ",,0x1e26c32
+0x0047,0x1812 Human Interface Device,0x2a4a,HID Information,0x0102 READ|DYNAMIC,,,flash 0x1e25da7: 11 01 00 03,0x1e26c3f
+0x0048,0x1812 Human Interface Device,0x2803,Characteristic,0x0002 READ,04 49 00 4C 2A,"value handle 0x0049, uuid 0x2a4c HID Control Point, props WRITE_WITHOUT_RESPONSE",,0x1e26c47
+0x0049,0x1812 Human Interface Device,0x2a4c,HID Control Point,0x0104 WRITE_WITHOUT_RESPONSE|DYNAMIC,,,,0x1e26c54
+0x004a,0xae40 vendor service AE40,0x2800,Primary Service,0x0002 READ,40 AE,0xae40 vendor service AE40,,0x1e26c5c
+0x004b,0xae40 vendor service AE40,0x2803,Characteristic,0x0002 READ,04 4C 00 41 AE,"value handle 0x004c, uuid 0xae41 vendor AE41, props WRITE_WITHOUT_RESPONSE",,0x1e26c66
+0x004c,0xae40 vendor service AE40,0xae41,vendor AE41,0x0104 WRITE_WITHOUT_RESPONSE|DYNAMIC,,,,0x1e26c73
+0x004d,0xae40 vendor service AE40,0x2803,Characteristic,0x0002 READ,10 4E 00 42 AE,"value handle 0x004e, uuid 0xae42 vendor AE42, props NOTIFY",,0x1e26c7b
+0x004e,0xae40 vendor service AE40,0xae42,vendor AE42,0x0010 NOTIFY,,,,0x1e26c88
+0x004f,0xae40 vendor service AE40,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,CCCD (att_ccc_get),0x1e26c90
+0x0050,0xae30 JieLi vendor service AE30,0x2800,Primary Service,0x0002 READ,30 AE,0xae30 JieLi vendor service AE30,,0x1e26c9a
+0x0051,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,04 52 00 01 AE,"value handle 0x0052, uuid 0xae01 vendor write AE01, props WRITE_WITHOUT_RESPONSE",,0x1e26ca4
+0x0052,0xae30 JieLi vendor service AE30,0xae01,vendor write AE01,0x0104 WRITE_WITHOUT_RESPONSE|DYNAMIC,,,,0x1e26cb1
+0x0053,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,10 54 00 02 AE,"value handle 0x0054, uuid 0xae02 vendor notify AE02, props NOTIFY",,0x1e26cb9
+0x0054,0xae30 JieLi vendor service AE30,0xae02,vendor notify AE02,0x0010 NOTIFY,,,,0x1e26cc6
+0x0055,0xae30 JieLi vendor service AE30,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,,0x1e26cce
+0x0056,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,04 57 00 03 AE,"value handle 0x0057, uuid 0xae03 vendor AE03, props WRITE_WITHOUT_RESPONSE",,0x1e26cd8
+0x0057,0xae30 JieLi vendor service AE30,0xae03,vendor AE03,0x0104 WRITE_WITHOUT_RESPONSE|DYNAMIC,,,,0x1e26ce5
+0x0058,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,10 59 00 04 AE,"value handle 0x0059, uuid 0xae04 vendor AE04, props NOTIFY",,0x1e26ced
+0x0059,0xae30 JieLi vendor service AE30,0xae04,vendor AE04,0x0010 NOTIFY,,,,0x1e26cfa
+0x005a,0xae30 JieLi vendor service AE30,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,,0x1e26d02
+0x005b,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,20 5C 00 05 AE,"value handle 0x005c, uuid 0xae05 vendor AE05, props INDICATE",,0x1e26d0c
+0x005c,0xae30 JieLi vendor service AE30,0xae05,vendor AE05,0x0020 INDICATE,,,,0x1e26d19
+0x005d,0xae30 JieLi vendor service AE30,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,,0x1e26d21
+0x005e,0xae30 JieLi vendor service AE30,0x2803,Characteristic,0x0002 READ,0A 5F 00 10 AE,"value handle 0x005f, uuid 0xae10 vendor AE10, props READ|WRITE",,0x1e26d2b
+0x005f,0xae30 JieLi vendor service AE30,0xae10,vendor AE10,0x010a READ|WRITE|DYNAMIC,,,flash 0x1e25da3: 00 00 00 00 [AE10 value in the original app (installed app exports diagnostics)],0x1e26d38
+0x0080,0xae00 JieLi vendor service AE00,0x2800,Primary Service,0x0002 READ,00 AE,0xae00 JieLi vendor service AE00,,0x1e26d40
+0x0081,0xae00 JieLi vendor service AE00,0x2803,Characteristic,0x0002 READ,04 82 00 01 AE,"value handle 0x0082, uuid 0xae01 vendor write AE01, props WRITE_WITHOUT_RESPONSE",,0x1e26d4a
+0x0082,0xae00 JieLi vendor service AE00,0xae01,vendor write AE01,0x0104 WRITE_WITHOUT_RESPONSE|DYNAMIC,,,,0x1e26d57
+0x0083,0xae00 JieLi vendor service AE00,0x2803,Characteristic,0x0002 READ,10 84 00 02 AE,"value handle 0x0084, uuid 0xae02 vendor notify AE02, props NOTIFY",,0x1e26d5f
+0x0084,0xae00 JieLi vendor service AE00,0xae02,vendor notify AE02,0x0010 NOTIFY,,,,0x1e26d6c
+0x0085,0xae00 JieLi vendor service AE00,0x2902,CCCD,0x010a READ|WRITE|DYNAMIC,00 00,,,0x1e26d74

@@ -1,0 +1,118 @@
+address	kind	name	confidence	evidence
+0000013a	function	sys_flash_port_sel_get_dbus	medium	returns 0x1E511C bit5; caller picks flash CS pin PA13 vs PD3 from it
+00000148	function	sys_sfc_disable_to_spi0_dbus	medium	waits SFC idle, drives flash CS pin, clears 0x1F0200 bit0 (SFC en), optional SPI0 0x1E1C00 bit0
+0000027c	function	sys_spi0_xfer_read_byte_dbus	medium	writes 0xFF to SPI0 BUF 0x1E1C08, waits done, returns byte
+00000290	function	sys_spi0_read_buf_dbus	high	SPI0 rx dir bit 0x1000 + dual/quad width from SFC mode, loops reading bytes into buffer
+00000304	function	sys_spi0_xfer_write_byte_dbus	medium	writes byte to SPI0 BUF 0x1E1C08 then sys_spi0_wait_done
+0000030e	function	sys_spi0_write_buf_dbus	high	SPI0 tx (dir cleared), width from SFC mode, loops sending buffer bytes
+00000362	function	sys_norflash_read_dbus	medium	switch on SFC mode: sends read opcodes 03/0B/3B/6B/BB/EB (0xA0 continuous-read bits) and reads data
+000004ee	function	sys_norflash_exit_cont_read_dbus	medium	SFC modes 6/7 only: CS low, clocks 2 or 4 bytes 0xFF (continuous-read exit), CS high
+000017b8	function	sys_sfc_get_data_width_dbus	medium	returns 0x7374 (1/2/4 set from SFC mode bitmasks 0x154/0x2A8 at boot); alias of 0x20017b8
+00001f1e	function	sys_mmu_pages_free_dbus	medium	per-128-byte page table at 0xAD04, sets bit in free bitmap 0xAC24 (asserts double free), used count--, MMU reg 0x100300 bit4
+00001fc4	function	sys_mmu_pages_move_dbus	medium	copies page-table entries src->dst for len/128 pages and zeroes source entries
+00002010	function	sys_mmu_pages_alloc_dbus	medium	checks free pages (0xACFE-0xACFC), takes highest set bit via clz from bitmap 0xAC24, used count++
+000020e2	function	os_task_switch_stack_remap_dbus	medium	on current!=next TCB: checks 0x5A5A5A5A stack canary, frees/allocs/moves MMU stack pages, then switches
+000036d6	function	os_tcb_get_stack_base_dbus	medium	returns tcb+0x40; os_task_switch_stack_remap uses it +0x80 as stack canary base
+0011227c	function	rom_sfc_enable_impl_dbus	high	ROM body of rom_sfc_enable_stub: optional SPI0 0x1E1C00 bit0 clear, set 0x1F0200 bit0
+001117f8	function	rom_flash_port_sel_get_dbus	medium	ROM: returns 0x1E5118 bits16-17; selects PA13 vs PD3 flash CS pin
+00111b88	function	rom_flash_cs_set_dbus	medium	ROM: sets/clears flash CS output PD3 (0x1E50C0 bit3) or PA13 (0x1E5000 bit13) by port select
+00111bc2	function	rom_spi0_wait_done_dbus	high	ROM: spins on SPI0 CON 0x1E1C00 bit15 then sets bit14 (clear pending)
+00111bd4	function	rom_spi0_send_byte_dbus	high	ROM: tx direction, byte to SPI0 BUF 0x1E1C08, waits done
+01e001bc	function	gpio_port_regs_get	high	gpio<0x39: returns port register block from table 0x1E00504 indexed gpio>>4
+01e001d4	function	gpio_usb_set_die	medium	USB_IO_CON 0x1E5100 bit n+4; used by gpio_set_die for gpio>0x3C (DP/DM)
+01e001f2	function	gpio_set_die	high	port reg +0x0C (DIE) bit gpio&15 set/clear; USB pins via gpio_usb_set_die
+01e00254	function	gpio_usb_set_dir	medium	USB_IO_CON 0x1E5100 bit n-3; used with direction functions for DP/DM
+01e00272	function	gpio_usb_set_output	medium	USB_IO_CON 0x1E5100 bit n-5; used by gpio_direction_output for DP/DM
+01e00290	function	gpio_direction_output	high	sets/clears OUT (+0) bit by value 0/1 and clears DIR (+8) bit
+01e00340	function	gpio_set_pull_down	medium	port reg +0x14 (PD) bit set/clear; USB pins in 0x1E5100
+01e00398	function	gpio_set_pull_up	medium	port reg +0x10 (PU) bit set/clear; USB pins in 0x1E5100
+01e003d2	function	gpio_direction_input	high	sets DIR (+8) bit; USB pins: 0x1E5100 |= 0x900 and usb dir=1
+01e0043e	function	gpio_port_set_die_masked	medium	DIE(+0x0C) = mask & DIE for whole port; USB pins loop 16 bits through gpio_usb_set_die
+01e004ac	function	gpio_usb_set_dieh	medium	USB_IO_CON 0x1E5100 bit n+8, called per bit by gpio_port_and_dieh
+01e004ca	function	gpio_port_and_dieh	medium	port reg +0x20 (DIEH) &= mask; USB pins loop through gpio_usb_set_dieh
+01e007aa	function	usr_timer_modify_1000ms	medium	finds usr_timer id in both lists, sets period 1000 and expiry now+1000, re-inserts sorted
+01e00856	function	lib_cbuf_init	high	sets begin/read/write/tmp ptr = buf, end = buf+len, total len, data len 0, lock init
+01e00870	function	lib_cbuf_write	high	in critical section: if free>=len copy with wrap (two memcpy), advance write ptr and data len
+01e008d4	function	lib_nop	medium	empty function (5 callers use it as a no-op callback)
+01e008d6	function	lib_cbuf_clear	high	resets read/write/tmp ptr to begin and data len 0 under lock
+01e008f2	function	lib_cbuf_peek	medium	copies len bytes from read ptr with wrap but does not advance read ptr or data len
+01e00940	function	lib_cbuf_read_advance	medium	advances read ptr by len with wrap and subtracts len from data len (cbuf_read_updata)
+01e0096e	function	lib_cbuf_is_write_able	medium	returns free space (total - data len) if >= len else 0
+01e00984	function	lib_cbuf_read	high	copies len bytes with wrap, advances read ptr, data len -= len; memsets dst if not enough data
+01e00e02	function	btctl_rf_vco_band_for_freq	medium	counts calibrated thresholds 0x3983.. below freq index and returns 0x39A1 (cal VCO band) minus count
+01e00e32	function	btctl_rf_build_chan_table	medium	81 entries (0xF3/3) from synth table 0x1E009F0 + "dddd..gggg" band string into RAM 0x39A4, ptr in 0x1CFC88
+01e00eb4	function	btctl_rf_apply_trim_and_chan_table	medium	writes trim bytes 0xA11E..0xA121 to 0x1CFC08, 0x1CFC0C=0x80808080, then btctl_rf_build_chan_table
+01e00f0a	function	btctl_rf_txpwr_table_a_get	medium	level 0..4 lookup in 0x1E00B90/0x1E00BA4 (chosen by 0x3975); used by btctl_ll_set_tx_power
+01e00f2e	function	btctl_rf_txpwr_table_b_get	medium	level 0..4 lookup in 0x1E00BB8/0x1E00BCC; second tx power word in btctl_ll_set_tx_power
+01e00f52	function	btctl_rf_build_chan_table_default	medium	same 81-channel table build as btctl_rf_build_chan_table without calibration branch
+01e00fea	function	btctl_rf_get_analog_cal	medium	copies the 9-byte analog calibration block 0xA130 to caller buffer
+01e00ff8	function	btctl_set_sys_clk_mhz	medium	stores clk/1000000 in 0x3976 (delay multiplier used throughout RF init)
+01e01010	function	btctl_set_custom_access_addr_base	medium	sets 0x3968; nonzero replaces adv access address 0x8E89BED6 in btctl_ll_link_create; link_switch_channel sets 0x21 / 0
+01e0102e	function	btctl_rf_modem_regs_init	medium	writes fixed constants to RF/modem regs 0x1CFC98.. after delay; called twice by RF power-on
+01e01108	function	btctl_rf_analog_regs_default	medium	writes fixed default values to RF analog regs 0x1E1900..0x1E1928
+01e01160	function	btctl_freq_offset_load	medium	syscfg item 0x6E (6 bytes) CRC16-checked; sets 0x397A offset (range +-200) and valid flag 0x397C
+01e011ba	function	btctl_rf_apply_trim	medium	writes stored RF trim bytes 0xA11E..0xA12E into 0x1CFC08/0x1CFC10/0x1E1904/0x1CFC14
+01e01264	function	btctl_rf_apply_analog_cal	medium	applies 9-byte cal block (0xA130) fields to RF analog regs 0x1E1910..0x1E1928 per valid bitmask
+01e01364	function	btctl_rf_analog_cal_setup	medium	analog defaults then reconfigures 0x1E1900..0x1E191C for calibration; called before cal loops
+01e015bc	function	btctl_rf_cal_mux_select	medium	sets 0x1E1900 bits 11-13 (analog test mux) used around ADC measurement in RF cal
+01e015d4	function	btctl_rf_cal_adc_measure	medium	selects mux, adc_sample(0xF / 0x4000F), waits ADC done 10x; result compared to thresholds in RF cal
+01e0167e	function	btctl_rf_power_on_calibrate	medium	RF power-up, VCO band search, loads cal from syscfg 0x5D (29 bytes) or runs analog cal and saves it, builds chan table, sets 0x3979
+01e02546	function	btctl_rf_power_off	medium	if 0x3979 set: clears it, clears 0x1F1800 bits, sets 0x1E0010 bits 0xC000 with delays
+01e02586	function	btctl_freq_offset_is_valid	medium	returns valid flag 0x397C if syscfg item 0x6E exists
+01e0259e	function	btctl_freq_offset_adjust	medium	adds delta to 0x397A while not loaded from syscfg
+01e025b2	function	btctl_freq_offset_save	medium	writes 0x397A with CRC16 to syscfg item 0x6E (6 bytes) when not already valid
+01e025ec	function	btctl_freq_offset_get	medium	returns signed 0x397A; btctl_ll_link_create scales it by 0x100000/24000
+01e026b4	function	btctl_taskq_post	high	copies up to 15 varargs, os_taskq_post_type("btctrler"), retries with os_task_delay(2) while queue full (0x15)
+01e02724	function	btctl_task_create	high	sets 0xA13C = "H4_Controller" ops, task_create(task_btctrler, "btctrler")
+01e02744	function	btctl_taskq_post_sync_0c	medium	posts msg 0x40000C with semaphore to "btctrler" and waits on it
+01e02796	function	btctl_task_stop	high	posts msg 0x40000D with semaphore, waits, then task_kill("btctrler")
+01e027de	function	hci_acl_send_to_host	medium	calls host callback 0xA140 with H4 type 2 (ACL)
+01e027fc	function	btctl_controller_init	medium	btctl_rf_power_on_calibrate, init list, opens H4_Controller transport and registers hci_h4_recv_from_host
+01e0283a	function	hci_h4_send_to_host	medium	calls H4_Controller ops +0x18 send; used with type 4 (event) buffers
+01e0284e	function	hci_event_send_fmt	medium	builds HCI event (code, formatted params, len<=255) and sends with type 4
+01e0288c	function	hci_event_cmd_complete_send	high	event 0x0E, Num_HCI_Command_Packets 1, opcode param, formatted return params, type 4
+01e02964	function	btctl_taskq_post_ff	medium	os_taskq_post_type("btctrler", 0xFF, 0)
+01e0299e	function	hci_h4_recv_from_host	medium	H4 type 2: ACL handle lookup and enqueue; type 1: copy command (len<0xFF) into queue
+01e02a34	function	btctl_ll_link_index	high	(link - ll_ctx->link_array)/0x1C
+01e02a4a	function	btctl_ll_bb_reg_write	medium	under lock writes value to 0x1C8020 then cmd (link idx<<4 | reg<<10 | 5) to 0x1C801C
+01e02a7a	function	btctl_ll_bb_irq_mask_set	medium	sets/clears per-link bits n and n+8 in baseband regs 0x1C8028/0x1C802C/0x1C804C
+01e02afa	function	btctl_ll_link_hw_stop	medium	writes stop reg, waits 0x1C8038 bit1 clear, clears link irq bits
+01e02b16	function	btctl_ll_bb_regs_clear	medium	writes 0 to baseband regs 0..16 of the link
+01e02b2e	function	btctl_ll_link_ctx_free	medium	clears in-use byte +0x26C set by btctl_ll_link_ctx_alloc
+01e02b50	function	btctl_ll_set_interval_us	medium	value/625 (slots) into baseband regs 1 and 0xF; stores us at +0x16C
+01e02c14	function	btctl_ll_link_free	medium	stops link, frees tx/rx queues and buffers, clears handle slot, decrements link count, reschedules other links
+01e02d10	function	btctl_ll_deinit	medium	frees all links and the 0x143C LL context 0xA4D0, writes 0 to 0x1C8000
+01e02d80	function	btctl_ll_set_tx_power	medium	clamps level 0..4 and to config max (0x396F, 0x396C>>12), stores tx power words from table getters
+01e02dd2	function	btctl_ll_set_proto_mode	medium	0x3EF0 = 1<<mode; link_switch_channel passes 0 then 1 for the 2.4G channel; bits select LL timing variants
+01e02e02	function	btctl_ll_init	high	enables baseband 0x1C8000, mallocs 0x143C LL context, request_irq 0x27 and 0x26, sets timing regs
+01e02ee8	function	btctl_ll_txbuf_alloc	medium	pool alloc (type 0) for tx PDU buffer, asserts 4-byte alignment
+01e02f24	function	btctl_ll_pdu_encrypt	medium	if encryption on: packet counter +0x1AC (reset on overflow), IV 8 bytes +0x1B4, key +0x1BC, appends 4-byte MIC
+01e02fea	function	btctl_ll_mem_offset	medium	returns ptr - LL context base 0xA4D0, asserts < 0xFFFF (baseband descriptor offset)
+01e0300c	function	btctl_ll_set_pdu_desc	medium	writes PDU buffer offset, LLID, length and flags into link tx descriptor 0 or 1
+01e030bc	function	btctl_ll_tx_desc_update	medium	on ack frees sent PDU and runs its callback, dequeues next PDU, encrypts and loads descriptor
+01e031fc	function	btctl_ll_tx_schedule	medium	connected links only: guarded by busy flag, updates both tx descriptors in SN/NESN order
+01e032e0	function	btctl_ll_bb_reg_read	medium	writes read cmd (link idx<<4 | reg<<10 | 2) to 0x1C801C and returns 0x1C8024
+01e03356	function	btctl_ll_send_pdu	medium	allocs tx buffer, sets LLID (param&3) and length, copies payload, enqueues on link tx list, schedules
+01e033e2	function	btctl_ll_set_own_addr	medium	stores 6-byte address and TxAdd flag at +0x170/+0x171 (AdvA in btctl_ll_build_adv_pdu)
+01e03426	function	btctl_ll_set_peer_addr	medium	stores 6-byte address and RxAdd flag at +0x177/+0x178 (TargetA in ADV_DIRECT_IND)
+01e03484	function	btctl_ll_set_channel_map	high	builds used-channel list from 37-bit map, appends adv channels 37..39 with table 0x1E25D6E
+01e035ce	function	btctl_ll_set_state	medium	stores state +0x156 and params, writes baseband reg 2 = state<<12 | flag<<11 | value
+01e0363e	function	btctl_ll_link_ioctl	medium	switch 0..0x17: keys/IV, own/peer addr, connection start (access addr, CRC init, interval, chan map, hop), enc on/off
+01e03d00	function	btctl_ll_handle_alloc	medium	finds free 0x1C-byte link handle slot in LL context, zeroes it, clears its baseband regs
+01e03d40	function	btctl_ll_link_ctx_alloc	medium	finds free 0x270-byte link context, zeroes it, marks in-use +0x26C
+01e03d8e	function	btctl_ll_handle_register	medium	stores context offset | 0x8000 in LL handle table
+01e03da8	function	btctl_ll_link_stop	medium	state +0x156 = 0 then btctl_ll_link_hw_stop
+01e03db8	function	btctl_ll_link_create	high	allocs link, default access address 0x8E89BED6 (BLE adv AA) and CRC init 0x555555, all-channel map
+01e03f14	function	btctl_ll_link_set_callback	medium	stores priv (+0x1E0) and ops table (+0x1E4) used by tx completion callback
+01e03f5a	function	btctl_ll_set_adv_channel_map	high	bits 0..2 select adv channels 37,38,39 (0x25..) written to baseband reg 6
+01e03fce	function	btctl_ll_rxbuf_alloc	medium	pool alloc (type 1) of 0x18-byte zeroed buffer
+01e03fe4	function	btctl_ll_build_adv_pdu	high	adv PDU: type, TxAdd, AdvA from +0x171 + data; type 1 ADV_DIRECT_IND len 12 with RxAdd/TargetA
+00003968	data	g_btctl_custom_access_addr_base	medium	nonzero -> link access address = value+0xD605 instead of 0x8E89BED6
+00003976	data	g_btctl_sys_clk_mhz	medium	clk/1000000; multiplier for RF init delays
+00003979	data	g_btctl_rf_powered	medium	set 1 at end of btctl_rf_power_on_calibrate, cleared by btctl_rf_power_off
+0000397a	data	g_btctl_freq_offset	medium	signed offset from syscfg 0x6E, range +-200, scaled by 0x100000/24000 per link
+0000397c	data	g_btctl_freq_offset_valid	medium	1 when syscfg 0x6E CRC check passed
+00003ef0	data	g_btctl_ll_proto_mode	medium	1<<mode from btctl_ll_set_proto_mode; bits switch LL timing paths
+00007374	data	g_sfc_data_width	medium	flash bus width 1/2/4 derived from SFC mode at boot
+0000a13c	data	g_hci_h4_transport	medium	pointer to "H4_Controller" ops struct, set by btctl_task_create
+0000a4d0	data	g_btctl_ll_ctx	medium	0x143C-byte link-layer context malloc'd by btctl_ll_init (handle table, link array)

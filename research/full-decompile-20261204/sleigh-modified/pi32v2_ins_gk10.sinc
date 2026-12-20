@@ -1,0 +1,909 @@
+##############################################################################
+# GK10 additions and corrections (2026-12-04)
+#
+# Every encoding below was checked against all occurrences in the JieLi
+# llvm-objdump listing of the GK10 Lite 98 app (research/full-decompile-20261204/
+# sleigh-work/*verify.py, ifscan.py). The constructors they replace are marked
+# "[GK10 2026-12-04] replaced" in the other .sinc files.
+##############################################################################
+
+# ---------------------------------------------------------------------------
+# Byte / halfword load-store with 9-bit offsets.
+# Offset = (w1 bit0 << 8) | (w2[8:11] << 4) | w2[0:3]; for bytes w1 bit0 is the
+# sign bit. w2[12:15] = data register, w2[4:7] = base register.
+# ---------------------------------------------------------------------------
+
+:lb.z eregA, [eregB + off] is group=7 & ins1112=1 & ins0111=0x728 & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    local addr:4 = eregB + off;
+    eregA = zext(*:1 addr);
+}
+
+:lb.s eregA, [eregB + off] is group=7 & ins1112=1 & ins0111=0x72a & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    local addr:4 = eregB + off;
+    eregA = sext(*:1 addr);
+}
+
+:sb eregA, [eregB + off] is group=7 & ins1112=1 & ins0111=0x729 & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    local addr:4 = eregB + off;
+    *:1 addr = eregA:1;
+}
+
+:lb.z eregA, [++eregB = off] is group=7 & ins1112=1 & ins0111=0x72c & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    eregB = eregB + off;
+    eregA = zext(*:1 eregB);
+}
+
+:lb.s eregA, [++eregB = off] is group=7 & ins1112=1 & ins0111=0x72e & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    eregB = eregB + off;
+    eregA = sext(*:1 eregB);
+}
+
+:sb eregA, [++eregB = off] is group=7 & ins1112=1 & ins0111=0x72d & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    eregB = eregB + off;
+    *:1 eregB = eregA:1;
+}
+
+:lb.z eregA, [eregB ++= off] is group=7 & ins1112=1 & ins0111=0x768 & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    local v:1 = *:1 eregB;
+    eregB = eregB + off;
+    eregA = zext(v);
+}
+
+:lb.s eregA, [eregB ++= off] is group=7 & ins1112=1 & ins0111=0x76a & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    local v:1 = *:1 eregB;
+    eregB = eregB + off;
+    eregA = sext(v);
+}
+
+:sb eregA, [eregB ++= off] is group=7 & ins1112=1 & ins0111=0x769 & imm0000 ; eregA & eregB & imm2427 & imm1619
+[ off = ((imm0000 << 8) | (imm2427 << 4) | imm1619) - (imm0000 << 9); ]
+{
+    *:1 eregB = eregA:1;
+    eregB = eregB + off;
+}
+
+:lh.z eregA, [++eregB = off] is group=7 & ins1112=1 & ins0111=0x6ac & imm0000 ; eregA & eregB & imm2427 & imm1719 & imm1616=0
+[ off = (imm0000 << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+{
+    eregB = eregB + off;
+    eregA = zext(*:2 eregB);
+}
+
+:sh eregA, [++eregB = off] is group=7 & ins1112=1 & ins0111=0x6ac & imm0000 ; eregA & eregB & imm2427 & imm1719 & imm1616=1
+[ off = (imm0000 << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+{
+    eregB = eregB + off;
+    *:2 eregB = eregA:2;
+}
+
+# ---------------------------------------------------------------------------
+# Conditional blocks: if/ifs (rA op X) { ... } else { ... }
+# w1[4:11] = 0xFT: F = 8 (==,!=) 9 (>=,< unsigned) C (>,<= unsigned)
+# D (>=,< signed) E (>,<= signed); T bit3 selects the second operator;
+# T low bits: 1 = register (w2[8:11]), 2 = packed 12-bit, 3 = 12-bit immediate
+# (sign-extended for ==, != and signed compares). 0xA1/0xA2/0xA3 = bit tests.
+# ---------------------------------------------------------------------------
+
+:if (regA == eregC) { is group=7 & ins1112=1 & ins0411=0x81 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA == eregC);
+}
+
+:if (regA == #packedimm12) { is group=7 & ins1112=1 & ins0411=0x82 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA == packedimm12);
+}
+
+:if (regA == #imm1627s) { is group=7 & ins1112=1 & ins0411=0x83 & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA == imm1627s);
+}
+
+:if (regA != eregC) { is group=7 & ins1112=1 & ins0411=0x89 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA != eregC);
+}
+
+:if (regA != #packedimm12) { is group=7 & ins1112=1 & ins0411=0x8a & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA != packedimm12);
+}
+
+:if (regA != #imm1627s) { is group=7 & ins1112=1 & ins0411=0x8b & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA != imm1627s);
+}
+
+:if (regA >= eregC) { is group=7 & ins1112=1 & ins0411=0x91 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA >= eregC);
+}
+
+:if (regA >= #packedimm12) { is group=7 & ins1112=1 & ins0411=0x92 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA >= packedimm12);
+}
+
+:if (regA >= #imm1627) { is group=7 & ins1112=1 & ins0411=0x93 & regA ; imm1627 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA >= imm1627);
+}
+
+:if (regA < eregC) { is group=7 & ins1112=1 & ins0411=0x99 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA < eregC);
+}
+
+:if (regA < #packedimm12) { is group=7 & ins1112=1 & ins0411=0x9a & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA < packedimm12);
+}
+
+:if (regA < #imm1627) { is group=7 & ins1112=1 & ins0411=0x9b & regA ; imm1627 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA < imm1627);
+}
+
+:if (regA > eregC) { is group=7 & ins1112=1 & ins0411=0xc1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA > eregC);
+}
+
+:if (regA > #packedimm12) { is group=7 & ins1112=1 & ins0411=0xc2 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA > packedimm12);
+}
+
+:if (regA > #imm1627) { is group=7 & ins1112=1 & ins0411=0xc3 & regA ; imm1627 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA > imm1627);
+}
+
+:if (regA <= eregC) { is group=7 & ins1112=1 & ins0411=0xc9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA <= eregC);
+}
+
+:if (regA <= #packedimm12) { is group=7 & ins1112=1 & ins0411=0xca & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA <= packedimm12);
+}
+
+:if (regA <= #imm1627) { is group=7 & ins1112=1 & ins0411=0xcb & regA ; imm1627 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA <= imm1627);
+}
+
+:ifs (regA >= eregC) { is group=7 & ins1112=1 & ins0411=0xd1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s>= eregC);
+}
+
+:ifs (regA >= #packedimm12) { is group=7 & ins1112=1 & ins0411=0xd2 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s>= packedimm12);
+}
+
+:ifs (regA >= #imm1627s) { is group=7 & ins1112=1 & ins0411=0xd3 & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s>= imm1627s);
+}
+
+:ifs (regA < eregC) { is group=7 & ins1112=1 & ins0411=0xd9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s< eregC);
+}
+
+:ifs (regA < #packedimm12) { is group=7 & ins1112=1 & ins0411=0xda & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s< packedimm12);
+}
+
+:ifs (regA < #imm1627s) { is group=7 & ins1112=1 & ins0411=0xdb & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s< imm1627s);
+}
+
+:ifs (regA > eregC) { is group=7 & ins1112=1 & ins0411=0xe1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s> eregC);
+}
+
+:ifs (regA > #packedimm12) { is group=7 & ins1112=1 & ins0411=0xe2 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s> packedimm12);
+}
+
+:ifs (regA > #imm1627s) { is group=7 & ins1112=1 & ins0411=0xe3 & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s> imm1627s);
+}
+
+:ifs (regA <= eregC) { is group=7 & ins1112=1 & ins0411=0xe9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s<= eregC);
+}
+
+:ifs (regA <= #packedimm12) { is group=7 & ins1112=1 & ins0411=0xea & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s<= packedimm12);
+}
+
+:ifs (regA <= #imm1627s) { is group=7 & ins1112=1 & ins0411=0xeb & regA ; imm1627s & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA s<= imm1627s);
+}
+
+:if ((regA & eregC) == 0) { is group=7 & ins1112=1 & ins0411=0xa1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext((regA & eregC) == 0);
+}
+
+:if ((regA & eregC) != 0) { is group=7 & ins1112=1 & ins0411=0xa1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext((regA & eregC) != 0);
+}
+
+:if ((regA & #packedimm12) == 0) { is group=7 & ins1112=1 & ins0411=0xa2 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext((regA & packedimm12) == 0);
+}
+
+:if ((regA & #packedimm12) != 0) { is group=7 & ins1112=1 & ins0411=0xa3 & regA ; packedimm12 & ifcnt & elsecnt
+[
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext((regA & packedimm12) != 0);
+}
+
+# ---------------------------------------------------------------------------
+# 64-bit register-pair shifts and 64/32 divide (pair = r(2n+1):r(2n))
+# ---------------------------------------------------------------------------
+:lsl edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2828=0 & imm2627=0 & eregB=0 & imm2425 & imm1619
+[ imm6 = (imm2425 << 4) | imm1619; ]
+{ edregA = edregA << imm6; }
+
+:lsr edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2828=0 & imm2627=2 & eregB=0 & imm2425 & imm1619
+[ imm6 = (imm2425 << 4) | imm1619; ]
+{ edregA = edregA >> imm6; }
+
+:asr edregA, #imm6 is group=7 & ins0011=0x1d0 ; edregA & imm2828=0 & imm2627=3 & eregB=0 & imm2425 & imm1619
+[ imm6 = (imm2425 << 4) | imm1619; ]
+{ edregA = edregA s>> imm6; }
+
+:lsl edregA, eregC is group=7 & ins0011=0x1d8 ; edregA & imm2828=0 & eregC & eregB=0 & imm1619=0
+{ edregA = edregA << eregC; }
+
+:lsr edregA, eregC is group=7 & ins0011=0x1d8 ; edregA & imm2828=0 & eregC & eregB=0 & imm1619=2
+{ edregA = edregA >> eregC; }
+
+:asr edregA, eregC is group=7 & ins0011=0x1d8 ; edregA & imm2828=0 & eregC & eregB=0 & imm1619=3
+{ edregA = edregA s>> eregC; }
+
+:div edregA, edregB, eregC is group=7 & ins0011=0x1f6 ; edregA & imm2828=0 & edregB & eregC & imm1619=0
+{ edregA = edregB / zext(eregC); }
+
+# ---------------------------------------------------------------------------
+# min/max companions of the existing umin/smin (0x435)
+# ---------------------------------------------------------------------------
+:umax eregA, eregB, eregC is group=7 & ins0011=0x434 ; eregA & eregB & eregC & imm1619=0
+{
+    local b:4 = eregB; local c:4 = eregC; local m:1 = b > c;
+    eregA = zext(m) * b + zext(!m) * c;
+}
+
+:smax eregA, eregB, eregC is group=7 & ins0011=0x434 ; eregA & eregB & eregC & imm1619=1
+{
+    local b:4 = eregB; local c:4 = eregC; local m:1 = b s> c;
+    eregA = zext(m) * b + zext(!m) * c;
+}
+
+# ---------------------------------------------------------------------------
+# Stack adjust with 13-bit signed immediate, trigger, memory xor / shift
+# ---------------------------------------------------------------------------
+:add sp, #imm1628s is group=7 & ins0012=0x08f0 & sp ; imm1628s & imm2931=0
+{ sp = sp + imm1628s; }
+
+:trigger is group=7 & ins0012=0x0870 ; imm1631=0
+{ Trigger(); }
+
+:xor [eregA+offset], eregC is group=7 & ins1112=1 & ins0011=0x864 ; eregA & eregC & imm1823 & imm1617=1
+[ offset = imm1823 << 2; ]
+{
+    addr:4 = eregA + offset;
+    *:4 addr = *:4 addr ^ eregC;
+}
+
+:lsr [eregA+offset], #imm2427 is group=7 & ins1112=1 & ins0011=0x86c ; eregA & imm2427 & imm1823 & imm1617=2
+[ offset = imm1823 << 2; ]
+{
+    addr:4 = eregA + offset;
+    *:4 addr = *:4 addr >> imm2427;
+}
+
+# ---------------------------------------------------------------------------
+# Corrected replacements for older constructors (verified against objdump)
+# ---------------------------------------------------------------------------
+
+# rA = 16-bit immediate, sign-extended (0xFC00 -> -1024 in all 104 cases)
+:mov regA, #imm1631s is group=7 & ins0411=0x004 & regA ; imm1631s
+{ regA = imm1631s; }
+
+# rA = rB + imm14s; opcode 0x13 carries imm = imm12 - 4096
+:add regA, eregA, #imm is group=7 & ins0411=0x13 & regA ; eregA & imm1627
+[ imm = imm1627 - 4096; ]
+{ regA = eregA + imm; }
+
+# rA = rB & packed 12-bit mask
+:and regA, eregA, #packedimm12 is group=7 & ins0411=0x16 & regA ; packedimm12 & eregA
+{ regA = eregA & packedimm12; }
+
+# [rA + imm5*4] = packed 12-bit constant
+:sw packedimm12, [eregA + offset] is group=7 & ins1112=1 & ins0511=0x52 & imm0004 ; packedimm12 & eregA
+[ offset = imm0004 * 4; ]
+{
+    local addr:4 = eregA + offset;
+    *:4 addr = packedimm12;
+}
+
+# 64-bit load/store with 11-bit signed offset (w1 bits 0-2 = offset bits 8-10)
+:ldw edregA, [eregB + off] is group=7 & ins1112=1 & ins0411=0xc5 & ins0303=0 & imm0002s ; edregA & eregB & imm2427 & imm1819 & imm1617=0
+[ off = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2); ]
+{
+    local addr:4 = eregB + off;
+    edregA = *:8 addr;
+}
+
+:sdw edregA, [eregB + off] is group=7 & ins1112=1 & ins0411=0xc5 & ins0303=0 & imm0002s ; edregA & eregB & imm2427 & imm1819 & imm1617=1
+[ off = (imm0002s << 8) | (imm2427 << 4) | (imm1819 << 2); ]
+{
+    local addr:4 = eregB + off;
+    *:8 addr = edregA;
+}
+
+# Word load/store relative to sp, 12-bit offset
+:sw eregA, [sp + off] is group=7 & ins1112=1 & ins0011=0x9d4 & sp ; eregA & imm1616=1 & imm1719 & imm2023 & imm2427
+[ off = (imm2427 << 8) | (imm2023 << 4) | (imm1719 << 1); ]
+{
+    local addr:4 = sp + off;
+    *:4 addr = eregA;
+}
+
+:lw eregA, [sp + off] is group=7 & ins1112=1 & ins0011=0x9d4 & sp ; eregA & imm1616=0 & imm1719 & imm2023 & imm2427
+[ off = (imm2427 << 8) | (imm2023 << 4) | (imm1719 << 1); ]
+{
+    local addr:4 = sp + off;
+    eregA = *:4 addr;
+}
+
+# ---------------------------------------------------------------------------
+# 6-byte compare-with-constant-and-branch: w1 = 0xFF00 | packed<<5 | cond,
+# w2 = rA<<12 | imm12 (or packed constant), w3 = signed halfword offset.
+# Verified on all 304 occurrences in the code area (sleigh-work/brverify.py).
+# ---------------------------------------------------------------------------
+:if (eregA == #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f00 ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA == imm1627s) goto jaddr16e;
+}
+
+:if (eregA == #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f20 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA == packedimm12) goto jaddr16e;
+}
+
+:if (eregA != #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f01 ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA != imm1627s) goto jaddr16e;
+}
+
+:if (eregA != #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f21 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA != packedimm12) goto jaddr16e;
+}
+
+:if (eregA >= #imm1627) "goto" jaddr16e is group=7 & ins0012=0x1f02 ; eregA & imm1627 ; jaddr16e
+{
+    if (eregA >= imm1627) goto jaddr16e;
+}
+
+:if (eregA >= #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f22 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA >= packedimm12) goto jaddr16e;
+}
+
+:if (eregA < #imm1627) "goto" jaddr16e is group=7 & ins0012=0x1f03 ; eregA & imm1627 ; jaddr16e
+{
+    if (eregA < imm1627) goto jaddr16e;
+}
+
+:if (eregA < #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f23 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA < packedimm12) goto jaddr16e;
+}
+
+:if (eregA > #imm1627) "goto" jaddr16e is group=7 & ins0012=0x1f08 ; eregA & imm1627 ; jaddr16e
+{
+    if (eregA > imm1627) goto jaddr16e;
+}
+
+:if (eregA > #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f28 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA > packedimm12) goto jaddr16e;
+}
+
+:if (eregA <= #imm1627) "goto" jaddr16e is group=7 & ins0012=0x1f09 ; eregA & imm1627 ; jaddr16e
+{
+    if (eregA <= imm1627) goto jaddr16e;
+}
+
+:if (eregA <= #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f29 ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA <= packedimm12) goto jaddr16e;
+}
+
+:ifs (eregA >= #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f0a ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA s>= imm1627s) goto jaddr16e;
+}
+
+:ifs (eregA >= #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f2a ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA s>= packedimm12) goto jaddr16e;
+}
+
+:ifs (eregA < #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f0b ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA s< imm1627s) goto jaddr16e;
+}
+
+:ifs (eregA < #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f2b ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA s< packedimm12) goto jaddr16e;
+}
+
+:ifs (eregA > #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f0c ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA s> imm1627s) goto jaddr16e;
+}
+
+:ifs (eregA > #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f2c ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA s> packedimm12) goto jaddr16e;
+}
+
+:ifs (eregA <= #imm1627s) "goto" jaddr16e is group=7 & ins0012=0x1f0d ; eregA & imm1627s ; jaddr16e
+{
+    if (eregA s<= imm1627s) goto jaddr16e;
+}
+
+:ifs (eregA <= #packedimm12) "goto" jaddr16e is group=7 & ins0012=0x1f2d ; eregA & packedimm12 ; jaddr16e
+{
+    if (eregA s<= packedimm12) goto jaddr16e;
+}
+
+# ---------------------------------------------------------------------------
+# 6-byte register compare-and-branch, w1 = 0xFF40 | cond (same condition codes
+# as the constant form; 0x4a..0x4d inferred). w2 = rA<<12 | rC<<8. Verified on
+# all 28 occurrences; the old rules compared against w2[4:7] and mixed up conditions.
+# ---------------------------------------------------------------------------
+:if (eregA == eregC) "goto" jaddr16e is group=7 & ins0012=0x1f40 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA == eregC) goto jaddr16e;
+}
+
+:if (eregA != eregC) "goto" jaddr16e is group=7 & ins0012=0x1f41 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA != eregC) goto jaddr16e;
+}
+
+:if (eregA >= eregC) "goto" jaddr16e is group=7 & ins0012=0x1f42 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA >= eregC) goto jaddr16e;
+}
+
+:if (eregA < eregC) "goto" jaddr16e is group=7 & ins0012=0x1f43 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA < eregC) goto jaddr16e;
+}
+
+:if (eregA > eregC) "goto" jaddr16e is group=7 & ins0012=0x1f48 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA > eregC) goto jaddr16e;
+}
+
+:if (eregA <= eregC) "goto" jaddr16e is group=7 & ins0012=0x1f49 ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA <= eregC) goto jaddr16e;
+}
+
+:ifs (eregA >= eregC) "goto" jaddr16e is group=7 & ins0012=0x1f4a ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA s>= eregC) goto jaddr16e;
+}
+
+:ifs (eregA < eregC) "goto" jaddr16e is group=7 & ins0012=0x1f4b ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA s< eregC) goto jaddr16e;
+}
+
+:ifs (eregA > eregC) "goto" jaddr16e is group=7 & ins0012=0x1f4c ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA s> eregC) goto jaddr16e;
+}
+
+:ifs (eregA <= eregC) "goto" jaddr16e is group=7 & ins0012=0x1f4d ; eregA & eregC & imm1623=0 ; jaddr16e
+{
+    if (eregA s<= eregC) goto jaddr16e;
+}
+
+
+# 64-bit multiply: imm2828=0 is unsigned, 1 is signed (objdump "(u)"/"(s)"; old rules had them swapped)
+:mul.z edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=0
+{
+    local C:8 = zext(eregC); local B:8 = zext(eregB);
+    edregA = C * B;
+}
+
+:mul.s edregA, eregB, eregC is group=7 & ins0011=0x1f8 ; edregA & eregB & eregC & imm1619=0 & imm2828=1
+{
+    local C:8 = sext(eregC); local B:8 = sext(eregB);
+    edregA = C * B;
+}
+
+# 16-bit: bit3 = 0 is rA &= rB, bit3 = 1 is rA = ~rB (old rules had and/not swapped; 101 places)
+:and regAl, regBl is group=0 & ins0712=0x33 & ins0303=0 & regAl & regBl
+{ regAl = regAl & regBl; }
+
+:not regAl, regBl is group=0 & ins0712=0x33 & ins0303=1 & regAl & regBl
+{ regAl = ~regBl; }
+
+# ---------------------------------------------------------------------------
+# 4-byte compare-and-branch. w1 bits 7-12 = 0x30|cond (10-bit constant: w1[4:6]<<7 | w2[9:15],
+# sign-extended for ==, != and signed compares) or 0x10|cond with w1[4:6] = 0 (register:
+# w2[12:15] op w1[0:3]); w2[0:8] = signed halfword offset. Same condition codes as the
+# 6-byte forms. Verified on all 1,525 occurrences (sleigh-work/br4verify.py); the old rules
+# had jbe testing >=, unsigned constants for ==/!=, and similar slips.
+# ---------------------------------------------------------------------------
+:if (regA == #imm) "goto" jaddr9e is group=7 & ins0712=0x30 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA == imm) goto jaddr9e;
+}
+
+:if (regA != #imm) "goto" jaddr9e is group=7 & ins0712=0x31 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA != imm) goto jaddr9e;
+}
+
+:if (eregA != regA) "goto" jaddr9e is group=7 & ins0712=0x11 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA != regA) goto jaddr9e;
+}
+
+:if (regA >= #imm) "goto" jaddr9e is group=7 & ins0712=0x32 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (imm0406 << 7) | imm2531; ]
+{
+    if (regA >= imm) goto jaddr9e;
+}
+
+:if (eregA >= regA) "goto" jaddr9e is group=7 & ins0712=0x12 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA >= regA) goto jaddr9e;
+}
+
+:if (regA < #imm) "goto" jaddr9e is group=7 & ins0712=0x33 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (imm0406 << 7) | imm2531; ]
+{
+    if (regA < imm) goto jaddr9e;
+}
+
+:if (eregA < regA) "goto" jaddr9e is group=7 & ins0712=0x13 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA < regA) goto jaddr9e;
+}
+
+:if (regA > #imm) "goto" jaddr9e is group=7 & ins0712=0x38 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (imm0406 << 7) | imm2531; ]
+{
+    if (regA > imm) goto jaddr9e;
+}
+
+:if (eregA > regA) "goto" jaddr9e is group=7 & ins0712=0x18 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA > regA) goto jaddr9e;
+}
+
+:if (regA <= #imm) "goto" jaddr9e is group=7 & ins0712=0x39 & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (imm0406 << 7) | imm2531; ]
+{
+    if (regA <= imm) goto jaddr9e;
+}
+
+:if (eregA <= regA) "goto" jaddr9e is group=7 & ins0712=0x19 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA <= regA) goto jaddr9e;
+}
+
+:ifs (regA >= #imm) "goto" jaddr9e is group=7 & ins0712=0x3a & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA s>= imm) goto jaddr9e;
+}
+
+:ifs (eregA >= regA) "goto" jaddr9e is group=7 & ins0712=0x1a & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA s>= regA) goto jaddr9e;
+}
+
+:ifs (regA < #imm) "goto" jaddr9e is group=7 & ins0712=0x3b & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA s< imm) goto jaddr9e;
+}
+
+:ifs (eregA < regA) "goto" jaddr9e is group=7 & ins0712=0x1b & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA s< regA) goto jaddr9e;
+}
+
+:ifs (regA > #imm) "goto" jaddr9e is group=7 & ins0712=0x3c & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA s> imm) goto jaddr9e;
+}
+
+:ifs (eregA > regA) "goto" jaddr9e is group=7 & ins0712=0x1c & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA s> regA) goto jaddr9e;
+}
+
+:ifs (regA <= #imm) "goto" jaddr9e is group=7 & ins0712=0x3d & imm0406 & regA ; imm2531 & jaddr9e
+[ imm = (((imm0406 << 7) | imm2531) ^ 0x200) - 0x200; ]
+{
+    if (regA s<= imm) goto jaddr9e;
+}
+
+:ifs (eregA <= regA) "goto" jaddr9e is group=7 & ins0712=0x1d & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA s<= regA) goto jaddr9e;
+}
+
+:if (eregA == regA) "goto" jaddr9e is group=7 & ins0712=0x10 & imm0406=0 & regA ; eregA & jaddr9e
+{
+    if (eregA == regA) goto jaddr9e;
+}
+
+# bit test: w1 = 0xE850|rA; w2 bit9 = jump-if-set, bits 11-15 = bit number (390/390 verified)
+:if ((regA & #mask) == 0) "goto" jaddr9e is group=7 & ins0412=0x85 & regA ; imm2731 & imm2626=0 & imm2525=0 & jaddr9e
+[ mask = 1 << imm2731; ]
+{
+    if ((regA & mask) == 0) goto jaddr9e;
+}
+
+:if ((regA & #mask) != 0) "goto" jaddr9e is group=7 & ins0412=0x85 & regA ; imm2731 & imm2626=0 & imm2525=1 & jaddr9e
+[ mask = 1 << imm2731; ]
+{
+    if ((regA & mask) != 0) goto jaddr9e;
+}
+
+# ---------------------------------------------------------------------------
+# Halfword post-increment: w1 = 0xEDD0|s (0xEDD4|s = sign-extending load), w2[0] = store flag,
+# step = (w1 bit0 << 8) | (w2[8:11] << 4) | (w2[1:3] << 1). Verified 21/21 (2026-12-05).
+# ---------------------------------------------------------------------------
+:lh.z eregA, [eregB ++= off] is group=7 & ins1112=1 & ins0111=0x6e8 & imm0000 ; eregA & eregB & imm2427 & imm1719 & imm1616=0
+[ off = (imm0000 << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+{ local v:2 = *:2 eregB; eregB = eregB + off; eregA = zext(v); }
+
+:lh.s eregA, [eregB ++= off] is group=7 & ins1112=1 & ins0111=0x6ea & imm0000 ; eregA & eregB & imm2427 & imm1719 & imm1616=0
+[ off = (imm0000 << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+{ local v:2 = *:2 eregB; eregB = eregB + off; eregA = sext(v); }
+
+:sh eregA, [eregB ++= off] is group=7 & ins1112=1 & (ins0111=0x6e8 | ins0111=0x6ea) & imm0000 ; eregA & eregB & imm2427 & imm1719 & imm1616=1
+[ off = (imm0000 << 8) | (imm2427 << 4) | (imm1719 << 1); ]
+{ *:2 eregB = eregA:2; eregB = eregB + off; }
+
+# ---------------------------------------------------------------------------
+# rep nwords, rA { body }: repeat the body rA times (skip when rA == 0); the hardware counts rA down, and the
+# compiler follows the block with `if (rA > 0) goto start` as a resume path, so rA ends at 0. Same block mechanism
+# as the constant-count form (reploop/replen context on the block's last word). Body length = (imm0407 << 1) + 2
+# bytes. Found by the emulator bench (2026-12-05): the old rule ran the body once via a delay slot.
+# ---------------------------------------------------------------------------
+repskip: tgt is imm0407 [ tgt = inst_next + (imm0407 << 1) + 2; ] { export *:4 tgt; }
+
+:rep #nbytes, regA is group=0 & ins0812=0x03 & regA & imm0407 & repskip
+[
+    nbytes = (imm0407 << 1) + 2;
+    repblock_endaddr = inst_start + nbytes;
+    reploop=1; globalset(repblock_endaddr, reploop);
+    replen=nbytes; globalset(repblock_endaddr, replen);
+]
+{
+    rep_count = regA;
+    regA = 0;
+    if (rep_count == 0) goto repskip;
+}

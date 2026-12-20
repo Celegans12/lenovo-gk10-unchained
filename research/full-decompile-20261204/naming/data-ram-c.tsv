@@ -1,0 +1,131 @@
+address	kind	name	confidence	evidence	type
+00003924	data	btstack_task_create_flag	medium	btstack_task_start sets 1 before btctrler_task_init; btstack_shutdown kills task "btstack" only if set then clears (SDK btstack_init/btstack_exit global)	u8
+0000392e	data	le_con_param_update_identifier	high	copied into conn->le_con_param_update_identifier then post-incremented when sending conn param update request (SDK gap_request_connection_parameter_update static)	u8
+0000396f	data	g_btctl_rf_max_tx_level	medium	btctl_ll_set_tx_power clamps requested level to this byte unless it is 0xFF (rf struct field)	u8
+00003971	data	g_btctl_rf_mdm_cfg	medium	RF_mdm_init packs bytes 0x3971..0x3973 into modem register word OR 0x36000000 (rf struct field)	u8[3]
+00003975	data	g_btctl_rf_txpwr_tbl_sel	medium	btctl_rf_txpwr_table_a/b_get pick table 0x1E00B90 when 0 else alternate table	u8
+00003981	data	g_btctl_rf_dbg_io_en	medium	btctl_rf_power_on_calibrate: if set, JL_WL_CON0 |= 8/0x10 and PORTA dir changed (RF debug/PA pins)	u8
+00003982	data	g_btctl_pll_bank_cal	medium	btctl_rf_power_on_calibrate fills [0..30] with averaged PLL bank cal values; read back by get_bta_pll_bank	u8[31]
+000039a1	data	g_btctl_pll_bank_base	medium	calibrate stores (bank|0xF); get_bta_pll_bank returns it minus table index; written to JL_ANA_WLA_CON11	u8
+000039a4	data	g_btctl_pll_freq_table	medium	bta_pll_config_init/bt_set_single_carrier fill 81 x 12-byte entries (loop 0x3CC); base written to 0x1CFC88 (DMA)	u32[243]
+00003d70	data	bt_testbox_update_msg_handle	high	set to update_start_on_event by FUN_01e02714 (btctrler_testbox_update_msg_handle_register); task_btctrler calls it on msg 0x40000B	ptr
+00003d74	data	bt_task_thread	medium	self-linked list head (btctl_controller_init); link_layer thread registered on it (btctl_ll_init), task_btctrler runs the list (SDK ll_init/hci_controller_init global)	u32[2]
+00003d8c	data	g_btctl_hci_event_mask	high	FUN_01e231be sets 8 bytes to 0x3FFF_FFFF_FFFF_FFFF; __hci_emit_le_meta_event tests bit 61 (byte 0x3D93 & 0x20) = LE Meta event (hci_param field)	u8[8]
+00003d94	data	g_btctl_ll_version	medium	set 0x0C (BT 5.3) by FUN_01e027ee, copied into le_param.versnr by btctl_ll_init	u8
+00003d98	data	g_btctl_hci_version	medium	set 0x0C together with LL version by FUN_01e027ee	u8
+00003d9c	data	g_btctl_company_id	medium	copied into le_param.compld by btctl_ll_init, sent in LL_VERSION_IND	u16
+00003e28	data	g_btctl_rd_rem_ver_handle	medium	HCI Read_Remote_Version (0x41D) stores conn handle; LLCP proc 0x0C (LL_VERSION_IND) looks link up by it	u16
+00003e2a	data	g_btctl_disc_handle	medium	HCI Disconnect (0x406) copies 3 param bytes here; LLCP proc 2 (LL_TERMINATE_IND) looks link up by it	u16
+00003e2c	data	g_btctl_disc_reason	medium	reason byte of HCI Disconnect params, sent as LL_TERMINATE_IND payload	u8
+00003e38	data	g_btctl_dle_octets_en	medium	set 1 by btctl_ll_init; btctl_conn_on_connect_ind uses max octets 251 if set else 0	u8
+00003e3c	data	g_btctl_dle_time_en	medium	set 1 by btctl_ll_init; btctl_conn_on_connect_ind uses max time 0x848 us if set else 0	u8
+00003ef4	data	g_btctl_conn_hw_last	medium	btctl_ll_link_ioctl case 6 (enter connection: anchor, BDADDR) records the hw object	ptr
+00003ef8	data	g_btctl_bb_first_evt_done	medium	btctl_bb_event_irq_handler does one-time BLE5 IFS/PHY setup when 0 then sets 1; btctl_ll_link_free clears	u8
+00003efe	data	g_btctl_bb_resume_state	medium	FUN_01e04632 picks hw state 1 or 3 to resume from active-state bitmap, resumes suspended hw in that state	u8
+00003f08	data	lmp_update_rx_handler	medium	set to update_cha_rx_data by FUN_01e07da8 (lmp.c.o lmp_update_rx_handler_register)	ptr
+00003f0c	data	g_lmp_update_start_flag	medium	FUN_01e07db8 (lmp.c.o, lmp_update_init) sets 1 when update_conn is non-null	u8
+00003f10	data	app_begin	high	sdkmatch globals.tsv app_begin (5 votes); __start_app/sys_app_main iterate 0x20-byte app entries up to app_end 0x3F30	u8[32]
+00003f4c	data	uxDeletedTasksWaitingCleanUp	high	os_task_del increments after inserting self into xTasksWaitingTermination (FreeRTOS vTaskDelete)	u32
+00003f6c	data	xIdleTaskHandle	high	os_start: xTaskCreate(prvIdleTask, "IDLE0", 0x100, 0, 0, &0x3F6C) (FreeRTOS vTaskStartScheduler)	ptr
+00003f70	data	pxEnd	high	heap end marker: os_heap_malloc init sets it, free/os_heap_free coalesce check piVar == pxEnd (SDK heap_mmu.c)	ptr
+00003f74	data	xMinimumEverFreeBytesRemaining	high	os_heap_malloc: initial heap size, lowered when xFreeBytesRemaining drops below it	u32
+00003f78	data	xFreeBytesRemaining	high	os_heap_malloc subtracts block size, free/os_heap_free add *(pv-4)	u32
+00003f7c	data	memory_init_init	high	main: if 0 set 1 then memset physics_mem and build page bitmap (SDK memory_init static 'init')	u8
+000042c0	data	g_sbc_hw_inited	high	sys_hw_sbc_open: if 0 create mutex 0x42C4 + request_irq 0x2D then set 1	u8
+000042c1	data	g_sbc_hw_irq_status	medium	sys_hw_sbc_isr writes 2/3/4/0x12 from JL_SBC_CON0 status bits	u8
+000042c2	data	g_sbc_hw_run_flag	medium	sys_hw_sbc_isr selects status codes by it; only written via channel's hw pointer (&0x42C0)	u8
+000042c4	data	g_sbc_hw_mutex	high	os_mutex_create/pend/post around HW codec channel allocation in sys_hw_sbc_open (0x50 bytes to 0x4314)	u8[80]
+00004314	data	g_sbc_hw_sem	medium	OS_SEM* posted by sys_hw_sbc_isr (lazily created by FUN_01e1276c)	ptr
+00004342	data	g_ble_appearance	high	app_keyboard_init sets 0x03C1 (HID keyboard); adv AD type 0x19 and GAP appearance read callback return it	u16
+00004344	data	g_ble_gatt_ctrl_mtu	high	gatt_ctrl_t.mtu_size: gatt_control_block=&0x4344; passed to ble_vendor_set_default_att_mtu and multi-att RAM size	u16
+00004346	data	g_ble_gatt_ctrl_cbuf_size	high	gatt_ctrl_t.cbuffer_size: need_ram = mtu + this + 0xBC in FUN_01e231da (ble_comm_init)	u16
+00004354	data	g_ble_gatt_ctrl_sm_cfg	high	gatt_ctrl_t.sm_config ptr: io_cap>>4, auth_req [1], key size [2] fed to smp_set_* in FUN_01e231da	ptr
+0000435c	data	g_ble_state	high	ble_set_state_and_notify: if new state differs store it and post 'BLE' event	u8
+00004360	data	bt_cfg	high	BT_CONFIG.edr_name[32]: default "bt 3.0_1" written by sys_app_main, strlen'd into update exif item 4; mac_addr follows at +0x20	u8[32]
+00004380	data	bt_cfg_mac_addr	high	BT_CONFIG.mac_addr: copied from syscfg 0x66 (CFG_BT_MAC_ADDR); lib_make_ble_address derives BLE addr; exif item 8	u8[6]
+000043f0	data	g_sys_event_handler_list	medium	list_head (next,prev) at sys_event handl+0x1C: sys_event_init self-links it, register_sys_event_handler/list_add_tail add, sys_event_task walks	u32[2]
+0000440c	data	puk	high	_mkey_check XOR-mixes it with JL_RAND and key words, compares with 0xF36C3698 (SDK key0_decode puk)	u32
+0000442c	data	lp_winsize	high	struct lp_ws_t (9 bytes) filled from syscfg 0x25F (lrc cfg) in sys_app_main, passed to lp_winsize_init	u8[9]
+00004436	data	g_link_ble_addr_ch1	medium	link_switch_channel case 2: random 6-byte BLE addr for channel 1 (syscfg 0xE) copied here and passed to FUN_01e0b688	u8[6]
+00004446	data	g_link_ble_addr_ch2	medium	link_switch_channel case 3: same for channel 2 (syscfg 0xF)	u8[6]
+00004456	data	g_link_ble_addr_ch3	medium	link_switch_channel: same for channel 3 (syscfg 0x10)	u8[6]
+00004466	data	link_key_data	medium	16-byte RCSP auth key: rcsp_auth_encrypt passes it to btcrypt_e1_hash_addr6 (SDK rcsp_bluetooth.c link_key_data)	u8[16]
+00004488	data	g_clk_btosc_ready	medium	clk_early_init sets 1 after __hw_bt_osc_enable; usr_timer_hw_set_period uses 24000 base only when set	u8
+00004490	data	g_clk_org_div	medium	clock_all_limit_pre: __hw_clk_limit(freq, limit col0, 7); post writes JL_CLOCK_SYS_DIV[14:12]	u8
+00004494	data	g_clk_sfc_baud	high	clock_all_limit_pre: __hw_clk_limit(sfc_clk, limit col3, 0xFF); post passes it as baud to __hw_spi_clk_div (JL_SFC_BAUD)	u8
+00004498	data	g_clk_sfc_cs_cnt	high	clock_all_limit_pre: (sfc_clk_MHz*30)/limit; post passes it as cs_cnt to __hw_spi_clk_div (JL_SFC_CON[23:20])	u8
+0000449c	data	g_clk_hsb_div	high	result of __hw_hsb_clk_limit in clock_all_limit_pre; post writes JL_CLOCK_SYS_DIV[7:0]	u16
+000044a0	data	g_clk_lsb_div	high	clock_all_limit_pre: __hw_clk_limit(hsb_clk, limit col2, 7); post writes JL_CLOCK_SYS_DIV[10:8]	u8
+000049e0	data	stack_magic	high	main fills 16 bytes with 0x5A (SDK setup.c u32 stack_magic[4] sec(.stack_magic), before .stack 0x49F0..0x51F0)	u32[4]
+00005242	data	g_sys_ver_info_len	medium	fs_get_ver_info: 0 means not loaded; fs_cfg_dat_read_item("ver_info", 0x5244, 0x10, &this)	u16
+00005244	data	g_sys_ver_info	medium	16-byte config.dat "ver_info" item; fs_get_ver_info returns byte pairs [0,1]/[2,3]/[4,5]	u8[16]
+000052ac	data	g_rgb_ripple_pos_a	medium	mode-6 ripple: per-slot front position 9-key_slot, decremented each 6 ticks, paints frame[pos-1]	u8[8]
+000052b4	data	g_rgb_ripple_pos_b	medium	mode-6 ripple: second (opposite) front position per ripple, same handling as 0x52AC	u8[8]
+000052c4	data	g_rgb_slot_fade	medium	mode 9: per-slot level +2 per tick until 0x200, triangle brightness; key press seeds 2; zeroed by rgb_effect_reset	u16[8]
+000052d4	data	g_hid_ble_rpt1_last	medium	last 8-byte BLE report 1 sent; kb_process_keys compares with build buffer 0x52F8; zeroed by hid_send_all_released	u8[8]
+000052dc	data	g_hid_ble_rpt3_last	medium	last BLE report 3 sent (hid_ble_notify_report(3,&0x52DC,8)); compared with 0x5300	u8[8]
+000052e4	data	g_hid_ble_rpt4_last	medium	last BLE report 4 sent (hid_ble_notify_report(4,&0x52E4,8)); compared with 0x5308	u8[8]
+000052ec	data	g_hid_ble_rpt5_last	medium	last BLE report 5 sent (hid_ble_notify_report(5,&0x52EC,8)); compared with 0x5310	u8[8]
+000052f4	data	g_hid_ble_rpt6_last	medium	last 2-byte BLE report 6 (consumer) from 0x7639/0x763A; hid_send_all_released notifies (6,&0x52F4,2)	u8[2]
+000052f8	data	g_hid_ble_rpt1_buf	medium	kb_process_keys zeroes 0x52F8/0x5300/0x5308/0x5310 then builds; 0x52F8 compared with last report 1 0x52D4	u8[8]
+00005300	data	g_hid_ble_rpt3_buf	medium	built from g_kb_matrix_bitmap nibbles in kb_process_keys, copied to 0x52DC when changed	u8[8]
+00005308	data	g_hid_ble_rpt4_buf	medium	built in kb_process_keys (Fn bitmap bits), copied to 0x52E4 when changed	u8[8]
+00005310	data	g_hid_ble_rpt5_buf	medium	built in kb_process_keys from 0x790A bits, copied to 0x52EC when changed	u8[8]
+00007378	data	g_sys_lrc_sample_cnt	medium	sys_lrc_freq_measure_cb counts samples up to 20 then calls usr_timer_modify; cleared in sys_app_main	u8
+0000737a	data	g_sys_lrc_timer_id	medium	id from usr_timer_add(sys_lrc_freq_measure_cb,10ms) in sys_app_main; passed to usr_timer_modify	u8
+000073ec	data	event	high	struct sys_event (24 bytes) read from cbuf by sys_event_task; +0 u16 type (SDK event.c static 'event')	u16
+000073ee	data	event_consumed	high	sys_event.consumed: cleared before dispatch, handler loop stops when set	u8
+000073f0	data	event_arg	high	sys_event.arg read in sys_event_task dispatch	ptr
+00008058	data	g_kb_keys_prev	high	kb_process_keys: new press = cur[i](0x7FE8)!=0 && prev[i]==0 over 0x70 keys, then copies cur->prev	u8[112]
+000080c9	data	g_macro_upload_hid	medium	g_macro_upload_buf[1]: kb_app_event_handler sets g_proto_sel_hid from it for macro_set_enable_bit	u8
+000080cc	data	g_macro_upload_enable	medium	g_macro_upload_buf[4]: enable arg of macro_set_enable_bit; nonzero also updates keymap entry	u8
+00008146	data	g_macro_record_repeat	high	g_macro_record[2] -> g_macro_repeat_count when macro starts	u8
+00008147	data	g_macro_record_event_cnt	high	g_macro_record[3] -> g_macro_events_left at start and each repeat	u8
+00008400	data	g_sys_lrc_freq_samples	medium	sys_lrc_freq_measure_cb 20-entry shift buffer of LRC freq; sum/20 -> g_lrc_avg_hz	u32[20]
+000084a4	data	g_cfg_vm_area0_len	high	g_cfg_vm_areas[0]+4: cfg_vm_init sets half the VM size; cfg_vm_need_defrag uses len*pct/100; erase/blank-check length	u32
+000084a8	data	g_cfg_vm_area0_dirty	medium	g_cfg_vm_areas[i]+8 (stride 12) halfword: cfg_vm_maintain erases the inactive area when nonzero, cfg_vm_defrag reuses it when zero	u16
+000084ac	data	g_cfg_vm_area1_addr	high	g_cfg_vm_areas[1].addr = area0 + len (cfg_vm_init); vm_reset erases it, header read from it	u32
+000084b0	data	g_cfg_vm_area1_len	high	g_cfg_vm_areas[1]+4: set to the same half size as area 0 in cfg_vm_init	u32
+000085b8	data	g_cfg_vm_mutex	high	os_mutex_create in cfg_vm_init; cfg_vm_lock/unlock pend/post (base 0x7560+0x1058)	u8[80]
+0000860c	data	g_cfg_vm_defrag_pct	high	cfg_vm_init sets 80; cfg_vm_need_defrag: area_len*pct/100 + area_start < write_ptr	u8
+000089f8	data	g_hid_vendor_jl_rx_buf	medium	hid_vendor_jl_frame_rx reassembles 64-byte HID frames here (up to 9 = 0x240) then hid_vendor_jl_frame_enqueue	u8[576]
+00008c38	data	g_hid_vendor_jl_cbuf_mem	high	cbuf_init(0x7A8C, this, 0x480) in FUN_01e17dd8; cbuf holds JL vendor frames written by hid_vendor_jl_frame_enqueue	u8[1152]
+0000a140	data	__h4_send_packet	high	sdkmatch globals.tsv __h4_send_packet; le_hci_send_acl_packet calls it (2, packet, size)	ptr
+0000a14c	data	g_btctl_hci_rx_lbuf_pool	medium	hci_h4_recv_from_host: lbuf_alloc_btctrler(this, len+2) for host->controller packets	ptr
+0000a15c	data	g_btctl_hci_thread	medium	hci_h4_recv_from_host: thread_resume(&this) after queuing packet	u8[16]
+0000a27c	data	pEvent_buf_static	high	btctl_ll_init: ll_hdl.pEvent_buf=&this, lib_mempool_init(.,0x200) (SDK ll_init global)	u8[512]
+0000a4d4	data	g_btctl_bb_resume_busy	medium	FUN_01e04632 re-entrancy guard: return if set, set under irq lock, cleared on every exit	u32
+0000a4e0	data	g_btctl_lp_winsize_ptr	medium	lp_winsize_init stores &lp_winsize (0x442C) here (SDK bredr_link_v member)	ptr
+0000a76c	data	hci_event_callback_registration	medium	hci_register_app_event_handler: callback(+4)=ble_hci_event_handler, item added to le_hci_event_handlers	u32[2]
+0000a774	data	le_stack_pool	medium	hci_init points it at pool 0xA914 (malloc 0x4D8 conn block); hci_conn_create/free pop/push from it	ptr
+0000a77c	data	le_l2cap_event_packet_handler	medium	l2cap_register_app_packet_handler sets it; l2cap_packet_handler calls it for conn-param update events	ptr
+0000a81c	data	__user_info_run_loop	medium	run-loop node removed by btstack_exit_check_a81c (__user_info+0x7C)	u8[12]
+0000a858	data	__user_info_timer	medium	btstack_timer_remove(this) in btstack_exit_check_a81c (__user_info+0xB8)	ptr
+0000a8b0	data	__user_info_con_status	medium	bt_post_con_status_event stores status then posts 'CON' event with it	u8
+0000a8b2	data	__user_info_flags	medium	bit 0x100 set/cleared by user_cmd_loop_suspend/resume; bit 0x40 = exited (btstack_exit_check_a81c)	u16
+0000a8c4	data	g_ble_att_multi_cbuf	medium	ble_user_cmd_prepare(MULTI_ATT_SEND_INIT) sets cbuf; att_get_valid_send_len/att_send_data_to_fifo use it instead of att_s_hdl cbuf	ptr
+0000a8c8	data	g_ble_l2cap_stack_mem	medium	hci_init: btstack_stack_l2cap=&this, l2cap_stack=this, inits sig responses/seq_nr 0xFF/source cid 0x40	u8[60]
+0000a904	data	btstack_stack	medium	hci_init sets =&0xA914 (LE pool); ble_user_cmd_handler restores le_stack_pool from it on exit (SDK __ble_thread_loop_handler global)	ptr
+0000a908	data	btstack_stack_l2cap	medium	hci_init sets =&0xA8C8 then copies to l2cap_stack	ptr
+0000a914	data	g_ble_le_pool	medium	{free list, mem=malloc(0x4D8), count} pool object used by hci_conn_create/free	u8[12]
+0000a924	data	btstack_global_info	medium	memset 0xB8 in hci_init; run-loop node (handler ble_user_cmd_handler) added to stack_run_loop_head; ble_stack_exit removes it	u8[12]
+0000a930	data	btstack_global_info_cmd_cbuf	medium	cbuf_init(this, 0xA954, 0x80); ble_user_cmd_handler cbuf_read's queued user commands	u8[24]
+0000a948	data	btstack_global_info_cmd_cbuf_len	medium	cmd cbuf data length polled by ble_user_cmd_handler (lib_nop(this)) loop	u32
+0000a9d4	data	btstack_global_info_loop_cb	medium	set by user cmd 6, called every ble_user_cmd_handler pass	ptr
+0000a9d8	data	btstack_global_info_state	high	hci_init=1; ble_stack_exit sets 0xA0|mode and waits for 0; ble_user_cmd_prepare returns STACK_NOT_RUN when 0	u8
+0000a9d9	data	btstack_global_info_att_flags	medium	low 3 bits: att can-send-now request state (ble_user_cmd_handler), cleared by FUN_01e09512	u8
+0000aae4	data	xDelayedTaskList1	high	vListInitialise then pxDelayedTaskList=&this in task init (FreeRTOS)	u8[20]
+0000aaf8	data	xDelayedTaskList2	high	vListInitialise then pxOverflowDelayedTaskList=&this (FreeRTOS)	u8[20]
+0000ab54	data	g_heap_free_list_next	medium	xStart.pxNextFreeBlock (g_heap_free_list_start+4): os_heap_malloc starts the first-fit walk from it	ptr
+0000ad08	data	g_os_vmem_end	medium	main sets 0x248000; os_heap_malloc/free use (this-0x80) as vmalloc_ top (v_mems member)	u32
+0000ad14	data	sys_low_power	medium	sdx_clock_critical_enter (same code as vPortSysSleepInit) stores sys_lp_ops_register(&sys_power_ops) result	ptr
+0000af08	data	ep0_dma_buffer	high	usb_otg_detect_timer_cb: usb_set_dma_raddr(0, this) (SDK usb_config.c ep0_dma_buffer)	u8[64]
+0000af64	data	curr_loader_file_head	medium	single_bank_update_loop copies 8 words of the loader file head here; reads addr/len fields +4/+8	u8[32]
+0000af84	data	fw_flash_bin_head	medium	ufw_head_check memset 0x1E0, fills 0x14-byte bin heads; loop reads +8 addr (SDK download_loop.c fw_flash_bin_head)	u8[480]
+0000b164	data	g_clk_set_done	medium	clk_set runs the PLL/voltage switch only while 0, then sets 1 and returns 1	u8
+0000b180	data	HEAP_BEGIN	medium	main: physics_mem.start=&this (end of .bss, heap start; SDK memory_init HEAP_BEGIN)	u8
+00010804	data	g_rom_boot_magic	high	rom_set_boot_magic/rom_nvram_set_boot_state write 8-byte "usb"/"uart" boot-ROM magic	u64
+0002bee0	data	g_rom_sys_clk_hz	medium	RAM-code FUN_02001af8 (maskrom re-init) sets 24000000 in boot-ROM private RAM	u32
+0002c000	data	g_os_vmem_area	medium	main: memset 0x1200 then v_mems_0=&this (ram1 virtual-memory pool start)	u8[4608]
+0002ff88	data	g_update_boot_param_crc	high	update_read_boot_param: CRC16(0x2FF8A,0x4E) must equal this; update_task recomputes it	u16
+0002ff8c	data	g_update_boot_param_flag	high	update boot flag: read into g_update_boot_flag, update_task sets 0x5A02 on success	u16

@@ -1,0 +1,142 @@
+address	kind	name	confidence	evidence
+01e2219c	function	usb_otg_detect_timer_cb	medium	sys_timer callback from usb_otg_init; state machine on SIE 0x1E1800 line bits, calls usb_phy_sie_init/usb_ep_set_halt on connect
+01e2266e	function	usb_otg_init	medium	copies 12-byte platform cfg to 0x7888, clears 0x1E1800/0x1E5100, mutex create, sys_timer_add(usb_otg_detect_timer_cb)
+01e22112	function	usb_otg_io_reconfig	medium	reprograms USB IO con 0x1E5100 pull-up/down bits and SIE enable 0x1E1800 per cfg flag 8; called from detect timer
+01e22186	function	usb_otg_io_reset	medium	writes reset values 0x1E1800=0x1001, 0x1E5100=0xC
+01e226dc	function	sys_lrc_cnt_restart	medium	toggles enable bit0 of counter 0x1E3600 (bit6 clear-pending) around each measurement
+01e2270a	function	sys_lrc_freq_measure_cb	medium	usr_timer cb: reads count 0x1E3604, freq=0x393870000/cnt, 20-sample moving average into 0x77A4
+0200151c	function	sys_lrc_get_avg_hz	medium	returns averaged frequency 0x77A4 computed by sys_lrc_freq_measure_cb
+01e227da	function	sys_lrc_us_to_cycles	medium	ceil(sys_lrc_get_avg_hz()*x/1000000)
+01e22814	function	sys_lp_ticks_to_us	medium	x*1000000/g_lp_clk_hz (0xAED4)
+01e229de	function	sys_lp_us_to_ticks	medium	ceil(x*g_lp_clk_hz/1000000)
+01e22912	function	sys_lp_clk_config	medium	stores lp clock Hz 0xAED4, derives settle counts, optionally writes them to P33 via cmd 0x38 multi-byte transfer
+01e228e4	function	lib_u16_bit_width	medium	returns smallest n (<=15) with 1<<(n-1) >= x; used for P33 timing fields
+01e22a1c	function	sys_lp_timing_init	medium	sys_lp_clk_config then sums us_to_ticks(0x668,0x5DC,0x5DC) into wakeup lead time 0xAD98
+01e2282e	function	sys_lp_read_reg32_us	medium	P33 multi-byte read (0x20,0x60,reg) of 4 bytes via 0x1E3E08 then sys_lp_ticks_to_us
+01e22ba2	function	sys_lp_read_elapsed_us	medium	P33 multi-byte read reg 0x44 (4 bytes) then sys_lp_ticks_to_us; low-power timer count
+01e22ada	function	sys_lp_set_wakeup_timer	medium	if sleep long enough: P33 cmd 0x40 writes 2x32-bit timer compare values; returns whether sleep armed
+01e22a8e	function	sys_lp_ops_query_min	medium	walks ops list, calls ops+4 of each node, returns minimum (0 if any returns 0)
+01e22c00	function	sys_lp_ops_notify_all	medium	walks ops list calling ops+8(priv) then ops+0xC(priv,arg) for each node
+01e2319a	function	sys_lp_ops_register	medium	malloc(0x10) node {priv=0, ops=arg} appended to list 0xAD80; reset on OOM
+01e2318e	function	lib_list_add_tail_off8	medium	list_add_tail with node pointer 8 bytes past link (writes p-8/p-4)
+01e244ce	function	lib_list_add_tail_off8_b	medium	byte-identical copy of lib_list_add_tail_off8 used by btctrler
+01e22c76	function	sys_lp_enter_hw_config	medium	pre-sleep: P33 regs 2/4/0x11/0x16/0x17 adjust, PLL con 0x1E1920/24 low values, saves 0x1E0008
+01e22dce	function	sys_lp_exit_hw_config	medium	post-wake mirror of sys_lp_enter_hw_config: restores 0x1E0008, timer 0x1E0400 16000 wait, P33 regs back
+01e22c44	function	sys_lp_set_p33_reg2_bit4	medium	sets/clears bit4 of P33 reg 2 depending on mode flags 0xADC8/0xADCC; used by lp enter/exit
+01e22e7a	function	sys_p33_reg80_write	medium	sys_p33_tx_byte(0x80,val)
+01e22e82	function	sys_p33_reg80_clear	medium	sys_p33_reg80_write(0); called from main and sys_lowpower_get_sleep_us
+01e22e86	function	sys_norflash_dev_init	medium	one-time: reads flash CS port, clears SPI0 cfg, os_mutex_create(g_norflash_mutex), returns dev struct 0x7938
+01e22ef4	function	lib_bitmap16_clear_bit	high	clears bit (n&15) of u16 word n>>4 unless n==-1
+01e22f0e	function	sys_port_boot_init	medium	main boot: reads P33 0x31/0x33/0x94, SFC io width into 0x7374, sets all GPIO ports default, turns off USB IO
+01e23316	function	att_iterator_fetch_next	high	btstack: entry size, flags, handle, uuid16 or uuid128 (flags&0x200) -> value ptr/len
+01e23372	function	att_is_bluetooth_base_uuid	high	memcmp 12 bytes with base UUID and bytes 14,15 zero
+01e23398	function	att_iterator_match_uuid16	high	compares iterator uuid (16 or base-uuid128) with u16; used with 0x2800/0x2801
+01e233c8	function	att_iterator_match_uuid	high	uuid len 2 -> match_uuid16, else 16-byte compare/base-UUID path
+01e23424	function	att_validate_security	high	returns ATT errors 5 (authentication), 8 (authorization), 0xF/0xC (encryption/key size) from flags 0x400/0x800/0xF000
+01e23468	function	att_service_handler_for_handle	high	walks service list 0xAA1C, returns handler whose start..end handle range contains handle
+01e2349c	function	att_update_value_len	high	dynamic attr: calls read callback with NULL buffer to get length into it+0x10
+01e234ce	function	att_copy_value	high	static attr memcpy from value ptr, dynamic attr via service read callback
+01e23528	function	att_find_handle	high	iterates attribute DB 0xAA08 until handle matches
+01e23556	function	att_notify_write_callbacks	high	calls every service write callback (and default 0xAA14) with transaction mode
+01e235ae	function	att_handle_request	high	switch on ATT opcode: 2 MTU req, 3, 4 find info, 6 find by type value (0x2800/0x2801), 8.., 0x52 write cmd
+01e240a4	function	btctl_named_node_register	medium	rejects duplicate by sys_crc16_name_hash, inits node, first insert calls list hook with btctl_named_list_run
+01e24506	function	btctl_named_list_run	medium	calls each active node callback, then reports minimum node byte +0x16 to list hook
+01e24548	function	btctl_named_list_run_thunk	medium	2-byte alias of btctl_named_list_run; called from task_btctrler
+01e240fe	function	lib_fmt_packed_len	high	sums sizes for format chars '1'-'4',H(2),A(6),L,b/c/C (decimal counts); used to size HCI-style packets
+01e241de	function	lib_fmt_pack	high	vsprintf-like byte packer: '1'-'4' LE ints, H u16, A 6-byte addr, S string, B/C/c buffers, L length
+01e2435a	function	btctl_mempool_alloc	medium	first-fit alloc from free list with split, 16-byte header, under irq lock
+01e243cc	function	btctl_mem_alloc	medium	selects pool 0x77B8 or 0x77BC by arg then btctl_mempool_alloc; reset if pool missing
+01e24470	function	btctl_mempool_free	medium	under irq lock marks header and returns block (hdr-0x10) to its pool when refcount was 0
+01e243fe	function	lib_list_add_tail_irqsafe	medium	doubly-linked list tail insert inside irq_critical_enter/exit
+01e24428	function	lib_list_pop_head_irqsafe	medium	returns first node (NULL if empty), unlinks it under irq lock
+01e24446	function	lib_read_u16_at	high	returns *(u16*)(p+off)
+01e24454	function	lib_memcpy_reverse	high	copies n bytes into dst in reverse order (bd_addr byte swap)
+01e244da	function	btctl_timer_add_or_reset	medium	sys_timer_add(0,cb) wrapper; cres path writes P33 0xA0 bit4 (reset)
+01e244de	function	btctl_timer_add	medium	sys_timer_add(0,cb) wrapper used by link layer
+01e244e6	function	btctl_timer_set_user_data	medium	sys_timer_set_user_data wrapper used by link layer
+01e245de	function	btctl_bb_ind_reg_read	medium	BT baseband indirect read: 0x1C801C=(idx<<10)|2, returns 0x1C8024
+01e245f2	function	btctl_bb_irq26_handler	medium	request_irq(0x26) handler: acks 0x1C802C pending bit 8, counts rx stats, slot offset trim
+020019a6	function	btctl_bb_slot_offset_trim	medium	reads BB regs 1/5/7, wraps offset modulo 625 (0x271 us slot), writes 0x1C8020/1C801C
+01e24698	function	btcrypt_aes_ccm_hw	medium	AES engine 0x1E4300: 16-byte key to 0x1E4308, 13-byte nonce 0x1E431C, enc/dec bit 0x800, reads 16-byte result 0x1E4334..40
+01e24820	function	sys_chipkey_auth_check	medium	checks 'JKYS' (0x53594B4A) block with sys_crc16 and key 0xF36C3698; on failure fills irq vectors from RNG
+01e249b6	function	sys_flash_tail_cfg_get	medium	reads header at flash_size-0x100, len 0x3C and crc16 checked, type 0xA0/0xA1 else default 0x1E25CF8
+01e24a1e	function	sys_flash_uid_auth_check	medium	compares flash UID (cmd 0x4B) and security-reg record; mismatch corrupts irq vector table with RNG
+01e24cd4	function	fp_normalize_mantissa	medium	clz-based left shift of 64-bit mantissa to bit 52, returns exponent adjust; used by __adddf3
+01e2506a	function	fp_normalize_mantissa_mul	medium	same normalisation using LZCOUNT on hi/lo word; used by __muldf3
+01e27082	function	update_xor_decrypt_chunks	medium	applies LFSR xor cipher (key ^ addr>>2) in chunks to buffer; used by update loader
+01e270b6	function	update_parse_dir_head	medium	reads 0x200 blocks via file ops, crc16 header, 0x50-byte entries, matches names ending ".bin"
+01e274f0	function	update_find_file_entry	medium	scans 0x200 buffer in 0x20 entries, decrypts each, memcmp 13-byte name, reads file head and crc16 verifies
+01e275d0	function	lib_is_all_ff	high	true when first n bytes are all 0xFF
+01e275f0	function	update_flash_read_decrypt32	medium	reads flash in 32-byte aligned pieces and xor-decrypts with address key
+01e27672	function	update_verify_flash_image	medium	compares decrypted 0x20-byte blocks of file vs flash, returns -1 on mismatch
+01e27818	function	update_loader_ctx_free	high	frees buffer and 0x244-byte loader ctx 0xAF60
+01e27832	function	update_loader_main	medium	allocs 0x244 ctx, file name table (cfg_tool.bin...), types 0x5A05/0x5A09, crc checks, programs flash
+01e27066	function	update_file_ops_notify	medium	stores state 0x75DA and calls update file ops +0x10
+01e27802	function	update_file_ops_call_end	medium	calls update file ops +0x14 if present (end of loader run)
+01e27d72	function	update_task	medium	"update" task body: registers file ops, runs update_loader_main, sets 0x5A02 flag at 0x2FF8C with crc, task_kill("update")
+01e27e34	function	update_mode_start	high	copies 16-byte update param, creates task "update" (task_create) or runs update_task inline
+01e27e7a	function	update_ctx_alloc	medium	malloc(0x68) update ctx 0x7810, sets result callback
+01e281b8	function	update_flash_write_verify	medium	writes data, reads back, memcmp; returns 0/0xFC/0xFD/0xFE/0xFF
+01e28206	function	update_verify_block_crc	medium	reads 0x20-byte block at offset, decrypts, crc16 vs stored u16
+01e27ec0	function	update_cha_f_read	medium	file-ops read: sets dest buffer 0x77E4, waits for data flag 0x3F04, advances offset 0x77E0
+01e27f16	function	update_cha_f_open	medium	file-ops open: resets offset 0x77E0, waits on response flag
+01e27f52	function	update_cha_f_seek	medium	file-ops request with wait on response flag 0x3F04
+01e27f8c	function	update_cha_f_stop	medium	file-ops stop with status (0,1,0x17,0x97 accepted) waits response
+01e27fe0	function	update_cha_init	medium	stores wait callback 0x77E8 and installs rx handler update_cha_rx_data
+01e27ffa	function	update_cha_rx_data	medium	memcpy received data into pending read buffer 0x77E4, length 0x7636
+01e28042	function	update_chb_send_cmd	medium	thunk of 0x1E075B2: looks up connection, sends packet built with format "1214"
+01e28046	function	update_chb_f_read	medium	sends read cmd 4 (len, offset), waits until update_chb_rx_data fills buffer
+01e280b4	function	update_chb_f_open	medium	resets offset 0x77F0, sends cmd 1
+01e280d6	function	update_chb_f_seek	medium	sends cmd 2 with arg (len 0x10)
+01e280ee	function	update_chb_f_stop	medium	sends stop cmd 0 or 5 depending on status (0x17/0x97 ok)
+01e28128	function	update_chb_rx_data	medium	appends received bytes to read buffer 0x7800, completes when length reached and calls waiter
+01e28284	function	sys_clk_apply_volt_level	medium	writes P33 reg 9 field from level table 0x1E28818[idx] and reg 6 field (7 when scaling on)
+01e282d0	function	sys_clk_apply_volt_level_thunk	medium	2-byte alias of sys_clk_apply_volt_level
+01e2852c	function	sys_clk_apply_volt_level_thunk2	medium	2-byte alias of sys_clk_apply_volt_level
+01e282d2	function	sys_pll_out_flags_init	medium	sets 0x4500/0x4504 = 1 (consumed by sys_pll_con_apply_flags)
+01e282e6	function	sys_clk_volt_scaling_enable	medium	sets 0x4478=1 checked by sys_clk_select_volt_level/apply
+01e282f2	function	sys_pll_con_apply_flags	medium	ORs 0x5000/0x50000 into PLL con 0x1E1920 per flags 0x4500/0x4504
+01e28326	function	sys_pll_con_init	medium	writes PLL con 0x1E1920=0x331D524D and 0x1E1924=0x1102, then flags
+01e28346	function	sys_clk_select_volt_level	medium	picks table index 0..3 (0x447C) where table max freq >= target Hz
+01e28382	function	sys_clk_check_target_freq	medium	validates target Hz against level limits, returns rounded freq or -1
+01e283c2	function	sys_pll_find_div_cfg	medium	searches PLL source/div tables 0x1E25F84/0x1E25DAB/0x1E25DAF for exact Hz
+01e28438	function	sys_clk_find_div	medium	smallest divider d<=max with in/(d+1) <= limit
+01e2846e	function	sys_clk_compute_dividers	medium	computes hsb/lsb/sfc dividers, sets g_sys_clk_hz
+01e2852e	function	sys_pll_apply_div_cfg	medium	writes source/div fields of 0x1E0014 from sys_pll_find_div_cfg
+01e28562	function	sys_pll_out_enable	medium	sets bits 24..28 of clock con 0x1E0044
+01e2858a	function	sys_clk_apply_dividers	medium	programs 0x1E0008 divider fields and SFC baud
+01e285e8	function	sys_clk_init	high	boot clock bring-up from main: PLL regs 0x1E0040/44, selects and applies 24000000 Hz dividers
+01e28778	function	sys_clk_switch_192mhz	high	runs pre/post clock-change callback table 0x1E2826C around switching system clock to 192000000
+02000000	function	sys_p33_xfer_byte_dly	medium	same as sys_p33_xfer_byte (0x1E3E0C/0x1E3E08 bit4) preceded by 32 nops
+02000120	function	sys_reboot_to_usb_download	high	from hid_vendor_rx_data: irq off, boot magic 2 ("usb") at 0x10804, soft reset 0x1E0000 bit4
+0211032e	function	rom_set_boot_magic	high	mode 2 -> 0x10804="usb\xed..", mode 3 -> "uart"... (0x74726175) boot-ROM magic
+021127f0	function	rom_set_boot_magic_thunk	high	jump to rom_set_boot_magic
+0211227c	function	rom_sfc_enable	medium	ROM: optional SPI0 disable (0x1E1C00 bit0), sets SFC enable 0x1F0200 bit0
+0200013a	function	sys_flash_cs_port_sel	medium	returns bit5 of 0x1E511C: selects flash CS GPIO bank in sys_norflash_cs
+02000148	function	sys_sfc_suspend_to_spi0	medium	waits SFC idle, drives CS pins, clears SFC enable 0x1F0200 bit0, optionally enables SPI0
+0200027c	function	sys_spi0_xfer_ff	medium	writes 0xFF to SPI0 buf 0x1E1C08, waits, returns byte
+02000290	function	sys_spi0_recv_buf	medium	SPI0 rx direction + dual/quad width from SFC mode, reads n bytes
+02000304	function	sys_spi0_write_byte_raw	medium	writes byte to SPI0 0x1E1C08 and waits done
+0200030e	function	sys_spi0_send_buf	medium	SPI0 tx with dual/quad width from SFC mode, sends n bytes
+02000362	function	sys_norflash_read_cmd	high	read using cmd 0x03/0x0B/0x3B/0x6B/0xBB/0xEB chosen from SFC mode 0x1F0200[11:8]
+020004b2	function	sys_norflash_read	high	sys_norflash_lock, sys_norflash_read_cmd, sys_norflash_unlock
+020004ee	function	sys_norflash_exit_continuous_read	medium	for SFC modes 6/7 clocks 0xFF bytes to leave continuous-read mode
+02000538	function	sys_norflash_reenter_continuous_read	medium	dummy read via sys_norflash_read_cmd to restore continuous mode after direct commands
+0200054c	function	sys_norflash_volatile_sr_wren	high	flash cmd 0x50 (volatile status register write enable)
+02000574	function	sys_norflash_sr_wren	medium	cmd 0x06 when arg==0 else volatile 0x50
+0200057c	function	sys_tick_wait_flag	medium	spins on 0x10F0EC bit7 then acks (bits 0x41); used as delay in sys_norflash_wait_busy
+02000958	function	sys_norflash_cache_invalidate	medium	lock, sys_flash_addr_to_cpu_addr, sys_icache_invalidate_range, unlock
+02000978	function	sys_spi0_dma_xfer	medium	sets SPI0 DMA addr 0x1E1C0C and count 0x1E1C10, waits done
+02000a4e	function	sys_icache_reset	medium	SFC off, clears cache tag RAM 0xFC000 (0x800), sets way config 0x101000, SFC on
+02000f84	function	sys_norflash_id_is_5e321x	medium	reads JEDEC id if needed, true for 0x5E3213/0x5E3214
+02001422	function	sys_norflash_read_security_reg	high	flash cmd 0x48 + 24-bit addr + dummy, reads n bytes
+02001934	function	sys_sfc_set_baud	medium	waits SFC idle, sets field 0x1F0200[23:20] and baud 0x1F0204
+020017b8	function	sys_flash_io_width_get	medium	returns 0x7374 (1/2/4 data lines) set in sys_port_boot_init
+00007888	data	g_usb_otg_cfg	medium	12-byte otg platform cfg copied by usb_otg_init
+0000ad80	data	g_lp_ops_list	medium	list head for sys_lp_ops_register nodes
+0000aed4	data	g_lp_clk_hz	medium	low-power clock Hz used by sys_lp_ticks_to_us/us_to_ticks
+000077a4	data	g_lrc_avg_hz	medium	moving-average frequency from sys_lrc_freq_measure_cb
+00007810	data	g_update_ctx	medium	0x68-byte update ctx from update_ctx_alloc
+0000af60	data	g_update_loader_ctx	medium	0x244-byte ctx of update_loader_main
+00007814	data	g_update_file_ops	medium	update file ops table (+4 open,+8 read,+0xC seek,+0x10,+0x14)
+00004478	data	g_clk_volt_scaling_en	medium	set by sys_clk_volt_scaling_enable

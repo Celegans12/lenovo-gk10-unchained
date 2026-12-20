@@ -1,0 +1,29 @@
+item,item_dec,sdk_name,ops,length,meaning,buffers,functions
+0x1,1,,read/write,14,"link bond record (14 B, magics 0xB35C/0x5CB3, link_bond_record_vm_sync)",&DAT_00007894,link_bond_record_vm_sync
+0x2,2,,read/write,500,lighting table g_cfg_lighting_table 0x8610 (500 B): per-profile colour/brightness/speed/direction,&g_cfg_lighting_table,app_keyboard_init kb_app_event_handler proto_cmd_08_factory_reset
+0x3,3,,read/write,32,"settings block g_cfg_settings 0x7A2A (32 B), layout in system.json",&g_cfg_settings,app_keyboard_init disp_holdoff_and_save_settings kb_app_event_handler proto_cmd_08_factory_reset
+0x4,4,,read/write,1,saved battery level g_bat_saved_level (1 B),&g_bat_saved_level,app_keyboard_init kb_app_event_handler proto_cmd_08_factory_reset
+0x5,5,,read/write,500/8,"keymap record g_kb_keymap_record 0x8804 (500 B): header, macro-enable bitmaps, 3 remap banks",&g_kb_keymap_record,app_keyboard_init kb_app_event_handler macro_set_enable_bit proto_cmd_08_factory_reset sys_tick_timer_isr
+0x6,6,,read,6,"per-channel peer data, 6 B (link_save_peer_bond)",local_17,link_save_peer_bond
+0x7,7,,read,6,"per-channel peer data, 6 B (link_save_peer_bond)",local_17,link_save_peer_bond
+0x8,8,,read,6,"per-channel peer data, 6 B (link_save_peer_bond)",local_17,link_save_peer_bond
+0x9,9,,read,7,"per-channel record, 7 B (link_save_peer_bond / link_switch_channel)",local_17; puVar12 + 1,link_save_peer_bond link_switch_channel
+0xa,10,,read,7,"per-channel record, 7 B (link_save_peer_bond / link_switch_channel)",local_17; puVar12 + 1,link_save_peer_bond link_switch_channel
+0xb,11,,read,7,"per-channel record, 7 B (link_switch_channel)",puVar12 + 1,link_switch_channel
+0xc,12,,read,7,"per-channel record, 7 B (link_save_peer_bond / link_switch_channel)",local_17; puVar12 + 1,link_save_peer_bond link_switch_channel
+0xd,13,,read/write,6,"per-channel address, 6 B (link_switch_channel)",&DAT_00007824; &DAT_0000782a,link_switch_channel
+0xe,14,,read,6,"per-channel address, 6 B (link_switch_channel)",&DAT_00007830; &DAT_00007836,link_switch_channel
+0xf,15,,read,6,"per-channel address, 6 B (link_switch_channel)",&DAT_00007836; &DAT_0000783c,link_switch_channel
+0x10,16,,read,6,"per-channel address, 6 B (link_switch_channel)",&DAT_00007836; &DAT_00007842,link_switch_channel
+0x1c,28,,read/write,4,4-byte channel state (link_channel_vm_sync),&uStack_c; (undefined1 *)((int)piVar5 + 4); local_10,link_channel_vm_sync
+0x5d,93,CFG_BT_TRIM_INFO,read/write,29,BT RF calibration (29 B) used by btctl_rf_power_on_calibrate,(undefined1 *)((int)puVar34 + 0x17),btctl_rf_power_on_calibrate
+0x66,102,CFG_BT_MAC_ADDR,read/write,6,BT MAC address (6 B),(undefined1 *)((int)buf + 0x12); (void *)0x7848; ptr,sys_app_main
+0x6d,109,VM_BLE_LOCAL_INFO,read/write,34,"BLE local info: SMP key seed (0x22 B, magic 0x55A1)",buf,smp_init
+0x6e,110,CFG_BT_FRE_OFFSET,read/write,6,"crystal frequency offset (6 B read, +/-200)",local_10; local_18,bt_fre_offset_value_init bt_osc_offset_save
+0x75,117,VM_BLE_REMOTE_DB_INFO,read/write,14,"BLE bond index (remote_info_hdl, 14 B)",&remote_info_hdl; buf,smp_bonddb_clear_all smp_bonddb_delete_entry smp_bonddb_init smp_bonddb_store
+0x259,601,CFG_BT_RF_POWER_ID,read,1,"BT RF power (1 B, bin-only config)",(void *)0x7ab6,sys_app_main
+0x25f,607,CFG_LRC_ID,read,9,"LRC / low-power clock config (9 B, bin-only config)",buf,sys_app_main
+"0x1E + g_link_vm_id_base (per-link BLE address, 6 B)",,,read/write,6,,ptr,app_keyboard_init
+"0x22 + g_link_vm_id_base (peer address, 6 B)",,,write,6,,(void *)((int)param_1 + 9),kb_app_event_handler
+"0x2B + g_link_vm_id_base (saved channel byte, 1 B)",,,write,1,,&g_link_channel,kb_app_event_handler
+0x76..0x7F,118..127,VM_BLE_REMOTE_DB_00..09,write,59,"BLE bond records (0x3B B each, up to 10 bonds, smp_bonddb_*)",,smp_bonddb_*

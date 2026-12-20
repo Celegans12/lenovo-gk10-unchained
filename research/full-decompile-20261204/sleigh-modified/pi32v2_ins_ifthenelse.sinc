@@ -1,0 +1,130 @@
+##############################################
+# Conditional instruction blocks
+##############################################
+
+
+#
+# if (rA == #imm1627s) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == #imm1627s) { is group=7 & ins0411=0x83 & regA ;  imm1627s & ifcnt & elsecnt
+
+#
+# if (rA == #packedimm12) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == #packedimm12) { is group=7 & ins0411=0x82 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# if (rA != #imm1623) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA != #imm1623) { is group=7 & ins0411=0x8B & regA ; imm2427=0 & imm1623 & ifcnt & elsecnt
+
+#
+# ifs (rA <= #packedimm12) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA <= #packedimm12) { is group=7 & ins0411=0xEB & regA ; packedimm12 & ifcnt & elsecnt
+
+
+#
+# ifs (rA >= #packedimm12) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= #packedimm12) { is group=7 & ins0411=0xD2 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# ifs (rA >= #imm1627) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= #imm1627) { is group=7 & ins0411=0xD3 & regA ; imm1627 & ifcnt & elsecnt
+
+#
+# ifs (rA < #packedimm12) { ... } else { ... } (signed)
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < #packedimm12) { is group=7 & ins0411=0xDA & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# ifs (rA < #imm12s) { ... } else { ... } (signed)
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < #imm1627s) { is group=7 & ins0411=0xDB & regA ; imm1627s & ifcnt & elsecnt
+
+#
+# if (rA <= #packedimm12) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA <= #packedimm12) { is group=7 & ins0411=0xCB & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# if (rA > #packedimm12) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA > #packedimm12) { is group=7 & ins0411=0xC3 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# if ((rA & #packedimm12) != 0) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA3 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# if ((rA & #packedimm12) == 0) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & #packedimm12) != 0) { is group=7 & ins0411=0xA2 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# if (rA >= imm16) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= imm1627) { is group=7 & ins0411=0x93 & regA ; imm1627 & ifcnt & elsecnt
+
+#
+# if (rA >= #packedimm12) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= #packedimm12) { is group=7 & ins0411=0x92 & regA ; packedimm12 & ifcnt & elsecnt
+
+#
+# ifs (rA >= rB) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA >= eregC) { is group=7 & ins0411=0xD1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+#
+# ifs (rA <= rB) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA <= eregC) { is group=7 & ins0411=0xE9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+#
+# ifs (rA < rB) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :ifs (regA < eregC) { is group=7 & ins0411=0xD9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB == rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA == eregC) { is group=7 & ins0411=0x81 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB != rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA != eregC) { is group=7 & ins0411=0x89 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB < rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA < eregC) { is group=7 & ins0411=0x99 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB > rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA > eregC) { is group=7 & ins0411=0xC1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB >= rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA >= eregC) { is group=7 & ins0411=0x91 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+# 
+# if (rB >= rA) then { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if (regA <= eregC) { is group=7 & ins0411=0xC9 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+#
+# if ((regA & regB) == 0) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & eregC) == 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0 & ifcnt & elsecnt
+
+#
+# if ((regA & regB) == 0) { ... } else { ... }
+#
+# [GK10 2026-12-04] replaced in pi32v2_ins_gk10.sinc: :if ((regA & eregC) != 0) { is group=7 & ins0411=0xa1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt

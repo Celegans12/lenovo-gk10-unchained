@@ -1,0 +1,10 @@
+address	kind	name	confidence	evidence
+021127a4	data	rom_memmem	high	JieLi SDK maskrom_stubs.ld: memmem = ABSOLUTE(0x1127a4); not a function entry in Ghidra
+021127ac	data	rom_memmove	high	JieLi SDK maskrom_stubs.ld: memmove = ABSOLUTE(0x1127ac); not a function entry in Ghidra
+021127c8	data	rom_strstr	high	JieLi SDK maskrom_stubs.ld: strstr = ABSOLUTE(0x1127c8); not a function entry in Ghidra
+021127cc	data	rom_flush_dcache	high	JieLi SDK maskrom_stubs.ld: flush_dcache = ABSOLUTE(0x1127cc); not a function entry in Ghidra
+021127d0	data	rom_flushinv_dcache	high	JieLi SDK maskrom_stubs.ld: flushinv_dcache = ABSOLUTE(0x1127d0); not a function entry in Ghidra
+021127e0	data	rom_chip_crc16	high	JieLi SDK maskrom_stubs.ld: chip_crc16 = ABSOLUTE(0x1127e0); not a function entry in Ghidra
+0002bdc0	data	g_rom_private_mem	high	maskrom_stubs.ld _MASK_MEM_BEGIN=0x2bdc0, size 0x12c (RAM used by boot-ROM code)
+0002bf00	data	g_irq_vector_table	high	maskrom_stubs.ld _IRQ_MEM_ADDR=0x2bf00 (also sdk_ld.c ISR_BASE)
+0002ff80	data	g_update_boot_param_area	high	sdk_ld.c UPDATA_BEG=0x2ff80 size 0x80

@@ -1,0 +1,48 @@
+{
+ "raw_sha256": "3c67cbd96d02e8654e98d55d6b3cb7a913b87b9e73e78be2087be675441897b9",
+ "rom_sha256": "98010231a4650a7c43d5334b9572070ae517f294653abd6d69e15d888540b8e6",
+ "loader_qe_bypass_decoded_sha256": "841d46c3030e8a3ad0f830b4b2e88b4f3dc55225106e3f2a53ffa6b05dd38e7a",
+ "top_records": [
+  {
+   "raw": "0x0",
+   "hex": "c1ef20022f104cc900f007000210a4ff4e5d0a4be4cdd8b163e6ecd9b367cf9f",
+   "crc_ok": true
+  },
+  {
+   "raw": "0x20",
+   "hex": "03d85c09a0000000e81f00000000000075626f6f742e626f6f7400ffffffffff",
+   "crc_ok": true
+  },
+  {
+   "raw": "0x40",
+   "hex": "51d6d7f98820000088000000028000006973645f636f6e6669672e696e6900ff",
+   "crc_ok": true
+  },
+  {
+   "raw": "0x60",
+   "hex": "40beffff00300000ffffffff81ff00006170705f6469725f6865616400ffffff",
+   "crc_ok": true
+  },
+  {
+   "raw": "0x80",
+   "hex": "7035ffff00f00700001000001201ffff6b65795f6d616300ffffffffffffffff",
+   "crc_ok": true
+  }
+ ],
+ "uboot_bank": {
+  "count": 1,
+  "size": 8152,
+  "run": "0x4000",
+  "body_off": 16,
+  "data_crc": "0xeb3c",
+  "data_crc_ok": true,
+  "hdr_crc": "0xb796",
+  "hdr_crc_ok": true,
+  "body_sha256": "7752b1673d764ae39467f9060c0bf68a27bb98c8bc297e93f85220939464311d"
+ },
+ "elf": {
+  "rom.elf": "0a4cf809a6a96e27f8578f071e0c1af0b57178833759751eb99b39cbc201f916",
+  "uboot.elf": "830108908264e97065be65cd3d50fc93182e7d9cd94183fde5752cc0b9c39092",
+  "loader.elf": "97cb9f6a6ebe4c1b2e7f1a4e5edc224fda73ca7c9bfb024cfa46a47227ada79e"
+ }
+}
